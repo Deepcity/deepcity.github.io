@@ -9,7 +9,7 @@ tags:
   - "人工智能"
   - "MindSpore"
   - "LLM"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

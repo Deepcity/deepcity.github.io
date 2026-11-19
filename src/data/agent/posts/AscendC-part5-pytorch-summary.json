@@ -3,8 +3,8 @@
   "title": "Ascend C 算子开发 Part5 PyTorch 算子调用与阶段总结",
   "source_path": "src/data/blog/AscendC-part5-pytorch-summary.md",
   "route_path": "/posts/ascendc-part5-pytorch-summary",
-  "source_hash": "94ab57be3e747fd257478e195325f6e453b76acb2444e83591cd57e46647f961",
-  "review_key": "c26349bec4b5411401ef01cd2880af77bd64666c9d88495903121dd39e111003",
+  "source_hash": "3cbac53c7133a127deff7bb421c73d72528ea105215d5c3500923495c05c8e1c",
+  "review_key": "85157c42cab9907bce3575308ceb2a8919d9e65398bc33d1faea200d1b1d6d54",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:10:16.188Z",
   "run_mode": "cli",
@@ -67,7 +67,7 @@
     "topic:LLM",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:ascendc",
     "topic:Ascend",
@@ -124,5 +124,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.756Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.887Z"
 }

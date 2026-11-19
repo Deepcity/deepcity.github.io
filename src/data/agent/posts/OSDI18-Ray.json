@@ -3,8 +3,8 @@
   "title": "OSDI 2018 - Ray: A Distributed Framework for Emerging AI Applications",
   "source_path": "src/data/blog/OSDI18-Ray.md",
   "route_path": "/posts/osdi18-ray",
-  "source_hash": "d7a2cee5033e7707cf93f0716fec20820619c8434cbdf1e736ef2003aca6dee0",
-  "review_key": "a2e9690f86614e4179c7cb41ff6184448cd566f4e7ebcfaa255a16c426b32162",
+  "source_hash": "68b4da32bb622028dd868605450e4bf0941d750c7051a4073606883ac458d197",
+  "review_key": "3b03f29faa22d28b8cc3e72ba134c7c74435d2e030d7cce31bf04fd1ef7c7e21",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T16:23:27.640Z",
   "run_mode": "build",
@@ -60,7 +60,7 @@
     "topic:论文阅读",
     "topic:大模型应用"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:分布式系统",
@@ -80,8 +80,8 @@
     ],
     "topic_neighbors": [
       "OSDI22-orca",
-      "pgstudy-characterization-llm-development-datacenter",
-      "EuroSys26-MAYA"
+      "MLSys26-Charon",
+      "pgstudy-characterization-llm-development-datacenter"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 OSDI24-ServerlessLLM，后续文章 SOSP25-ByteRobust。"
   },
@@ -117,5 +117,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.346Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.946Z"
 }

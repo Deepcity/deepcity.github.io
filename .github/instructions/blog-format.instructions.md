@@ -30,7 +30,7 @@ tags: # 2-6 个标签，中英文均可
 ### 可选字段
 
 ```yaml
-author: "Deepcity" # 默认使用站点配置，通常省略
+author: "Gang Sun" # 默认使用站点配置，通常省略
 modDatetime: 2025-09-01T10:00:00Z # 文章修改时设置
 featured: true # 首页置顶
 ogImage: "./og-image.png" # 自定义 OG 图片

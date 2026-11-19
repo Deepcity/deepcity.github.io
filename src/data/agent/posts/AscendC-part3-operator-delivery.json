@@ -3,8 +3,8 @@
   "title": "Ascend C 算子开发 Part3 算子交付件与算子工程",
   "source_path": "src/data/blog/AscendC-part3-operator-delivery.md",
   "route_path": "/posts/ascendc-part3-operator-delivery",
-  "source_hash": "7170dae53416f0486174ff33d8cc74647c1c4fd5bb869d355ebde66f25bedcb8",
-  "review_key": "297151d9a849f1cca4309069f51939a8965e921745d7f6bc34ac30f1063a00ec",
+  "source_hash": "74936dd4816d268f2fc9c6cfbcc1c69c6ae7bc836c78d01c21f06b9ab4c0b827",
+  "review_key": "d93482c97a816903958f0cc92f4dbf8bc24b5f0d15f1165a3cf89ca17f8616b1",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:10:06.087Z",
   "run_mode": "cli",
@@ -66,7 +66,7 @@
     "topic:算子开发",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:ascendc",
     "topic:Ascend",
@@ -128,5 +128,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.746Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.883Z"
 }

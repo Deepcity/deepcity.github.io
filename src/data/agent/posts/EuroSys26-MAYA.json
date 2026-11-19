@@ -3,8 +3,8 @@
   "title": "EuroSys26 - Maya: optimizing deep learning training workloads using GPU runtime emulation",
   "source_path": "src/data/blog/EuroSys26-MAYA.md",
   "route_path": "/posts/eurosys26-maya",
-  "source_hash": "2c6c2f0f32a09e747f6d8e5a09eef0fb00009fbff871b79c2bf09b5312ae033f",
-  "review_key": "c012a11da560a1a72057ca40bf2ec773bcff977cd6307020a46ee0e3144c0c91",
+  "source_hash": "a164133af0cd9f8e4948746986a25e30894cb26ac567151f85c0f018de2ae2d9",
+  "review_key": "143a78bf57fca27c4dc143c93977aa3d9c6e75b1a50794cbd88fc0607e65dee9",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-28T02:21:26.894Z",
   "run_mode": "cli",
@@ -64,7 +64,7 @@
     "topic:GPU仿真",
     "topic:EuroSys"
   ],
-  "knowledge_hash": "313b9f8049d4efad53cd0f8ca08a9f5f15cfa91ea4b5f79e69ea83624237279a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -117,5 +117,6 @@
     "description_suggestion": null,
     "slug_suggestion": null
   },
-  "notes": []
+  "notes": [],
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.909Z"
 }

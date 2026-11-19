@@ -1,9 +1,9 @@
 export const SITE = {
   website: "https://deepcity.github.io/",
-  author: "Deepcity",
+  author: "Gang Sun",
   profile: "https://github.com/Deepcity",
-  desc: "Deepcity 的个人博客 — 系统、算法、Agent 与 AI 基础设施方向的学习笔记与论文阅读。",
-  title: "Deepcity's Blog",
+  desc: "Gang Sun 的个人博客 — 系统、算法、Agent 与 AI 基础设施方向的学习笔记与论文阅读。",
+  title: "Gang Sun's Blog",
   ogImage: "og-default.png",
   lightAndDarkMode: true,
   postPerIndex: 5,

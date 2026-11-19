@@ -8,7 +8,7 @@ tags:
   - "TypeSafe AI"
   - "前沿热点"
   - "One System Model"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

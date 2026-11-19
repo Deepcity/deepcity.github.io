@@ -3,8 +3,8 @@
   "title": "CMU-15213-MallocLab",
   "source_path": "src/data/blog/CMU-15213-MallocLab.md",
   "route_path": "/posts/cmu-15213-malloclab",
-  "source_hash": "e77e8049423c7f10143d82beca966fd7b42ead1579974d681e87eb57a16fe6c8",
-  "review_key": "4b12c88c477ba727fae6ce9c123f1fa8a871ca274fb2a362e4aca4dcbdda459b",
+  "source_hash": "8df6539831e60f6f8e4be620025223d6b54ba00a9860cd85e7cf9e5d35c0fa39",
+  "review_key": "1dfeda6c58f97a2acc72b1fcc0a41d89c2ecc814a85e6b09cdb7a077c7619186",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:04.803Z",
   "run_mode": "cli",
@@ -66,7 +66,7 @@
     "topic:c",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:cmu-15213",
     "topic:CMU15213",
@@ -135,5 +135,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.778Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.903Z"
 }

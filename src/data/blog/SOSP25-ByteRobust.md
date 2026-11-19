@@ -9,7 +9,7 @@ tags:
   - "SOSP"
   - "机器学习"
   - "人工智能"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

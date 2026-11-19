@@ -3,8 +3,8 @@
   "title": "API Agent: Embedding, MCP, Skills",
   "source_path": "src/data/blog/API-Agent-Embedding-MCP-Skills.md",
   "route_path": "/posts/api-agent-embedding-mcp-skills",
-  "source_hash": "528be326c13e7417e9df00b6a66b44a9a64d83f24b26a55e0292fc3ff34f1b56",
-  "review_key": "4491ba7848511be29a0bf7e6233309fb66ddfc9065caa3a27bebffe0299c664a",
+  "source_hash": "678f69a62d697af10369bfde5bf7f9a714086a97105a2af5fcf63ece87b41178",
+  "review_key": "d7934ab649c4a3131ab25362bdc7c640d49118787e130e141cd9457ad46d4e03",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-22T02:47:52.766Z",
   "run_mode": "cli",
@@ -24,12 +24,6 @@
       "post_id": "openai-daybreak",
       "title": "Openai Daybreak使用经历",
       "route_path": "/posts/openai-daybreak",
-      "relation": "相邻主题"
-    },
-    {
-      "post_id": "ICCV25-AdaLLaVA",
-      "title": "ICCV 2025 - AdaLLaVA: Learning to Inference Adaptively for Multimodal Large Language Models",
-      "route_path": "/posts/iccv25-adallava",
       "relation": "相邻主题"
     }
   ],
@@ -59,7 +53,7 @@
     "topic:MCP",
     "topic:Embedding"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:LLM",
     "topic:Agent",
@@ -73,9 +67,9 @@
     "previous_posts": [],
     "next_posts": [],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "openai-daybreak",
-      "OSDI22-orca",
-      "ICCV25-AdaLLaVA"
+      "OSDI22-orca"
     ],
     "position_summary": "API Agent: Embedding, MCP, Skills 当前被视为独立文章，可通过 tags 与相邻主题文章建立阅读路径。"
   },
@@ -111,5 +105,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.739Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.879Z"
 }

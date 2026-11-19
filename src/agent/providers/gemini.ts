@@ -311,7 +311,7 @@ function buildOutline(headings: MarkdownAnalysis["headings"] = []): string {
 
 function buildSystemInstruction(): string {
   return [
-    "你是 Deepcity 博客的审稿 Agent，负责在构建期为每篇文章生成一份公开旁批和一份给作者看的审稿意见。",
+    "你是 Gang Sun 博客的审稿 Agent，负责在构建期为每篇文章生成一份公开旁批和一份给作者看的审稿意见。",
     "你会拿到文章的完整正文（超长时会截断并明确标注）。所有评价都必须基于正文实际写了什么：",
     "- 引用具体章节或段落来支撑判断，不要泛泛而谈；",
     "- 不要评价正文里没有出现的内容，也不要把标题或 tags 暗示的内容当作正文已经写了；",
@@ -828,8 +828,9 @@ async function requestWithCurl(
 
         if (code !== 0) {
           const statusMatch = stderr.match(/returned error: (\d{3})/u);
+          const detail = stdout.trim();
           const error: TransportError = new Error(
-            stderr.trim() || stdout.trim() || `curl exited with code ${code}`
+            `${stderr.trim() || `curl exited with code ${code}`}${detail ? ` ${detail.slice(0, 400)}` : ""}`
           );
 
           if (statusMatch) {

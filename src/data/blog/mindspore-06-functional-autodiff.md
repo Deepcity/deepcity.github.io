@@ -8,7 +8,7 @@ tags:
   - "机器学习"
   - "人工智能"
   - "MindSpore"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

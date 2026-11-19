@@ -3,8 +3,8 @@
   "title": "MindSpore 专题：番外、Transformer 模型",
   "source_path": "src/data/blog/mindspore-extra-transformer-structure.md",
   "route_path": "/posts/mindspore-extra-transformer-structure",
-  "source_hash": "ed7fe5a824c24df4f69c702cae8257a08044c4472194c640497207849c33e922",
-  "review_key": "63f6958d9efd8931afe82ccbdfc53776d1aa84ae58537f25c45afc3c9da112d5",
+  "source_hash": "622cdad6e4a44fdcb6184462506c1e144b601dd3d4a4dfa2a5eb13433e08211e",
+  "review_key": "8d4a9bd53b02ba5d6e16e168bd510746e6d01c29d52030baf01322b1eb066a3d",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:23.666Z",
   "run_mode": "cli",
@@ -53,7 +53,7 @@
     "topic:机器学习",
     "topic:LLM"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:mindspore",
     "topic:机器学习",
@@ -109,5 +109,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.334Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.936Z"
 }

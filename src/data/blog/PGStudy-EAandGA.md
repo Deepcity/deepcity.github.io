@@ -9,7 +9,7 @@ tags:
   - "人工智能"
   - "进化算法"
   - "遗传算法"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

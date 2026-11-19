@@ -9,7 +9,7 @@ tags:
   - "人工智能"
   - "群体人工智能"
   - "PSO"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

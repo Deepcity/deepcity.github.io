@@ -3,8 +3,8 @@
   "title": "Ascend C 算子开发 Part4 算子调用与测试",
   "source_path": "src/data/blog/AscendC-part4-operator-invocation.md",
   "route_path": "/posts/ascendc-part4-operator-invocation",
-  "source_hash": "4e62a0dbdadfee0ce8c744976242fcfb74b816c312e204476fb305af829b636c",
-  "review_key": "e9d65b720af7f0eeb1e2c2845f6629053ef7736c1d43043a512bde7a5f59d6a1",
+  "source_hash": "1b84cb03e179f4439ea091266dd212d4593c52eeb10b9867f735cd5b6fd08a4c",
+  "review_key": "948968a11b1cf6da22ccec4e76d5fb9495efab40f1258de81cdbf200a9937045",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-22T02:48:11.439Z",
   "run_mode": "cli",
@@ -66,7 +66,7 @@
     "topic:c++",
     "topic:算子开发"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:ascendc",
     "topic:Ascend",
@@ -120,5 +120,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.756Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.886Z"
 }

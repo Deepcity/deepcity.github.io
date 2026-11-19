@@ -3,8 +3,8 @@
   "title": "群体智能 Part 1 - PSO",
   "source_path": "src/data/blog/PGStudy-Swarm-intelligence.md",
   "route_path": "/posts/pgstudy-swarm-intelligence",
-  "source_hash": "4335bded97f8822f351e5288647716f41ae7d556d8eb511d98dd28144c386b23",
-  "review_key": "7332120e8c6f5a78dcba0822f5eb5eb4144c1ca84a9cf469e5e5b8afd3db5ef4",
+  "source_hash": "9221e761fc9cd09b127429c545ca5be74bfe8746154bb083fa281b66672198dc",
+  "review_key": "331c20d54b388d04b3db46c087008218fb1eb36a3b6bfee244c478eae85a51cb",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:55.833Z",
   "run_mode": "cli",
@@ -52,7 +52,7 @@
     "topic:PSO",
     "topic:机器学习"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:机器学习",
     "topic:人工智能",
@@ -113,5 +113,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.369Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.957Z"
 }

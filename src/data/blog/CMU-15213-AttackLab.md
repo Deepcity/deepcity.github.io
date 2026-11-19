@@ -10,7 +10,7 @@ tags:
   - "汇编"
   - "反编译"
   - "Exploit String Attack"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

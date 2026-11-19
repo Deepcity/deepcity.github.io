@@ -3,8 +3,8 @@
   "title": "MindSpore 专题：第七章、模型训练",
   "source_path": "src/data/blog/mindspore-07-model-train.md",
   "route_path": "/posts/mindspore-07-model-train",
-  "source_hash": "1f1ed10c5627ef1719e4391b25669c1f6660f342df6cdd528cb5dcc198b4b2f6",
-  "review_key": "fe6e17a9bdf6303fb7b9cfdf8546f34a9675b945a33f9e879e8835a4a577b9ec",
+  "source_hash": "103796ac28dd8f63de478cd30a92fbff1a9d88f906780701bf8fa11aa001b2a3",
+  "review_key": "ad860e32bee38cce6004a0f2080fd4b4d1f3ed6ce30a3d6d0dcf2aaa2160b091",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:13.168Z",
   "run_mode": "cli",
@@ -65,7 +65,7 @@
     "topic:人工智能",
     "topic:MindSpore"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:mindspore",
     "topic:机器学习",
@@ -112,5 +112,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.330Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.935Z"
 }

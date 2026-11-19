@@ -10,7 +10,7 @@ tags:
   - "Agent"
   - "MCP"
   - "Embedding"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

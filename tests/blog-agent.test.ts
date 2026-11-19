@@ -171,7 +171,7 @@ MCP lets the runtime connect tools, while the orchestrator decides how to plan a
 
   assert.equal(result.document.hasFrontmatter, true);
   assert.equal(result.document.data.title, "Agent Runtime Notes");
-  assert.equal(result.document.data.author, "Deepcity");
+  assert.equal(result.document.data.author, "Gang Sun");
   assert.equal(result.document.data.draft, false);
   assert.equal(result.document.data.slug, "agent-runtime-notes");
   assert.equal(result.document.data.timezone, "Asia/Shanghai");

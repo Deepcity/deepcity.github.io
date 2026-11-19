@@ -9,7 +9,7 @@ tags:
   - "LLM"
   - "大模型推理"
   - "分布式系统"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -712,5 +712,3 @@ Charon 同时建模 kernel 执行和 NCCL 通信，可以**预测每个 rank 在
   - **易用性**：Charon 已经集成进字节内部的推理框架和 HuggingFace Transformers，可以自动解析模型结构、抽取 FX 图和对应的 kernel 实现，作者称使用成本"几乎为零"。
 
   - **生产案例**：一个输出长度固定的服务，端到端延迟 SLO 为 100 ms。Charon 找到的配置"大幅超过"人工调优的 baseline，这也是摘要中"improved system throughput over an engineering-tuned baseline"的出处。
-
-                                                          |

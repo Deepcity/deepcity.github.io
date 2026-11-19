@@ -8,7 +8,7 @@ tags:
   - "LLM"
   - "OpenAI"
   - "软件"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

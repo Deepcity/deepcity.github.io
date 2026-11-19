@@ -9,7 +9,7 @@ tags:
   - "内存延迟"
   - "SOSP"
   - "论文阅读"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

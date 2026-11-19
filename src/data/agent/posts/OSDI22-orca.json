@@ -3,8 +3,8 @@
   "title": "OSDI 2022 - Orca: A Distributed Serving System for Transformer-Based Generative Models",
   "source_path": "src/data/blog/OSDI22-orca.md",
   "route_path": "/posts/osdi22-orca",
-  "source_hash": "17b53007721ab5ae2618ffdb8543ea57b50331be5a7b7fa87c4613a4463bea4e",
-  "review_key": "4f558232570eb54383bdf142db6f9102036d6c15de4d7c42b39dd9ec57029960",
+  "source_hash": "51fa7b1f8183f522813472c74e5ac3622c1bf9d9bbdf12adcee32978d847679a",
+  "review_key": "545ded00868597bc164f3e9a07fbabbd007d64a5c7cefb2599542544495119d4",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:38.815Z",
   "run_mode": "cli",
@@ -25,12 +25,6 @@
       "title": "ICCV 2025 - AdaLLaVA: Learning to Inference Adaptively for Multimodal Large Language Models",
       "route_path": "/posts/iccv25-adallava",
       "relation": "前置阅读"
-    },
-    {
-      "post_id": "OSDI18-Ray",
-      "title": "OSDI 2018 - Ray: A Distributed Framework for Emerging AI Applications",
-      "route_path": "/posts/osdi18-ray",
-      "relation": "相邻主题"
     }
   ],
   "summary": "文章梳理了 OSDI 2022 经典论文 Orca，核心介绍了其迭代级调度（Continuous Batching）、选择性批处理的 Split/Merge 机制、分布式软硬件解耦与流水线并行设计，并指出了其显存静态预留策略的早期局限性。",
@@ -63,7 +57,7 @@
     "issue:body-h1",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -83,9 +77,9 @@
       "ISCA20-Accel-Sim"
     ],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "OSDI18-Ray",
-      "OSDI24-ServerlessLLM",
-      "pgstudy-characterization-llm-development-datacenter"
+      "OSDI24-ServerlessLLM"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 ICCV25-AdaLLaVA，后续文章 ISCA20-Accel-Sim。"
   },
@@ -132,5 +126,5 @@
   "notes": [
     "Gemini proposed related_post_ids outside the allow-list and they were dropped: OSDI24-ServerlessLLM"
   ],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.350Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.949Z"
 }

@@ -3,8 +3,8 @@
   "title": "CMU-15213-ShellLab",
   "source_path": "src/data/blog/CMU-15213-ShellLab.md",
   "route_path": "/posts/cmu-15213-shelllab",
-  "source_hash": "50d76a2393ea3e867472dfc4e046060563fa55fcee1b4a2ea2733b7a324145c0",
-  "review_key": "221dee11caf26ac2af8a7f567112d193a334121a44688f72f8348224e2f3d71a",
+  "source_hash": "cf9e8fa291972925de6007046113c176eb267dc2d3951556da60eede28c4c4fa",
+  "review_key": "895126e8fc26e4754b12e50a33f091fb1498788ca46bdc930298a25cc3bfa178",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:12.006Z",
   "run_mode": "cli",
@@ -65,7 +65,7 @@
     "topic:CMU15213",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:cmu-15213",
     "topic:CMU15213",
@@ -118,5 +118,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.783Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.908Z"
 }

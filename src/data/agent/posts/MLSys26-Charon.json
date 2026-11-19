@@ -3,8 +3,8 @@
   "title": "MLSys26 - Charon: a unified and fine-grained simulator for large-scale LLM training and inference",
   "source_path": "src/data/blog/MLSys26-Charon.md",
   "route_path": "/posts/mlsys26-charon",
-  "source_hash": "63d41c0d6f3cb077e2249890a2a5b659f91ee6ccafb0ee654335d3d46745460d",
-  "review_key": "d0a5cd4c93b72df739dd6b3346c183a2583146eecdff6c8c16b973ab9abab8b8",
+  "source_hash": "c11cc735a1b3dc794bbe5ae656cc1f6b612260bb57f7dbd68202052b7aa1635e",
+  "review_key": "efbd1825ba6a19d80337de9189f9c538c8c497a93a220e6db5d6e22a1c6f6da6",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-28T02:22:19.145Z",
   "run_mode": "cli",
@@ -53,9 +53,13 @@
     "topic:大模型推理",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "313b9f8049d4efad53cd0f8ca08a9f5f15cfa91ea4b5f79e69ea83624237279a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
-    "series:paper-reading"
+    "series:paper-reading",
+    "topic:论文阅读",
+    "topic:LLM",
+    "topic:大模型推理",
+    "topic:分布式系统"
   ],
   "knowledge_position": {
     "series_id": "paper-reading",
@@ -65,7 +69,11 @@
       "EuroSys26-MAYA"
     ],
     "next_posts": [],
-    "topic_neighbors": [],
+    "topic_neighbors": [
+      "OSDI22-orca",
+      "ICCV25-AdaLLaVA",
+      "pgstudy-characterization-llm-development-datacenter"
+    ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 EuroSys26-MAYA。"
   },
   "series_key": "paper-reading",
@@ -109,5 +117,6 @@
   },
   "notes": [
     "Frontmatter assist (gemini-3.8-flash) generated: description, tags."
-  ]
+  ],
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.941Z"
 }

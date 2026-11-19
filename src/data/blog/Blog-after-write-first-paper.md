@@ -1,14 +1,14 @@
 ---
 title: "写完第一篇paper后的随笔"
 pubDatetime: 2026-08-04T22:40:00Z
-description: "针对论文行文，作图，逻辑以及语法做一个简短的随笔，并对未来的技能锻炼做展望"
+description: "记录第一篇系统论文完成后的结构安排、写作顺序与图表设计经验。"
 slug: "blog-after-first-paperwork"
 draft: false
 tags:
   - "Paper"
-  - "English"
+  - "论文写作"
   - "Plotting"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -47,7 +47,7 @@ timezone: "Asia/Shanghai"
 
 ### 论文作图
 
-一般而言，图表可以代表一篇论文中的核心内容。对于图而言，主要的类型只有两种类型，柱状图与折线图。柱状图一般是一篇论文中信息量含量最大，使用最广泛的图类型。
+一般而言，图表可以代表一篇论文中的核心内容。常见类型包括柱状图、折线图和 CDF 图等，本文重点记录柱状图与折线图。柱状图一般是一篇论文中信息量最大、使用最广泛的图类型之一。
 
 ![bar_example](https://files.seeusercontent.com/2026/08/05/1Vhy/image-20260805210707689.png)
 
@@ -61,9 +61,9 @@ timezone: "Asia/Shanghai"
 
 ![line and bar](https://files.seeusercontent.com/2026/08/05/wRy8/image-20260805220338815.png)
 
-另一个常见的搭配是 line and bar，这里对line chart，很常见的是line chart中通常有些说明文字，这里是因为line chart在论文中数据反而没有那么有效，因此通常需要一些补充说明。
+另一个常见的搭配是 line and bar。折线图中的说明文字通常用于突出关键拐点、趋势或特殊配置，帮助读者快速理解数据。
 
-这里的另一个不同点是，左边的bar图属于组合图，左右轴都有标识，这里可见对折线也是有一个图例的，并且容易注意到，这里的横坐标前加了一个“#”，这个符号在图中很常见，通常指代该坐标轴上的数值。
+这里的另一个不同点是，左边的bar图属于组合图，左右轴都有标识，这里可见对折线也是有一个图例的，并且容易注意到，这里的横坐标前加了一个“#”。这里的 `#` 通常表示数量（count），具体含义应结合坐标轴标签和图例判断，并不是所有图中都通用。
 
 ![single bar with ab..](https://files.seeusercontent.com/2026/08/05/dcS8/image-20260805221017326.png)
 
@@ -85,4 +85,4 @@ timezone: "Asia/Shanghai"
 
 ![Hockey stick curve](https://files.seeusercontent.com/2026/08/05/q9Un/image-20260805221646850.png)
 
-Hockey stick curve，棒球曲线，一般是两个对立的指标，例如吞吐量与延迟。两者不可兼得，通常会标注离四个对角哪里更近更好。
+Hockey stick curve，曲棍球杆曲线，一般是两个对立的指标，例如吞吐量与延迟。两者不可兼得，通常会标注离四个对角哪里更近更好。

@@ -8,11 +8,9 @@ tags:
   - "Ascend"
   - "c++"
   - "算子开发"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
-
-## Ascend C 算子开发 Part3 算子交付件与算子工程
 
 ## Ascend 算子交付件
 
@@ -34,7 +32,7 @@ timezone: "Asia/Shanghai"
 
 - 自动生成 tiling 结构体的定义
 - 通过 `REGISTER_TILING_DATA_CLASS` 注册 tiling 结构体的类
-- 通过封装宏函数将 `GET_TILING_DAT`、`COVERT_TILING_DATA` 和 `INIT_TILING_DATA` 等基本的函数封装在宏定义里可以直接在核函数中调
+- 通过封装宏函数将 `GET_TILING_DATA`、`CONVERT_TILING_DATA` 和 `INIT_TILING_DATA` 等基本的函数封装在宏定义里可以直接在核函数中调
 
 ![host侧算子交付件](https://s2.loli.net/2025/10/18/PxziJtkGTLe3bK7.png)
 

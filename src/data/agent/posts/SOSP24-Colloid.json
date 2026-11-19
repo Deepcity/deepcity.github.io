@@ -3,8 +3,8 @@
   "title": "SOSP 2024 - Colloid: Tiered Memory Management: Access Latency is the Key!",
   "source_path": "src/data/blog/SOSP24-Colloid.md",
   "route_path": "/posts/sosp24-colloid",
-  "source_hash": "02811a1b7ac612e9330b144f0ded606a3d21394f6c173b962cb616f59ca60c12",
-  "review_key": "013c6971bc3b9c89030d7cbf9cfb42c0759e13660f10e35d3fe6003e977d453b",
+  "source_hash": "d7dc521ba0d81f7b5e0f59afc90374a49d77c596be4920074cbe015757c43f78",
+  "review_key": "41353779d6d8ef8b697b5c05e3b2c1106d4e2e841b86eec6843a353e8d3d9222",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:13:02.011Z",
   "run_mode": "cli",
@@ -61,7 +61,7 @@
     "topic:SOSP",
     "topic:论文阅读"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:异构内存",
@@ -81,8 +81,8 @@
     ],
     "topic_neighbors": [
       "SOSP25-ByteRobust",
-      "EuroSys26-MAYA",
-      "ISCA20-Accel-Sim"
+      "MLSys26-Charon",
+      "EuroSys26-MAYA"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 pgstudy-characterization-llm-development-datacenter，后续文章 OSDI24-ServerlessLLM。"
   },
@@ -127,5 +127,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.373Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.958Z"
 }

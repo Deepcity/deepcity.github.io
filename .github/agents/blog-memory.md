@@ -1,4 +1,4 @@
-# Blog Memory — Deepcity's Blog
+# Blog Memory — Gang Sun's Blog
 
 > 这是 Blog Lint Agent 的长期记忆文件。
 > Agent 在执行系列追踪、标签推断、格式建议时应主动读取此文件。

@@ -3,8 +3,8 @@
   "title": "MindSpore 专题：第三章、张量",
   "source_path": "src/data/blog/mindspore-03-tensor.md",
   "route_path": "/posts/mindspore-03-tensor",
-  "source_hash": "6804150e590b1f067f93edc3213972d2a455c83ce4e6640629c675140b987059",
-  "review_key": "866ee3251463f7676ebde133ca050ea775772543be336580bf0e69ec3c110b97",
+  "source_hash": "e58310857f1cc3299c082f3ff3c8dc44c01bbb5e795f26bcdfc6f5c6e494a75c",
+  "review_key": "6a0ba600810a17a78b5e92ab224f3a33560716397a6eacf3fd4f4b2dae33f1c2",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:03.577Z",
   "run_mode": "cli",
@@ -60,7 +60,7 @@
     "topic:机器学习",
     "issue:missing-code-language"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:mindspore",
     "topic:机器学习",
@@ -107,5 +107,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.310Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.926Z"
 }

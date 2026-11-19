@@ -10,7 +10,7 @@ tags:
   - "分布式系统"
   - "大模型推理"
   - "LLM"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

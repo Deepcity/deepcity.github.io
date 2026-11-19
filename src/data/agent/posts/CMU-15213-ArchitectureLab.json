@@ -3,8 +3,8 @@
   "title": "CMU-15213-ArchitectureLab",
   "source_path": "src/data/blog/CMU-15213-ArchitectureLab.md",
   "route_path": "/posts/cmu-15213-architecturelab",
-  "source_hash": "2062a56f9d2a1349fceb11509b0fff302c52f2b4651bf081eda516f21e90e758",
-  "review_key": "9b402d6b32a0eb69624947a7d03c76eaa1f7a23165e77119fd20479c5aa157d2",
+  "source_hash": "c5ad11a29fe5f9a080741bbc0b963949abefefb8a1d8bc012ba46c83c35740dd",
+  "review_key": "6e327b9a4559c15677a849c525ca5119258e1ac7f3e942d975e18b48620cba64",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:10:22.170Z",
   "run_mode": "cli",
@@ -68,7 +68,7 @@
     "topic:流水线处理器",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:cmu-15213",
     "topic:CMU15213",
@@ -143,5 +143,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.765Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.893Z"
 }

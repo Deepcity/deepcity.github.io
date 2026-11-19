@@ -3,8 +3,8 @@
   "title": "arXiv 2024 - Characterization of Large Language Model Development in the Datacenter",
   "source_path": "src/data/blog/pgstudy-characterization-llm-development-datacenter.md",
   "route_path": "/posts/pgstudy-characterization-llm-development-datacenter",
-  "source_hash": "90121c14087b84ed1e44b13f4efa9fb98ecef382735c2e5d2904433f5354b456",
-  "review_key": "6917e5186646b9765ee543151e3f1403a08f2c5bbfc9e1069d3d60c617c195a1",
+  "source_hash": "02e25f3b6f67349ae4e498a63c499e14141705dc4f5e539ad85e33b231706f2c",
+  "review_key": "d390e281db3f625eb61ccf107ca4a8752c43e457a8898d7032197f08ff3c86dc",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:49.195Z",
   "run_mode": "cli",
@@ -60,7 +60,7 @@
     "topic:分布式系统",
     "topic:数据中心"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -77,9 +77,9 @@
       "SOSP24-Colloid"
     ],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "OSDI22-orca",
-      "ICCV25-AdaLLaVA",
-      "OSDI18-Ray"
+      "ICCV25-AdaLLaVA"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「系列开篇」，后续文章 SOSP24-Colloid。"
   },
@@ -129,5 +129,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.358Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.953Z"
 }

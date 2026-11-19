@@ -2,7 +2,7 @@
 layout: ../layouts/AboutLayout.astro
 title: "关于我"
 ---
-## 嗨，我是 Deepcity
+## 嗨，我是 Gang Sun
 
 一名计算机科学学习者与开发者，热衷于探索系统软件与 AI 基础设施的交叉领域。
 

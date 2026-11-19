@@ -3,8 +3,8 @@
   "title": "进化算法 - EA 与 GA",
   "source_path": "src/data/blog/PGStudy-EAandGA.md",
   "route_path": "/posts/pgstudy-eaandga",
-  "source_hash": "0aa3b2b3a341a5999a48c9110853ba223f1dca6bfbb8f222a75715f472abab80",
-  "review_key": "865235eb589d9568f3446ad6f81f3e9f68fd7bb01eb26e4f17a7fdb0c8341cc9",
+  "source_hash": "a2c8234e989198c0b232e3880e98fda77b29b903338cfbde33c8f8174d178703",
+  "review_key": "0ff455aec05415e647d9a938d74cda2eaf97c850874905e1acc2dbc8b399e717",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:53.870Z",
   "run_mode": "cli",
@@ -54,7 +54,7 @@
     "topic:进化算法",
     "topic:遗传算法"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:机器学习",
     "topic:人工智能",
@@ -108,5 +108,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.365Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.955Z"
 }

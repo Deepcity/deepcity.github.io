@@ -1,6 +1,6 @@
-# Deepcity's Blog
+# Gang Sun's Blog
 
-Deepcity 的个人博客，记录系统软件、分布式系统、AI 基础设施、算法与论文阅读相关内容。
+Gang Sun 的个人博客，记录系统软件、分布式系统、AI 基础设施、算法与论文阅读相关内容。
 
 站点地址：[https://deepcity.github.io/](https://deepcity.github.io/)
 
@@ -56,7 +56,7 @@ slug: "post-slug"
 draft: false
 tags:
   - "论文阅读"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 ```

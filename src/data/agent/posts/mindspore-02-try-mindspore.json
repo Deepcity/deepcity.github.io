@@ -3,8 +3,8 @@
   "title": "MindSpore 专题：第二章、快速尝试",
   "source_path": "src/data/blog/mindspore-02-try-mindspore.md",
   "route_path": "/posts/mindspore-02-try-mindspore",
-  "source_hash": "a9e1dedd4d34d53c25e5ba0c665189dfdf3082192b2159dcea6e5316f3eb61ab",
-  "review_key": "98db4f5de600494d47f40819953d76dec90118ab5b8a28db615a85af8183acf7",
+  "source_hash": "7649ba70a0a7fff6ea9b713c227e1a1caccb55d5edeb8daf6011868d144452ee",
+  "review_key": "a9fe80e6ac761245fc0ba585ff945fcc0aa1a2adfc2313d216d86ff4c89daaed",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:54.143Z",
   "run_mode": "cli",
@@ -65,7 +65,7 @@
     "topic:人工智能",
     "topic:MindSpore"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:mindspore",
     "topic:机器学习",
@@ -112,5 +112,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.305Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.923Z"
 }

@@ -8,7 +8,7 @@ tags:
   - "Ascend"
   - "c++"
   - "算子开发"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -36,7 +36,7 @@ Tiling在AscendC中直接表现为一个struct，简称**Tiling结构体**。
   struct AddCustomTilingData{
       uint32_t totalLength;
       uint32_t tileNum;
-  }
+  };
 
   __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
   ```
@@ -142,7 +142,7 @@ ASSERT(GetBlockNum() != 0 && "block dim can not be zero!");
 this->blockLength = totalLength / GetBlockNum();
 this->tileNum = tileNum;
 ASSERT(tileNum != 0 && "tile num can not be zero!");
-this->tileLength = this.blockLength / tileNum /BUFFER_NUM;
+this->tileLength = this->blockLength / tileNum /BUFFER_NUM;
 ```
 
 ## Sub Summary

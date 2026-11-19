@@ -3,8 +3,8 @@
   "title": "Intra-ai: 重新思考并发",
   "source_path": "src/data/blog/intra-ai-rethinking-concurrent.md",
   "route_path": "/posts/intra-ai-rethinking-concurrent",
-  "source_hash": "c3cd9f9bb33bab4e937271a931c28fb5fb5e3c24973471380c0bba0fb44f33f6",
-  "review_key": "c7a0da767238ed9ec5c87fd42bb73be71244161b14e103631e981b66ad6c07e8",
+  "source_hash": "7ae6fcab1281335d8544f930b761c8b6d852ab000163995af0a94a99c7ab1aa9",
+  "review_key": "65b54fb97999857f3ea1ff1d01d25e57930a0515bd908cfbeb659f083266dc5f",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:30.175Z",
   "run_mode": "cli",
@@ -39,7 +39,7 @@
   "memory_refs": [
     "topic:concurrent programming"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:concurrent programming"
   ],
@@ -73,5 +73,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.814Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.915Z"
 }

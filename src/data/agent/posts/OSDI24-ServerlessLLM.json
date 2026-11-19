@@ -3,8 +3,8 @@
   "title": "OSDI 2024 - ServerlessLLM: Low-Latency Serverless Inference for Large Language Models",
   "source_path": "src/data/blog/OSDI24-ServerlessLLM.md",
   "route_path": "/posts/osdi24-serverlessllm",
-  "source_hash": "620165dbb8608d260d0680fbaec6775a9667343818d4ef48ac14394fdb07e075",
-  "review_key": "2124d3f078d86758155722468d847f5126f7ddfcf7836563963ab3a5df814a71",
+  "source_hash": "0b960c4f4ee84cd4c86aba0707fa6723d92f488c62a1d89c535dbe1b9f33edaa",
+  "review_key": "2deff00e882f4eaf0c3a8ba5aeec78dcd9cc5351a17982cecfa6b7849282259a",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:39.516Z",
   "run_mode": "cli",
@@ -65,7 +65,7 @@
     "topic:OSDI",
     "topic:异构内存"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:异构内存",
@@ -86,8 +86,8 @@
     ],
     "topic_neighbors": [
       "OSDI22-orca",
-      "ICCV25-AdaLLaVA",
-      "EuroSys26-MAYA"
+      "MLSys26-Charon",
+      "ICCV25-AdaLLaVA"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 SOSP24-Colloid，后续文章 OSDI18-Ray。"
   },
@@ -127,5 +127,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.353Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.950Z"
 }

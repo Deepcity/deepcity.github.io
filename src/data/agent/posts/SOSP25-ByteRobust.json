@@ -3,8 +3,8 @@
   "title": "SOSP 2025 - ByteRobust: Robust LLM Training Infrastructure at ByteDance",
   "source_path": "src/data/blog/SOSP25-ByteRobust.md",
   "route_path": "/posts/sosp25-byterobust",
-  "source_hash": "1276388603559d1afbe104f7b2416347adeb4ae41b79acf1be3de31b85e41b3b",
-  "review_key": "8bd6e574be0bb058dd75cf53e2e71250a86273a72e11c5de10d256c812248acc",
+  "source_hash": "c5adb7f2343d5b2200bf6c08cc449d20ea5f511372d33b6e3e2f33fbdcbd9217",
+  "review_key": "c4a1d66ea6fec33fd2fde66fd4b224750579761a61e39db1203d01dda5e85626",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:13:05.756Z",
   "run_mode": "cli",
@@ -61,7 +61,7 @@
     "topic:人工智能",
     "issue:heading-skip"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -131,5 +131,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.376Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.961Z"
 }

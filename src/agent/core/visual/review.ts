@@ -40,7 +40,7 @@ function buildGeminiVisualPrompt(pageRecord: PageRecord): string {
     }));
 
   return [
-    "你是 Deepcity 博客的视觉 lint Agent。",
+    "你是 Gang Sun 博客的视觉 lint Agent。",
     "请根据截图和本地浏览器 hard-check 证据做统一显示纠错，只输出一个 JSON 对象，不要输出 Markdown。",
     "必须包含字段：route_path、summary、severity、confidence、issues、action_items、suggested_adjustments。",
     "issues 是数组，每项包含 code、severity、message、region、selector_hint、confidence、source、evidence。",

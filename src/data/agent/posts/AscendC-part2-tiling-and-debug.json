@@ -3,8 +3,8 @@
   "title": "Ascend C 算子开发 Part2 Tiling 计算与调试",
   "source_path": "src/data/blog/AscendC-part2-tiling-and-debug.md",
   "route_path": "/posts/ascendc-part2-tiling-and-debug",
-  "source_hash": "edb648b0a508248582e75873b656d859aed490510896538aed01ec6e9c995c93",
-  "review_key": "a855211e5f1a2e4609b22e759331ef4a5a7cf10b26428e6a596298796586f79d",
+  "source_hash": "358238061c53f4d175d9398567eb36561cc8e805ee057bf8f0c1d0eeb18f42b2",
+  "review_key": "bcaadabc7874f02e5b378674228f818da5b385c4d33843bd8eb5cfd434e9251e",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:09:57.403Z",
   "run_mode": "cli",
@@ -68,7 +68,7 @@
     "topic:c++",
     "topic:算子开发"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:ascendc",
     "topic:Ascend",
@@ -124,5 +124,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.745Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.883Z"
 }

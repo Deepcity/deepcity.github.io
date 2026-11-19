@@ -3,8 +3,8 @@
   "title": "使用OneDrive的三年经验与不得不知的警告",
   "source_path": "src/data/blog/onedrive-experience-and-warnings.md",
   "route_path": "/posts/onedrive-experience-and-warnings",
-  "source_hash": "b2506ac4fa112af8dba13bf682b9c06c27f1e2aad8d10694064835a8d2c6d1a9",
-  "review_key": "f88678cce9a584f37e4d1e84b1368c37665c6705e5e3948e30038331d1d243f0",
+  "source_hash": "b8e9bcb1a1ee54b7427d4789c710ed74319f451fe6eb3d5922ebbbafdc968d32",
+  "review_key": "396fe28d0741900bb92a976d07d1f91ce4d31de29b51877147a8d39e750422aa",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:12:32.911Z",
   "run_mode": "cli",
@@ -50,7 +50,7 @@
     "topic:Microsoft",
     "topic:365"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:软件",
     "topic:云服务",
@@ -95,5 +95,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.338Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.942Z"
 }

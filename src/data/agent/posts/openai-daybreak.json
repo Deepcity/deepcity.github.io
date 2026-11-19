@@ -3,8 +3,8 @@
   "title": "Openai Daybreak使用经历",
   "source_path": "src/data/blog/openai-daybreak.md",
   "route_path": "/posts/openai-daybreak",
-  "source_hash": "97900ebb285968f401d63f2553ce5bab1556bae9f5c5807de7f22007870cec9a",
-  "review_key": "7fe6e213622787b3f3b5789137631977472abe9ac2610a7e1a0c46edc933d55d",
+  "source_hash": "e219b80515813da086285ed5a95d0a85f12ddfd49b4ddfb15b13ecef0d288d0c",
+  "review_key": "11f36b7f9c61c85ff16f02e6ecf4c33b5a6ed92a4b52ced56fa4ecabfab97ae6",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-22T02:48:34.009Z",
   "run_mode": "cli",
@@ -18,14 +18,7 @@
   "related_post_ids": [
     "API-Agent-Embedding-MCP-Skills"
   ],
-  "related_posts": [
-    {
-      "post_id": "API-Agent-Embedding-MCP-Skills",
-      "title": "API Agent: Embedding, MCP, Skills",
-      "route_path": "/posts/api-agent-embedding-mcp-skills",
-      "relation": "相邻主题"
-    }
-  ],
+  "related_posts": [],
   "summary": "记录了使用 OpenAI Daybreak 模型的体验与风险提示，指出国内访问会导致迅速封号且不可退款，并简要提及该模型具备截然不同的思考风格与极低的安全围栏。",
   "structural_review": "文章结构过于单薄，本质上是由一段更新告示、一段背景概述和两组无序列表组成的随笔大纲。缺乏系统性的评测框架，没有展开测试方法、环境说明与总结讨论。",
   "technical_review": "正文给出的技术断言缺乏论据支撑。文末提出的“思考风格完全不同”与“安全围栏难以置信的低”是极具技术探讨价值的观察，但文中完全没有给出具体的测试 Prompt、回答表现或对比基线。正文中提到“在2026年，对模型回答与行为进行限制是必要的”，时间线存在未来时态表述却未作说明，容易造成阅读困惑。",
@@ -49,7 +42,7 @@
     "topic:OpenAI",
     "topic:软件"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:LLM",
     "topic:OpenAI",
@@ -62,9 +55,9 @@
     "previous_posts": [],
     "next_posts": [],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "OSDI22-orca",
-      "ICCV25-AdaLLaVA",
-      "API-Agent-Embedding-MCP-Skills"
+      "ICCV25-AdaLLaVA"
     ],
     "position_summary": "Openai Daybreak使用经历 当前被视为独立文章，可通过 tags 与相邻主题文章建立阅读路径。"
   },
@@ -91,5 +84,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.342Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.944Z"
 }

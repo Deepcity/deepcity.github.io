@@ -6,7 +6,7 @@ slug: "intra-ai-rethinking-concurrent"
 draft: false
 tags:
   - "concurrent programming"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

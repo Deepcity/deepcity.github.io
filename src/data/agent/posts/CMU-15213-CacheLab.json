@@ -3,8 +3,8 @@
   "title": "CMU-15213-CacheLab",
   "source_path": "src/data/blog/CMU-15213-CacheLab.md",
   "route_path": "/posts/cmu-15213-cachelab",
-  "source_hash": "5bede0507a8cee3e5750dd6e54d7734d79c0b3d87b66cf9008fb89b01c84ba42",
-  "review_key": "e29ed66b1a9c61e898bb8c4182568d5e4a51f13c970a8246a5dfbf523cf346d1",
+  "source_hash": "1e050b2b9b0eb38b7ddf35ffc3d227fb712a4e4c5c2a57116cb594b6f6e6b2d4",
+  "review_key": "5727889f832fa56da65e8396205444b0e209c0552446c35060ab5dcb9a7e6204",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:10:53.000Z",
   "run_mode": "cli",
@@ -67,7 +67,7 @@
     "topic:x86-64",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:cmu-15213",
     "topic:CMU15213",
@@ -123,5 +123,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.777Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.903Z"
 }

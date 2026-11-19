@@ -8,7 +8,7 @@ tags:
   - "CMU15213"
   - "c"
   - "x86-64"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

@@ -9,7 +9,7 @@ tags:
   - "c"
   - "汇编"
   - "反编译"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

@@ -179,7 +179,7 @@ function buildSummary(stats: HomeStats, tracks: Track[]): string {
   const topics = summarizeTrackLabels(tracks);
 
   return truncateText(
-    `这是 Deepcity 博客首页的静态 Agent 导览，聚焦 ${topics} 等主题，帮助首次访问者快速理解站点内容主线，并跳转到最值得先读的入口。`,
+    `这是 Gang Sun 博客首页的静态 Agent 导览，聚焦 ${topics} 等主题，帮助首次访问者快速理解站点内容主线，并跳转到最值得先读的入口。`,
     160
   );
 }
@@ -345,7 +345,7 @@ function buildGeminiHomePanelPrompt(
   const latestPosts = buildLatestPostContext(snapshots);
 
   return [
-    "你是 Deepcity 博客首页的导览 Agent。",
+    "你是 Gang Sun 博客首页的导览 Agent。",
     "请只输出一个 JSON 对象，不要输出 Markdown。",
     "必须包含字段：summary、agent_role、site_overview、focus_topics、highlights、recommended_paths、confidence。",
     "summary、agent_role、site_overview 用中文，每项控制在 120 字以内。",

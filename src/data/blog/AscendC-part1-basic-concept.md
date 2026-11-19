@@ -9,7 +9,7 @@ tags:
   - "LLM"
   - "c++"
   - "算子开发"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -37,13 +37,13 @@ Ascend C的文档写的并不是很好，如果直接上手会导致许多问题
 
 **内存层次**
 
-Global Memory（GB）: 又称HBM，一般是堆叠DRAM架构的，大小在32-80GB范围的device全局内存
+Global Memory（GM）: 又称HBM，一般是堆叠DRAM架构的，大小在32-80GB范围的device全局内存
 
-L2: 可以通过寄存器值关闭，例如`devmem 0x703f70014 32 0xa01bf5`(910b)，关于缓存，一般认为GB上还有一道Lasest Level Cache(LLC)，该缓存为NPU，AICPU共用
+L2: 可以通过寄存器值关闭，例如`devmem 0x703f70014 32 0xa01bf5`(910b)，关于缓存，一般认为GM上还有一道Last Level Cache(LLC)，该缓存为NPU，AICPU共用
 
 Core: 截至2025，Ascend910b将Core分为AICore，AIVector，一般将AICore认为运算密集，AIVector认为控制密集
 
-NPU设计认为HBM的带宽虽然很高，但仍不够用，一般计算将数据搬运至Local Memory(L2Cahce不可用)
+NPU设计认为HBM的带宽虽然很高，但仍不够用，一般计算将数据搬运至Local Memory(L2Cache不可用)
 
 ![aic-aiv](https://s2.loli.net/2025/08/12/WtmTjE86ByCfRaO.png)
 
@@ -70,7 +70,7 @@ MTE1,2,3：传输单元
 
 ![image (6)](https://s2.loli.net/2025/08/12/LRcP7mvyd5rfx9h.png)
 
-### SIMD并行计算原理
+### SPMD并行计算原理
 
 1. 启动一组线程，他们运行相同的程序
 2. 把待处理数据切分，把切分后数据分片分发给不同进程处理

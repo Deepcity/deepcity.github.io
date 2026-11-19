@@ -3,8 +3,8 @@
   "title": "Jev: cheapest and fastest structural Model in 2026",
   "source_path": "src/data/blog/system-one-model-jev.md",
   "route_path": "/posts/system-one-model-jev",
-  "source_hash": "b8df965bd5d2df7fbea72779a8af9668ff5ecb7a11f7f5dbd760a06d9f8c8ba9",
-  "review_key": "67d98bd31e2e613a15b0aeba708e6b54fac34401861e86229fc01783baa02334",
+  "source_hash": "3bcd580770054b44eaeba9b45862dc7e6ee84ce998931b77f0863ee04da56a5c",
+  "review_key": "f5c63bf213d37aa48cefd99e54b07f585bf81b4a5d44168ce77180dec8acdd06",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:14:16.743Z",
   "run_mode": "cli",
@@ -41,7 +41,7 @@
     "topic:前沿热点",
     "topic:One System Model"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:TypeSafe AI",
     "topic:前沿热点",
@@ -79,5 +79,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.382Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.962Z"
 }

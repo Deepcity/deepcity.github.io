@@ -8,7 +8,7 @@ tags:
   - "论文阅读"
   - "EuroSys"
   - "GPU仿真"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

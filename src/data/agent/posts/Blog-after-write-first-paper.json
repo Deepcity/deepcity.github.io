@@ -3,8 +3,8 @@
   "title": "写完第一篇paper后的随笔",
   "source_path": "src/data/blog/Blog-after-write-first-paper.md",
   "route_path": "/posts/blog-after-write-first-paper",
-  "source_hash": "ea2846f37260b358d37f1a782230bd5f1fee6e8f5dfc38af9535aa32e9e40e90",
-  "review_key": "2cffb7d2d84950611633291f7538f53de80e8594d919cfa875e2699db30cc49e",
+  "source_hash": "42133005aa26e8b425a9eeac16d6cf1164f2e3452183736e7416220623d3f349",
+  "review_key": "9e82a929691cfcad5d92fc34023feb6d302812956a5a80d3b213c0ddbc320852",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:22.310Z",
   "run_mode": "cli",
@@ -42,10 +42,10 @@
     "topic:Plotting",
     "issue:non-canonical-post-id"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:Paper",
-    "topic:English",
+    "topic:论文写作",
     "topic:Plotting"
   ],
   "knowledge_position": {
@@ -89,5 +89,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.765Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.893Z"
 }

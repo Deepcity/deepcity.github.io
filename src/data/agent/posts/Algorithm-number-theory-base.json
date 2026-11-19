@@ -3,8 +3,8 @@
   "title": "算法数论基础",
   "source_path": "src/data/blog/Algorithm-number-theory-base.md",
   "route_path": "/posts/algorithm-number-theory-base",
-  "source_hash": "d289c09ded2285b0de243f906e2be82a999c36dac8442a4688c0931f6c66d034",
-  "review_key": "c973595e461a4b8480d2073478239ed8dd0f78d9f6163c853615ae9e32e25149",
+  "source_hash": "c0b243d07f9ca9fc2b31d3030ccfaf7f05e50510032a9a5367bb4e6035b44268",
+  "review_key": "e18cf04d8b807d5a50d6183c72153340c3de88a3989c13969ff3230d9f31488e",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-22T03:50:22.935Z",
   "run_mode": "cli",
@@ -54,7 +54,7 @@
     "issue:missing-code-language",
     "issue:heading-skip"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "topic:数论",
     "topic:算法",
@@ -121,5 +121,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:01.727Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.870Z"
 }

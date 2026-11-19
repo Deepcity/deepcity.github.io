@@ -3,8 +3,8 @@
   "title": "ISOCC 2020 - Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis",
   "source_path": "src/data/blog/ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis.md",
   "route_path": "/posts/isocc20-efficient-tsv-fault-detection-scheme-for-high-bandwidth-memory-using-pattern-analysis",
-  "source_hash": "9122324dec0d3a0a5a3f067dbeea202d2a38a83934001ee0d8b853c6619b9524",
-  "review_key": "6fe202cb25e1e4d50688ab293bf49c982b351f695493b814a5ac53289d493e63",
+  "source_hash": "7e2c33fdeeb0ebb9c2100a7522e97a91bd2ca6fecf078db4001c427e41ab9cc6",
+  "review_key": "0479d0c0ac32aa9c5a737e89157ddd482c634452a170e1838d54e5e22b89c50e",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-22T02:48:20.085Z",
   "run_mode": "cli",
@@ -51,7 +51,7 @@
     "topic:HBM",
     "topic:ECC"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -70,9 +70,9 @@
       "ICCV25-AdaLLaVA"
     ],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "EuroSys26-MAYA",
-      "ISCA20-Accel-Sim",
-      "OSDI22-orca"
+      "ISCA20-Accel-Sim"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 SOSP25-ByteRobust，后续文章 ICCV25-AdaLLaVA。"
   },
@@ -108,5 +108,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.292Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.919Z"
 }

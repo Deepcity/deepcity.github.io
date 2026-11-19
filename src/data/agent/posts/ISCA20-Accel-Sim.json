@@ -3,8 +3,8 @@
   "title": "ISCA20 - Accel-Sim: An Extensible Simulation Framework for Validated GPU Modeling",
   "source_path": "src/data/blog/ISCA20-Accel-Sim.md",
   "route_path": "/posts/isca20-accel-sim",
-  "source_hash": "ed3c1d7feff08d2f6a9b0a10194c1a5b8b17f62789fa45feab3dde4717bdec93",
-  "review_key": "a164fae7085a347ad71b8e699f931876ebc01ac1b3dea7319c24a7202fcb1d12",
+  "source_hash": "7266870784fc96ebe8ebe126a829ec49bbd0209bccd6699b91d3c1485d7bcbe8",
+  "review_key": "abc5f9180595f9d8b1e20076e0166f7c906308986395e0b336359265e6d800b0",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-28T02:21:28.744Z",
   "run_mode": "cli",
@@ -59,7 +59,7 @@
     "topic:GPU仿真",
     "topic:ISCA"
   ],
-  "knowledge_hash": "313b9f8049d4efad53cd0f8ca08a9f5f15cfa91ea4b5f79e69ea83624237279a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -77,9 +77,9 @@
       "EuroSys26-MAYA"
     ],
     "topic_neighbors": [
+      "MLSys26-Charon",
       "ICCV25-AdaLLaVA",
-      "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis",
-      "SOSP25-ByteRobust"
+      "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 OSDI22-orca，后续文章 EuroSys26-MAYA。"
   },
@@ -119,5 +119,6 @@
     "description_suggestion": null,
     "slug_suggestion": null
   },
-  "notes": []
+  "notes": [],
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.918Z"
 }

@@ -8,7 +8,7 @@ tags:
   - "数论"
   - "算法"
   - "数学"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

@@ -10,7 +10,7 @@ tags:
   - "大模型推理"
   - "OSDI"
   - "论文阅读"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

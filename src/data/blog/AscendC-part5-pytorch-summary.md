@@ -9,7 +9,7 @@ tags:
   - "c++"
   - "算子开发"
   - "LLM"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -59,7 +59,7 @@ timezone: "Asia/Shanghai"
 
 - 通过`GetBlockNum()`进行获取参与并行计算的核数信息
 
-- 动态shape和固定shape只有Tiling函数有差异，核函数是没有差异的
+- 动态shape和固定shape的主要差异在Tiling生成与解析；核函数通常也需要相应调整签名和Tiling处理，不能认为完全没有差异
 
 - 将静态Shape修改为动态Shape的算子需要修改
   - 输入数据与真值数据的生成文件
@@ -106,7 +106,8 @@ timezone: "Asia/Shanghai"
 - 一个npu_native_functions.yaml文件中的自定义算子AddCustom的注册代码如下
 
   ```yaml
-  custom: -func: npu_add_custom(Tensor x, Tensor y) -> Tensor
+  custom:
+    - func: npu_add_custom(Tensor x, Tensor y) -> Tensor
   ```
 
 ## 阶段结语

@@ -8,7 +8,7 @@ tags:
   - "Ascend"
   - "c++"
   - "算子开发"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
@@ -126,8 +126,8 @@ Unit Test & System Test 都是基本概念
 图中对ut测试的描述十分详细。补充在演示中提到的测试命令
 
 ```sh
-set ASCEND_HOME=/usr/local/Ascend/lastest
-op_ut_run --case_files= tset_add_custom_impl.py		\
+export ASCEND_HOME=/usr/local/Ascend/latest
+op_ut_run --case_files=test_add_custom_impl.py		\
 		  --data_path=./data						\
 		  --simulator_data_path=./model				\
 		  --simulator_lib_path=$ASCEND_HOME/toolkit/tools/simulator	\
@@ -156,7 +156,7 @@ $$
 \frac{∣xgolden-xtest∣}{∣xgolden∣}≤rtol
 $$
 
-通常情况下（pytest,numpy.testing.assert_alloclose），这两者会同时存在
+通常情况下（pytest,numpy.testing.assert_allclose），这两者会同时存在
 
 $$
 ∣xtest−xgolden∣≤atol+rtol×∣xgolden∣
@@ -173,9 +173,9 @@ $$
 这里同样补充一下样例中的测试脚本
 
 ```sh
-set ASCEND_HOME=/usr/local/Ascend/lastest
-export DDK_PATH=$(ASCEND_HOME)
-export NPU_HOST_LIB=$(ASCEND_HOME)/runtime/lib64/stub
+export ASCEND_HOME=/usr/local/Ascend/latest
+export DDK_PATH=${ASCEND_HOME}
+export NPU_HOST_LIB=${ASCEND_HOME}/runtime/lib64/stub
 msopst create -i add_custom.cpp -out ./output
 msopst run -i output/AddCustom_case.json -soc Ascend910B1 -out ./output -c Test_AddCustom_001 --err_thr "[0.01,0.05]"
 ```

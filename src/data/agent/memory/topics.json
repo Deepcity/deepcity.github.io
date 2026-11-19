@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-09-28T02:22:19.158Z",
+  "updated_at": "2026-11-19T13:02:35.599Z",
   "topics": [
     {
       "tag": "人工智能",
@@ -66,15 +66,15 @@
       "category": "development",
       "post_ids": [
         "API-Agent-Embedding-MCP-Skills",
-        "AscendC-part1-basic-concept",
         "AscendC-part5-pytorch-summary",
         "ICCV25-AdaLLaVA",
         "mindspore-extra-transformer-structure",
         "OSDI22-orca",
         "pgstudy-characterization-llm-development-datacenter",
-        "MLSys26-Charon"
+        "MLSys26-Charon",
+        "AscendC-part1-basic-concept"
       ],
-      "latest_post_id": "MLSys26-Charon",
+      "latest_post_id": "AscendC-part1-basic-concept",
       "count": 8
     },
     {
@@ -112,13 +112,13 @@
       "category": "development",
       "post_ids": [
         "algorithm-tree-palindrome-path-query",
-        "AscendC-part1-basic-concept",
         "AscendC-part2-tiling-and-debug",
         "AscendC-part3-operator-delivery",
         "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary"
+        "AscendC-part5-pytorch-summary",
+        "AscendC-part1-basic-concept"
       ],
-      "latest_post_id": "AscendC-part5-pytorch-summary",
+      "latest_post_id": "AscendC-part1-basic-concept",
       "count": 6
     },
     {
@@ -139,26 +139,26 @@
       "tag": "Ascend",
       "category": "development",
       "post_ids": [
-        "AscendC-part1-basic-concept",
         "AscendC-part2-tiling-and-debug",
         "AscendC-part3-operator-delivery",
         "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary"
+        "AscendC-part5-pytorch-summary",
+        "AscendC-part1-basic-concept"
       ],
-      "latest_post_id": "AscendC-part5-pytorch-summary",
+      "latest_post_id": "AscendC-part1-basic-concept",
       "count": 5
     },
     {
       "tag": "算子开发",
       "category": "development",
       "post_ids": [
-        "AscendC-part1-basic-concept",
         "AscendC-part2-tiling-and-debug",
         "AscendC-part3-operator-delivery",
         "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary"
+        "AscendC-part5-pytorch-summary",
+        "AscendC-part1-basic-concept"
       ],
-      "latest_post_id": "AscendC-part5-pytorch-summary",
+      "latest_post_id": "AscendC-part1-basic-concept",
       "count": 5
     },
     {

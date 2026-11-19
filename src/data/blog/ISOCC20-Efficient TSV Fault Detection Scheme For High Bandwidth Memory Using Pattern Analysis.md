@@ -9,7 +9,7 @@ tags:
   - "ISOCC"
   - "HBM"
   - "ECC"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 

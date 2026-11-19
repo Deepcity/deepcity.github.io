@@ -3,8 +3,8 @@
   "title": "MindSpore 专题：第一章、安装",
   "source_path": "src/data/blog/mindspore-01-install.md",
   "route_path": "/posts/mindspore-01-install",
-  "source_hash": "428ab8a63bac5753a084fb8e9a018d34c5cabead8fa106e332b0e621ebb398b6",
-  "review_key": "98fffd4390edf794140ee8e6671dc32c9fd2173899a3e8e405490dfaaf62aafb",
+  "source_hash": "a3ebcfdac0cea9d973db8477003b691b26ba6341c5dea13bff0a1bda4f65fd55",
+  "review_key": "43c79a8066129badd951b7ca5410c4c0fef0792de52d2b9fef6e02ab4fe0406e",
   "prompt_version": "2026-09-22.1",
   "generated_at": "2026-09-21T17:11:49.893Z",
   "run_mode": "cli",
@@ -58,7 +58,7 @@
     "topic:机器学习",
     "topic:人工智能"
   ],
-  "knowledge_hash": "0b0ba1efaf404431bc409c1a81b6d1c0964ad94e0780df456a2130eb8af45c5a",
+  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
   "knowledge_refs": [
     "series:mindspore",
     "topic:机器学习",
@@ -110,5 +110,5 @@
     "slug_suggestion": null
   },
   "notes": [],
-  "knowledge_refreshed_at": "2026-09-23T03:20:13.299Z"
+  "knowledge_refreshed_at": "2026-11-19T12:56:50.922Z"
 }

@@ -9,7 +9,7 @@ tags:
   - "图论"
   - "哈希算法"
   - "c++"
-author: "Deepcity"
+author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
