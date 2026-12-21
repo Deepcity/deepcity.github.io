@@ -4,7 +4,7 @@ export const SITE = {
   profile: "https://github.com/Deepcity",
   desc: "Gang Sun 的个人博客 — 系统、算法、Agent 与 AI 基础设施方向的学习笔记与论文阅读。",
   title: "Gang Sun's Blog",
-  ogImage: "og-default.png",
+  ogImage: "og.png",
   lightAndDarkMode: true,
   postPerIndex: 5,
   postPerPage: 8,

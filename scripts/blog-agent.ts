@@ -143,9 +143,11 @@ function printUsage(): void {
   writeStdout("  node scripts/blog-agent.js analyze --changed");
   writeStdout("  node scripts/blog-agent.js analyze --all");
   writeStdout(
-    "  node scripts/blog-agent.js analyze <post> --generate-frontmatter [--hint \"...\"] [--hint-file ./docs/frontmatter-hint.txt]"
+    '  node scripts/blog-agent.js analyze <post> --generate-frontmatter [--hint "..."] [--hint-file ./docs/frontmatter-hint.txt]'
   );
-  writeStdout("  node scripts/blog-agent.js build-panel <post|--changed|--all>");
+  writeStdout(
+    "  node scripts/blog-agent.js build-panel <post|--changed|--all>"
+  );
   writeStdout("  node scripts/blog-agent.js build-home-panel");
   writeStdout(
     "  node scripts/blog-agent.js visual-check [--no-build] [--no-visual-fix] [--review-mode changed|all|none] [--route /posts/example] [--review-base-manifest-path path]"
@@ -392,7 +394,9 @@ function printHomePanelResult(
   }
 
   if (result.stale) {
-    writeStdout(`[agent] home panel ${result.stale_status}: ${result.notes[0]}`);
+    writeStdout(
+      `[agent] home panel ${result.stale_status}: ${result.notes[0]}`
+    );
     return;
   }
 
@@ -526,9 +530,7 @@ function printVisualCheckReport(result: RawJson): void {
   }
 
   for (const fix of (result.applied_fixes ?? []).slice(0, 5)) {
-    writeStdout(
-      `  fix: ${fix.source_path} ${fix.rule}: ${fix.message}`
-    );
+    writeStdout(`  fix: ${fix.source_path} ${fix.rule}: ${fix.message}`);
   }
 
   const pagesWithIssues = result.pages
@@ -582,9 +584,7 @@ async function main(): Promise<void> {
       "refresh-memory",
       "refresh-knowledge",
       "visual-check",
-    ].includes(
-      command
-    )
+    ].includes(command)
   ) {
     throw new Error(`Unknown command: ${command}`);
   }
@@ -650,11 +650,7 @@ async function main(): Promise<void> {
         }
 
         if (event.type === "review") {
-          const status = event.cached
-            ? "cached"
-            : event.ok
-              ? "ok"
-              : "skipped";
+          const status = event.cached ? "cached" : event.ok ? "ok" : "skipped";
           writeStdout(
             `[agent] visual review ${event.index}/${event.total}: ${event.route_path} ${status}`
           );
@@ -788,7 +784,9 @@ async function main(): Promise<void> {
   }
 
   if (parsed.flags.get("--hint-file")) {
-    const hintFilePath = resolveRepoPath(String(parsed.flags.get("--hint-file")));
+    const hintFilePath = resolveRepoPath(
+      String(parsed.flags.get("--hint-file"))
+    );
     frontmatterHintParts.push(await fs.readFile(hintFilePath, "utf8"));
   }
 
@@ -804,7 +802,9 @@ async function main(): Promise<void> {
   }
 
   function summarizeKnowledge(
-    knowledgeResult: (KnowledgeRefreshResult<unknown> & { stale?: boolean }) | null
+    knowledgeResult:
+      | (KnowledgeRefreshResult<unknown> & { stale?: boolean })
+      | null
   ) {
     if (!knowledgeResult) {
       return null;
@@ -843,7 +843,7 @@ async function main(): Promise<void> {
       home_panel_skipped: workflowResult.homePanelResult?.skipped === true,
       home_panel_generated: Boolean(
         workflowResult.homePanelResult &&
-          workflowResult.homePanelResult.skipped !== true
+        workflowResult.homePanelResult.skipped !== true
       ),
       knowledge_hash: workflowResult.knowledgeResult?.knowledge_hash ?? null,
       knowledge_stale: workflowResult.knowledgeResult?.stale === true,

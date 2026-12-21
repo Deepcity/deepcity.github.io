@@ -10,13 +10,17 @@ Astro 5-based personal blog (AstroPaper theme) focused on systems, algorithms, a
 
 | Task | Command |
 |------|---------|
-| Dev server | `npm run dev` |
-| Full build | `npm run build` |
-| Lint | `npm run lint` |
-| Format check | `npm run format:check` |
-| Format fix | `npm run format` |
+| Dev server | `pnpm run dev` |
+| Full build | `pnpm run build` |
+| Verify built site | `pnpm run verify:site` |
+| Lint | `pnpm run lint` |
+| Format check (code/config/workflows) | `pnpm run format:check` |
+| Format check (blog Markdown, advisory) | `pnpm run format:check:content` |
+| Format fix | `pnpm run format` |
 | Type check | `astro check` (also runs as part of build) |
-| Agent tests | `npm run test:agent` |
+| All unit tests (agent + CI scripts) | `pnpm run test` |
+| Agent tests | `pnpm run test:agent` |
+| CI script tests | `pnpm run test:ci` |
 | Agent smart workflow | `./agent <post\|--changed\|--all>` |
 | Analyze posts | `./agent analyze <post\|--changed\|--all>` |
 | Build review panels | `./agent build-panel <post\|--changed\|--all>` |
@@ -94,9 +98,12 @@ Local secrets go in `.env` (git-ignored); the `./agent` wrapper loads it. See `d
 
 ## CI/CD
 
-- **ci.yml** (PRs): read-only agent verification of posts changed vs. base branch (`--mode ci --strict`, fails if a changed post lacks a fresh committed sidecar), lint, format check, astro check, full build
-- **deploy.yml** (main push): read-only agent audit of all posts (report artifact only, non-blocking) → Astro build from committed sidecars → deploy to GitHub Pages. No `GEMINI_API_KEY` needed in CI.
-- Node 20, pnpm
+- **Toolchain**: Node.js 22 LTS (`.node-version`) + `pnpm` (`packageManager` in `package.json`), shared via composite action `.github/actions/setup-env/action.yml` with `--frozen-lockfile`. All third-party Actions are pinned to full commit SHAs with least-privilege job-level permissions and `persist-credentials: false`.
+- **reusable-verify.yml** (`workflow_call`): Parallel quality & build pipeline (`workflow-lint` via `actionlint`, `quality` running ESLint / Prettier / `pnpm run test` / `./agent check-knowledge`, read-only `agent-audit`, and `build-and-verify` running `pnpm run build` + `pnpm run verify:site` post-build HTML/link/RSS/Sitemap/Pagefind/KaTeX verification with `$GITHUB_STEP_SUMMARY` reports).
+- **ci.yml** (PRs & manual): Calls `reusable-verify.yml` with `--changed --base origin/<base> --mode ci --strict`, runs `dependency-review-action`, and posts/updates a sticky PR summary comment via `scripts/ci-summary.mjs`. Concurrency auto-cancels superseded PR runs.
+- **deploy.yml** (`main` push & manual): CI-gated CD — calls `reusable-verify.yml` (`--all --mode ci`, non-blocking agent audit so stale sidecars warn in the summary without blocking deploys, `upload_pages_artifact: true`) before a dedicated least-privilege `deploy` job (`pages: write`, `id-token: write`) publishes to GitHub Pages. No `GEMINI_API_KEY` needed in CI.
+- **scheduled-audit.yml** (weekly Monday 02:00 UTC & manual): Runs external link/image rot detection (`lychee` with `.lychee.toml`), `pnpm audit` vulnerability reporting, and full-site blog agent health audit.
+- **dependabot.yml**: Weekly grouped dependency updates for `npm` and `github-actions`.
 
 ## Environment Variables
 

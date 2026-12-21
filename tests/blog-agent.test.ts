@@ -13,9 +13,15 @@ import {
 import { runChecks } from "../src/agent/core/checks.js";
 import { generateFrontmatter } from "../src/agent/core/frontmatter-generator.js";
 import { runSyncWorkflow } from "../src/agent/core/sync.js";
-import { parseMarkdownDocument, stringifyMarkdownDocument } from "../src/agent/parsers/frontmatter.js";
+import {
+  parseMarkdownDocument,
+  stringifyMarkdownDocument,
+} from "../src/agent/parsers/frontmatter.js";
 import { analyzeMarkdownBody } from "../src/agent/parsers/markdown.js";
-import { applyHomePanelGuide, buildHomePanelData } from "../src/agent/core/home-panel.js";
+import {
+  applyHomePanelGuide,
+  buildHomePanelData,
+} from "../src/agent/core/home-panel.js";
 import { buildKnowledgeMap } from "../src/agent/core/knowledge.js";
 import {
   buildMathRenderIssuesFromMetrics,
@@ -63,7 +69,9 @@ function createSnapshot(postId, source) {
       typeof document.data.description === "string"
         ? document.data.description.trim()
         : "",
-    tags: Array.isArray(document.data.tags) ? document.data.tags.map(String) : [],
+    tags: Array.isArray(document.data.tags)
+      ? document.data.tags.map(String)
+      : [],
     file_path: `src/data/blog/${postId}.md`,
     route_path: `/posts/${postId.toLowerCase()}`,
     sidecar_path: `src/data/agent/posts/${postId}.json`,
@@ -273,7 +281,12 @@ This post documents an agent runtime and its MCP integration.
 
   assert.equal(
     checkResult.issues.some(issue =>
-      ["missing-frontmatter", "missing-required-title", "missing-required-pubDatetime", "missing-required-description"].includes(issue.code)
+      [
+        "missing-frontmatter",
+        "missing-required-title",
+        "missing-required-pubDatetime",
+        "missing-required-description",
+      ].includes(issue.code)
     ),
     false
   );
@@ -375,8 +388,20 @@ This draft explains how a blog agent can prepare frontmatter, review output and 
 test("knowledge map applies series and post overrides", async () => {
   const map = await buildKnowledgeMap({
     postPaths: [
-      path.join(process.cwd(), "src", "data", "blog", "AscendC-part4-operator-invocation.md"),
-      path.join(process.cwd(), "src", "data", "blog", "AscendC-part5-pytorch-summary.md"),
+      path.join(
+        process.cwd(),
+        "src",
+        "data",
+        "blog",
+        "AscendC-part4-operator-invocation.md"
+      ),
+      path.join(
+        process.cwd(),
+        "src",
+        "data",
+        "blog",
+        "AscendC-part5-pytorch-summary.md"
+      ),
     ],
     overrides: {
       version: 1,
@@ -419,26 +444,14 @@ test("code fence language inference catches common shell blocks", () => {
 });
 
 test("agent model meta recognizes major LLM families", () => {
-  assert.equal(
-    inferAgentModelMeta("openai", "gpt5.4").brand,
-    "chatgpt"
-  );
-  assert.equal(
-    inferAgentModelMeta("xai", "grok-4").brand,
-    "grok"
-  );
-  assert.equal(
-    inferAgentModelMeta("gemini", "gemini-3.1-pro").brand,
-    "gemini"
-  );
+  assert.equal(inferAgentModelMeta("openai", "gpt5.4").brand, "chatgpt");
+  assert.equal(inferAgentModelMeta("xai", "grok-4").brand, "grok");
+  assert.equal(inferAgentModelMeta("gemini", "gemini-3.1-pro").brand, "gemini");
   assert.equal(
     inferAgentModelMeta("anthropic", "claude-opus4.6").brand,
     "claude"
   );
-  assert.equal(
-    inferAgentModelMeta("dashscope", "qwen-max").brand,
-    "qwen"
-  );
+  assert.equal(inferAgentModelMeta("dashscope", "qwen-max").brand, "qwen");
 });
 
 test("agent model meta marks heuristic reviews as non-llm", () => {
@@ -660,15 +673,18 @@ test("visual check merges local hard-check evidence into unified findings", () =
   assert.match(findings[0].source, /gemini\+local-check/u);
   assert.equal(findings[0].confidence >= 0.92, true);
 
-  const localOnly = mergeVisualFindings([], [
-    {
-      code: "broken-image",
-      severity: "error",
-      message: "Image failed to load.",
-      region: "hero",
-      asset_hint: "/missing.webp",
-    },
-  ]);
+  const localOnly = mergeVisualFindings(
+    [],
+    [
+      {
+        code: "broken-image",
+        severity: "error",
+        message: "Image failed to load.",
+        region: "hero",
+        asset_hint: "/missing.webp",
+      },
+    ]
+  );
 
   assert.equal(localOnly.length, 1);
   assert.equal(localOnly[0].source, "local-check");
@@ -778,11 +794,11 @@ test("home panel builder summarizes site themes and entry points", () => {
   assert.equal(sidecar.page_id, "index");
   assert.equal(sidecar.content_stats.total_posts, 3);
   assert.ok(
-    sidecar.focus_topics.some(topic => topic.includes("Agent / MCP / Embedding"))
+    sidecar.focus_topics.some(topic =>
+      topic.includes("Agent / MCP / Embedding")
+    )
   );
-  assert.ok(
-    sidecar.highlights.some(item => item.includes("sidecar JSON"))
-  );
+  assert.ok(sidecar.highlights.some(item => item.includes("sidecar JSON")));
   assert.equal(sidecar.recommended_paths[0].href, "/posts/cmu-15213-shelllab");
 });
 
@@ -880,7 +896,9 @@ test("gemini review sanitizer records invalid fields instead of silently coercin
   assert.ok(review.notes.some(note => note.includes("invalid severity")));
   assert.ok(review.notes.some(note => note.includes("non-numeric confidence")));
   assert.ok(review.notes.some(note => note.includes("made-up-post")));
-  assert.ok(review.notes.some(note => note.includes("empty public_commentary")));
+  assert.ok(
+    review.notes.some(note => note.includes("empty public_commentary"))
+  );
 });
 
 test("gemini retry backs off on retryable errors and gives up on others", async () => {
@@ -1088,8 +1106,18 @@ test("analyzer refreshes knowledge fields in place without touching the review",
       role: "系列开篇",
       position_summary: "pos",
       related_posts: [
-        { post_id: "b", title: "B", route_path: "/posts/b", relation: "前置阅读" },
-        { post_id: "c", title: "C", route_path: "/posts/c", relation: "后续阅读" },
+        {
+          post_id: "b",
+          title: "B",
+          route_path: "/posts/b",
+          relation: "前置阅读",
+        },
+        {
+          post_id: "c",
+          title: "C",
+          route_path: "/posts/c",
+          relation: "后续阅读",
+        },
       ],
     }
   );
@@ -1305,7 +1333,7 @@ Body.
 });
 
 test("frontmatter assist sanitizer drops placeholder and malformed tags", () => {
-  const globalRules = { tag_registry: { Agent: {}, "论文阅读": {} } };
+  const globalRules = { tag_registry: { Agent: {}, 论文阅读: {} } };
   const assist = sanitizeFrontmatterAssist(
     {
       description:
@@ -1346,17 +1374,27 @@ Agent runtimes often combine planning, retrieval and tool execution with MCP.
     notes: [],
   };
 
-  const withAssist = generateFrontmatter(snapshot, schemaRules, TEST_GLOBAL_RULES, {
-    assist,
-  });
+  const withAssist = generateFrontmatter(
+    snapshot,
+    schemaRules,
+    TEST_GLOBAL_RULES,
+    {
+      assist,
+    }
+  );
   assert.equal(withAssist.document.data.description, assist.description);
   assert.deepEqual(withAssist.document.data.tags, assist.tags);
 
   // An explicit hint still outranks the model, and is taken as the full list.
-  const withHint = generateFrontmatter(snapshot, schemaRules, TEST_GLOBAL_RULES, {
-    assist,
-    hintText: "description: 作者手写的摘要。\ntags: Agent, MCP",
-  });
+  const withHint = generateFrontmatter(
+    snapshot,
+    schemaRules,
+    TEST_GLOBAL_RULES,
+    {
+      assist,
+      hintText: "description: 作者手写的摘要。\ntags: Agent, MCP",
+    }
+  );
   assert.equal(withHint.document.data.description, "作者手写的摘要。");
   assert.deepEqual(withHint.document.data.tags, ["Agent", "MCP"]);
 
@@ -1373,7 +1411,13 @@ Agent runtimes often combine planning, retrieval and tool execution with MCP.
 test("read-only analysis never writes, even when knowledge drifted", async () => {
   const timestamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const postId = `agent-readonly-${timestamp}`;
-  const filePath = path.join(process.cwd(), "src", "data", "blog", `${postId}.md`);
+  const filePath = path.join(
+    process.cwd(),
+    "src",
+    "data",
+    "blog",
+    `${postId}.md`
+  );
   const sidecarPath = getSidecarPathForPost(filePath);
 
   await fs.writeFile(
@@ -1420,7 +1464,9 @@ Body.
 
     assert.equal(readOnly.knowledge_refreshed, false);
     assert.equal(readOnly.stale, true);
-    assert.ok(readOnly.notes.some(note => note.includes("stale knowledge refs")));
+    assert.ok(
+      readOnly.notes.some(note => note.includes("stale knowledge refs"))
+    );
     assert.equal(await fs.readFile(sidecarPath, "utf8"), reset);
   } finally {
     await fs.rm(filePath, { force: true });

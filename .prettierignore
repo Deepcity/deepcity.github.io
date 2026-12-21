@@ -1,19 +1,29 @@
 # Ignore everything
 /*
 
-# Except these files & folders
+# Except these code, config, script, test, and workflow paths
 !/src
-
-# Agent-generated artifacts: written by `./agent` via JSON.stringify(_, null, 2),
-# which cannot match Prettier's array collapsing. Re-checking them would make
-# format:check fail after every agent run.
-/src/data/agent
+!/scripts
+!/tests
 !/public
 !/.github
 !tsconfig.json
+!tsconfig.agent.json
 !astro.config.ts
 !.prettierrc.mjs
 !package.json
 !.prettierrc
 !eslint.config.js
 !README.md
+
+# Agent-generated artifacts: written by `./agent` via JSON.stringify(_, null, 2),
+# which cannot match Prettier's array collapsing. Re-checking them would make
+# format:check fail after every agent run.
+/src/data/agent
+
+# Blog prose Markdown is validated by `./agent` rather than Prettier so KaTeX
+# formulas, GFM alerts, and post source_hash values stay untouched.
+# Use `pnpm run format:check:content` for ad-hoc Markdown inspection.
+/src/data/blog
+/src/pages/about.md
+/.github/agents/blog-memory.md

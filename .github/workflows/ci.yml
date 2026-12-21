@@ -1,69 +1,148 @@
 name: CI
 
+on:
+  pull_request:
+    branches: [main]
+    types:
+      - opened
+      - synchronize
+      - reopened
+  workflow_dispatch:
+
 permissions:
   contents: read
 
-on:
-  pull_request:
-    types:
-      - opened
-      - edited
-      - synchronize
-      - reopened
-  workflow_call:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Code standards & build
+  verify:
+    name: Verify
+    uses: ./.github/workflows/reusable-verify.yml
+    with:
+      agent_mode: ${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
+      agent_strict: ${{ github.event_name == 'pull_request' }}
+      base_ref: ${{ github.base_ref || 'main' }}
+      upload_pages_artifact: false
+
+  dependency-review:
+    name: Dependency Review
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-
-    strategy:
-      matrix:
-        node-version: [20]
-
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - name: "☁️ Checkout repository"
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Full history so the agent can diff the PR against its base branch.
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "📦 Install pnpm"
-        uses: pnpm/action-setup@v4
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
-          version: 10.11.1
+          fail-on-severity: high
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+  pr-comment:
+    name: PR Summary Comment
+    needs: [verify, dependency-review]
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: "pnpm"
+          persist-credentials: false
 
-      - name: "📦 Install dependencies"
-        run: pnpm install
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
 
-      # Read-only: verifies that every changed post has a fresh, committed
-      # sidecar. Never writes to the tree and never calls an LLM, so it needs
-      # no secrets and is safe to fail the PR on.
-      - name: "🤖 Verify blog agent artifacts"
-        run: |
-          mkdir -p .tmp
-          ./agent --changed --base "origin/${{ github.base_ref || 'main' }}" --mode ci --strict --report-file .tmp/blog-agent-report.json
-
-      - name: "🧾 Upload blog agent report"
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Download blog agent report
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: blog-agent-report
-          path: .tmp/blog-agent-report.json
-          if-no-files-found: ignore
+          path: .tmp/ci-reports
 
-      - name: "🔎 Lint code"
-        run: pnpm run lint
+      - name: Download dist verify report
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-verify-report
+          path: .tmp/ci-reports
 
-      - name: "📝 Checking code format"
-        run: pnpm run format:check
+      - name: Render PR comment Markdown
+        run: |
+          args=(
+            --mode pr-comment
+            --title "Blog CI Verification Summary"
+            --output .tmp/pr-comment.md
+            --run-url "${RUN_URL}"
+            --job "Workflow Lint=${WORKFLOW_LINT_RESULT:-$VERIFY_RESULT}"
+            --job "Code Quality & Tests=${QUALITY_RESULT:-$VERIFY_RESULT}"
+            --job "Blog Agent Audit (strict)=${AGENT_RESULT:-$VERIFY_RESULT}"
+            --job "Build & Site Verification=${BUILD_RESULT:-$VERIFY_RESULT}"
+            --job "Dependency Review=${DEP_REVIEW_RESULT}"
+          )
+          if [ -f .tmp/ci-reports/blog-agent-report.json ]; then
+            args+=(--agent-report .tmp/ci-reports/blog-agent-report.json)
+          fi
+          if [ -f .tmp/ci-reports/dist-verify-report.json ]; then
+            args+=(--dist-report .tmp/ci-reports/dist-verify-report.json)
+          fi
+          node scripts/ci-summary.mjs "${args[@]}"
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          WORKFLOW_LINT_RESULT: ${{ needs.verify.outputs.workflow_lint_result }}
+          QUALITY_RESULT: ${{ needs.verify.outputs.quality_result }}
+          AGENT_RESULT: ${{ needs.verify.outputs.agent_audit_result }}
+          BUILD_RESULT: ${{ needs.verify.outputs.build_verify_result }}
+          DEP_REVIEW_RESULT: ${{ needs.dependency-review.result }}
 
-      - name: "🚀 Build the project"
-        run: pnpm run build
+      - name: Post or update sticky PR comment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require("node:fs");
+            const marker = "<!-- blog-ci-summary -->";
+            const body = fs.readFileSync(".tmp/pr-comment.md", "utf8");
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number, per_page: 100 }
+            );
+            const existing = comments.find(
+              comment =>
+                comment.user?.type === "Bot" &&
+                typeof comment.body === "string" &&
+                comment.body.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }

@@ -1,0 +1,556 @@
+#!/usr/bin/env node
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const DEFAULT_SITE_URL = "https://deepcity.github.io";
+
+const REQUIRED_FILES = [
+  "index.html",
+  "404.html",
+  "robots.txt",
+  "rss.xml",
+  "sitemap-index.xml",
+  "posts/index.html",
+  "tags/index.html",
+  "archives/index.html",
+  "search/index.html",
+  "pagefind/pagefind.js",
+  "pagefind/pagefind-entry.json",
+];
+
+const URI_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+
+function writeStdout(message = "") {
+  process.stdout.write(`${message}\n`);
+}
+
+function writeStderr(message = "") {
+  process.stderr.write(`${message}\n`);
+}
+
+function parseCliArgs(argv) {
+  const options = {
+    distDir: "dist",
+    siteUrl: DEFAULT_SITE_URL,
+    jsonPath: null,
+    allowlistPath: null,
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === "--") continue;
+    if (token === "--dist" && argv[i + 1]) {
+      options.distDir = argv[i + 1];
+      i += 1;
+    } else if (token.startsWith("--dist=")) {
+      options.distDir = token.slice("--dist=".length);
+    } else if (token === "--site" && argv[i + 1]) {
+      options.siteUrl = argv[i + 1];
+      i += 1;
+    } else if (token.startsWith("--site=")) {
+      options.siteUrl = token.slice("--site=".length);
+    } else if (token === "--json" && argv[i + 1]) {
+      options.jsonPath = argv[i + 1];
+      i += 1;
+    } else if (token.startsWith("--json=")) {
+      options.jsonPath = token.slice("--json=".length);
+    } else if (token === "--allowlist" && argv[i + 1]) {
+      options.allowlistPath = argv[i + 1];
+      i += 1;
+    } else if (token.startsWith("--allowlist=")) {
+      options.allowlistPath = token.slice("--allowlist=".length);
+    } else {
+      throw new Error(`Unknown argument: ${token}`);
+    }
+  }
+
+  return options;
+}
+
+async function statOrNull(targetPath) {
+  try {
+    return await fs.stat(targetPath);
+  } catch {
+    return null;
+  }
+}
+
+async function loadAllowlist(allowlistPath) {
+  if (!allowlistPath) return new Map();
+  const absPath = path.resolve(allowlistPath);
+  if (!(await statOrNull(absPath))) return new Map();
+
+  const raw = await fs.readFile(absPath, "utf8");
+  const parsed = JSON.parse(raw);
+  const entries = Array.isArray(parsed?.ignored_broken_refs)
+    ? parsed.ignored_broken_refs
+    : [];
+  const map = new Map();
+  for (const entry of entries) {
+    if (entry?.page && entry?.href) {
+      map.set(`${entry.page}::${entry.href}`, entry.reason ?? "allowlisted");
+    }
+  }
+  return map;
+}
+
+async function walkFiles(dirPath, baseDir = dirPath, acc = []) {
+  const entries = await fs.readdir(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      await walkFiles(fullPath, baseDir, acc);
+    } else if (entry.isFile()) {
+      const stats = await fs.stat(fullPath);
+      acc.push({
+        fullPath,
+        relPath: path.relative(baseDir, fullPath).split(path.sep).join("/"),
+        size: stats.size,
+      });
+    }
+  }
+  return acc;
+}
+
+function decodeHtmlEntities(value) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function stripNonRenderedContent(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, "")
+    .replace(/<textarea\b[^>]*>[\s\S]*?<\/textarea>/gi, "");
+}
+
+function stripCodeBlocks(html) {
+  return html
+    .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, "")
+    .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, "");
+}
+
+function isInternalRef(rawValue, siteOrigin) {
+  if (!rawValue || rawValue.startsWith("#") || rawValue.startsWith("//")) {
+    return false;
+  }
+
+  const lower = rawValue.toLowerCase();
+  if (lower.startsWith("http://") || lower.startsWith("https://")) {
+    try {
+      const parsed = new URL(rawValue);
+      return parsed.origin === siteOrigin;
+    } catch {
+      return false;
+    }
+  }
+
+  // Skip any non-HTTP(S) URI schemes such as mailto:, tel:, data:, zotero:, etc.
+  if (URI_SCHEME_PATTERN.test(rawValue)) {
+    return false;
+  }
+
+  return true;
+}
+
+function extractInternalRefs(html, siteOrigin) {
+  const refs = [];
+  const cleaned = stripNonRenderedContent(html);
+
+  const attrPattern =
+    /<(a|img|link|script|source|iframe|audio|video)\b([^>]*?)>/gi;
+  const srcOrHrefPattern = /\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  const srcsetPattern = /\bsrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+  for (const match of cleaned.matchAll(attrPattern)) {
+    const tag = match[1].toLowerCase();
+    const attrs = match[2];
+
+    for (const attrMatch of attrs.matchAll(srcOrHrefPattern)) {
+      const attrName = attrMatch[1].toLowerCase();
+      const rawValue = decodeHtmlEntities(
+        (attrMatch[2] ?? attrMatch[3] ?? "").trim()
+      );
+      if (rawValue) {
+        refs.push({ tag, attr: attrName, value: rawValue });
+      }
+    }
+
+    for (const srcsetMatch of attrs.matchAll(srcsetPattern)) {
+      const rawSrcset = decodeHtmlEntities(
+        (srcsetMatch[1] ?? srcsetMatch[2] ?? "").trim()
+      );
+      for (const candidate of rawSrcset.split(",")) {
+        const urlPart = candidate.trim().split(/\s+/)[0];
+        if (urlPart) {
+          refs.push({ tag, attr: "srcset", value: urlPart });
+        }
+      }
+    }
+  }
+
+  // Also check script src attributes on the raw HTML (since <script> tags were stripped above).
+  const scriptSrcPattern =
+    /<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+  for (const match of html.matchAll(scriptSrcPattern)) {
+    const rawValue = decodeHtmlEntities((match[1] ?? match[2] ?? "").trim());
+    if (rawValue) {
+      refs.push({ tag: "script", attr: "src", value: rawValue });
+    }
+  }
+
+  // Check OpenGraph/Twitter image meta tags that point to this site.
+  const metaPattern = /<meta\b([^>]*?)>/gi;
+  for (const match of cleaned.matchAll(metaPattern)) {
+    const attrs = match[1];
+    const isOgImage =
+      /\b(?:property|name)\s*=\s*(?:"(?:og:image|twitter:image)"|'(?:og:image|twitter:image)')/i.test(
+        attrs
+      );
+    if (!isOgImage) continue;
+    const contentMatch = attrs.match(
+      /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+    );
+    const rawValue = decodeHtmlEntities(
+      (contentMatch?.[1] ?? contentMatch?.[2] ?? "").trim()
+    );
+    if (rawValue) {
+      refs.push({ tag: "meta", attr: "content", value: rawValue });
+    }
+  }
+
+  return refs.filter(ref => isInternalRef(ref.value, siteOrigin));
+}
+
+function resolveInternalPath(rawValue, pageRelPath, siteOrigin) {
+  let pathname = rawValue;
+
+  if (
+    rawValue.toLowerCase().startsWith("http://") ||
+    rawValue.toLowerCase().startsWith("https://")
+  ) {
+    const parsed = new URL(rawValue);
+    if (parsed.origin !== siteOrigin) return null;
+    pathname = parsed.pathname;
+  } else {
+    pathname = rawValue.split("#")[0].split("?")[0];
+  }
+
+  if (!pathname) return null;
+
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    decoded = pathname;
+  }
+
+  if (decoded.startsWith("/")) {
+    return path.posix.normalize(decoded).replace(/^\/+/, "");
+  }
+
+  const pageDir = path.posix.dirname(pageRelPath);
+  const joined = pageDir === "." ? decoded : path.posix.join(pageDir, decoded);
+  return path.posix.normalize(joined).replace(/^\/+/, "");
+}
+
+function targetExistsInDist(resolvedRelPath, fileSet) {
+  if (resolvedRelPath === null) return true;
+  if (resolvedRelPath.startsWith("..")) return false;
+
+  const trimmed = resolvedRelPath.replace(/\/+$/, "");
+  if (trimmed === "") {
+    return fileSet.has("index.html");
+  }
+
+  return (
+    fileSet.has(trimmed) ||
+    fileSet.has(`${trimmed}/index.html`) ||
+    fileSet.has(`${trimmed}.html`)
+  );
+}
+
+function isPostPage(relPath) {
+  if (!relPath.startsWith("posts/") || !relPath.endsWith("/index.html")) {
+    return false;
+  }
+  const slugPart = relPath.slice("posts/".length, -"/index.html".length);
+  return slugPart.length > 0 && !/^\d+$/.test(slugPart);
+}
+
+export async function verifyDist({
+  distDir = "dist",
+  siteUrl = DEFAULT_SITE_URL,
+  allowlistPath = null,
+} = {}) {
+  const absDistDir = path.resolve(distDir);
+  const siteOrigin = new URL(siteUrl).origin;
+  const allowlist = await loadAllowlist(allowlistPath);
+  const matchedAllowlistKeys = new Set();
+  const errors = [];
+  const warnings = [];
+
+  const distStat = await statOrNull(absDistDir);
+  if (!distStat || !distStat.isDirectory()) {
+    return {
+      generated_at: new Date().toISOString(),
+      ok: false,
+      dist_dir: absDistDir,
+      stats: {
+        total_files: 0,
+        total_bytes: 0,
+        html_pages: 0,
+        post_pages: 0,
+        rss_items: 0,
+        sitemap_urls: 0,
+        pagefind_pages: 0,
+        internal_refs_checked: 0,
+        broken_internal_refs: 0,
+        allowlisted_broken_refs: 0,
+        katex_error_pages: 0,
+        largest_files: [],
+      },
+      errors: [`Build directory not found: ${absDistDir}`],
+      warnings,
+    };
+  }
+
+  const allFiles = await walkFiles(absDistDir);
+  const fileSet = new Set(allFiles.map(file => file.relPath));
+  const totalBytes = allFiles.reduce((sum, file) => sum + file.size, 0);
+  const largestFiles = [...allFiles]
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 5)
+    .map(file => ({ path: file.relPath, bytes: file.size }));
+
+  for (const requiredRel of REQUIRED_FILES) {
+    if (!fileSet.has(requiredRel)) {
+      errors.push(`Missing required build artifact: ${requiredRel}`);
+    } else {
+      const target = allFiles.find(file => file.relPath === requiredRel);
+      if (target && target.size === 0) {
+        errors.push(`Required build artifact is empty: ${requiredRel}`);
+      }
+    }
+  }
+
+  // Validate robots.txt
+  if (fileSet.has("robots.txt")) {
+    const robots = await fs.readFile(
+      path.join(absDistDir, "robots.txt"),
+      "utf8"
+    );
+    if (!/sitemap:/i.test(robots)) {
+      warnings.push("robots.txt does not declare a Sitemap directive.");
+    }
+  }
+
+  // Validate RSS feed
+  let rssItems = 0;
+  if (fileSet.has("rss.xml")) {
+    const rss = await fs.readFile(path.join(absDistDir, "rss.xml"), "utf8");
+    if (!/<rss\b/i.test(rss) || !/<channel\b/i.test(rss)) {
+      errors.push("rss.xml is missing required <rss>/<channel> elements.");
+    }
+    rssItems = (rss.match(/<item\b/gi) ?? []).length;
+    if (rssItems === 0) {
+      errors.push("rss.xml contains 0 <item> entries.");
+    }
+  }
+
+  // Validate sitemap index & referenced sitemaps
+  let sitemapUrls = 0;
+  if (fileSet.has("sitemap-index.xml")) {
+    const sitemapIndex = await fs.readFile(
+      path.join(absDistDir, "sitemap-index.xml"),
+      "utf8"
+    );
+    const locs = [...sitemapIndex.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m =>
+      m[1].trim()
+    );
+    if (locs.length === 0) {
+      errors.push("sitemap-index.xml contains no <loc> sitemap references.");
+    }
+    for (const loc of locs) {
+      const relSitemap = resolveInternalPath(
+        loc,
+        "sitemap-index.xml",
+        siteOrigin
+      );
+      if (!relSitemap || !fileSet.has(relSitemap)) {
+        errors.push(`Referenced sitemap file not found in dist: ${loc}`);
+        continue;
+      }
+      const sitemapXml = await fs.readFile(
+        path.join(absDistDir, relSitemap),
+        "utf8"
+      );
+      sitemapUrls += (sitemapXml.match(/<url\b/gi) ?? []).length;
+    }
+    if (sitemapUrls === 0) {
+      errors.push("Sitemap files contain 0 <url> entries.");
+    }
+  }
+
+  // Validate Pagefind index metadata
+  let pagefindPages = 0;
+  if (fileSet.has("pagefind/pagefind-entry.json")) {
+    try {
+      const entryRaw = await fs.readFile(
+        path.join(absDistDir, "pagefind/pagefind-entry.json"),
+        "utf8"
+      );
+      const entry = JSON.parse(entryRaw);
+      const languages = entry?.languages ?? {};
+      for (const langMeta of Object.values(languages)) {
+        if (typeof langMeta?.page_count === "number") {
+          pagefindPages += langMeta.page_count;
+        }
+      }
+      if (pagefindPages === 0) {
+        errors.push("Pagefind index reports 0 indexed pages.");
+      }
+    } catch (error) {
+      errors.push(
+        `Failed to parse pagefind/pagefind-entry.json: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  }
+
+  // Crawl all HTML pages
+  const htmlFiles = allFiles.filter(file => file.relPath.endsWith(".html"));
+  const postPages = htmlFiles.filter(file => isPostPage(file.relPath)).length;
+  let internalRefsChecked = 0;
+  let brokenInternalRefs = 0;
+  let allowlistedBrokenRefs = 0;
+  let katexErrorPages = 0;
+
+  for (const htmlFile of htmlFiles) {
+    const content = await fs.readFile(htmlFile.fullPath, "utf8");
+
+    const titleMatch = content.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    if (!titleMatch || titleMatch[1].trim().length === 0) {
+      errors.push(`Page is missing a non-empty <title>: ${htmlFile.relPath}`);
+    }
+
+    const renderedBody = stripCodeBlocks(stripNonRenderedContent(content));
+    if (
+      /class\s*=\s*(?:"[^"]*\bkatex-error\b[^"]*"|'[^']*\bkatex-error\b[^']*')/i.test(
+        renderedBody
+      )
+    ) {
+      katexErrorPages += 1;
+      errors.push(`KaTeX render error detected in page: ${htmlFile.relPath}`);
+    }
+
+    const internalRefs = extractInternalRefs(content, siteOrigin);
+    for (const ref of internalRefs) {
+      internalRefsChecked += 1;
+      const resolved = resolveInternalPath(
+        ref.value,
+        htmlFile.relPath,
+        siteOrigin
+      );
+      if (!targetExistsInDist(resolved, fileSet)) {
+        const allowKey = `${htmlFile.relPath}::${ref.value}`;
+        if (allowlist.has(allowKey)) {
+          allowlistedBrokenRefs += 1;
+          matchedAllowlistKeys.add(allowKey);
+          warnings.push(
+            `Allowlisted legacy broken ref in ${htmlFile.relPath}: <${ref.tag} ${ref.attr}="${ref.value}"> (${allowlist.get(allowKey)})`
+          );
+          continue;
+        }
+        brokenInternalRefs += 1;
+        errors.push(
+          `Broken internal reference in ${htmlFile.relPath}: <${ref.tag} ${ref.attr}="${ref.value}"> (resolved: ${resolved})`
+        );
+      }
+    }
+  }
+
+  for (const [allowKey] of allowlist) {
+    if (!matchedAllowlistKeys.has(allowKey)) {
+      warnings.push(
+        `Allowlist entry is no longer broken and can be removed: ${allowKey}`
+      );
+    }
+  }
+
+  return {
+    generated_at: new Date().toISOString(),
+    ok: errors.length === 0,
+    dist_dir: absDistDir,
+    stats: {
+      total_files: allFiles.length,
+      total_bytes: totalBytes,
+      html_pages: htmlFiles.length,
+      post_pages: postPages,
+      rss_items: rssItems,
+      sitemap_urls: sitemapUrls,
+      pagefind_pages: pagefindPages,
+      internal_refs_checked: internalRefsChecked,
+      broken_internal_refs: brokenInternalRefs,
+      allowlisted_broken_refs: allowlistedBrokenRefs,
+      katex_error_pages: katexErrorPages,
+      largest_files: largestFiles,
+    },
+    errors,
+    warnings,
+  };
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+async function main() {
+  const options = parseCliArgs(process.argv.slice(2));
+  const report = await verifyDist(options);
+
+  if (options.jsonPath) {
+    const absJsonPath = path.resolve(options.jsonPath);
+    await fs.mkdir(path.dirname(absJsonPath), { recursive: true });
+    await fs.writeFile(absJsonPath, `${JSON.stringify(report, null, 2)}\n`);
+  }
+
+  const { stats } = report;
+  writeStdout(
+    `[verify-dist] pages=${stats.html_pages} posts=${stats.post_pages} rss=${stats.rss_items} sitemap=${stats.sitemap_urls} pagefind=${stats.pagefind_pages} refs=${stats.internal_refs_checked} broken=${stats.broken_internal_refs} allowlisted=${stats.allowlisted_broken_refs} katex_errors=${stats.katex_error_pages} size=${formatBytes(stats.total_bytes)}`
+  );
+
+  for (const warning of report.warnings) {
+    writeStderr(`[verify-dist][warn] ${warning}`);
+  }
+  for (const error of report.errors) {
+    writeStderr(`[verify-dist][error] ${error}`);
+  }
+
+  if (!report.ok) {
+    process.exitCode = 1;
+  }
+}
+
+const isDirectExecution =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectExecution) {
+  main().catch(error => {
+    writeStderr(
+      `[verify-dist] fatal: ${error instanceof Error ? error.message : String(error)}`
+    );
+    process.exitCode = 1;
+  });
+}

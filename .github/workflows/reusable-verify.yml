@@ -1,0 +1,238 @@
+name: Reusable Verify & Build
+
+on:
+  workflow_call:
+    inputs:
+      agent_mode:
+        description: "Blog agent scope: 'changed' (PR diff) or 'all' (full-site audit)"
+        required: false
+        type: string
+        default: "all"
+      agent_strict:
+        description: "Fail the workflow if committed blog agent sidecars or knowledge map are stale/missing"
+        required: false
+        type: boolean
+        default: false
+      base_ref:
+        description: "Git base branch for --changed comparison"
+        required: false
+        type: string
+        default: "main"
+      upload_pages_artifact:
+        description: "Package and upload dist/ as the GitHub Pages artifact"
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      workflow_lint_result:
+        description: "Result of the workflow-lint job"
+        value: ${{ jobs.workflow-lint.outputs.result }}
+      quality_result:
+        description: "Result of the quality job"
+        value: ${{ jobs.quality.outputs.result }}
+      agent_audit_result:
+        description: "Result of the agent-audit job"
+        value: ${{ jobs.agent-audit.outputs.result }}
+      build_verify_result:
+        description: "Result of the build-and-verify job"
+        value: ${{ jobs.build-and-verify.outputs.result }}
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-lint:
+    name: Workflow Lint (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.status.outputs.result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint GitHub Actions workflows
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+        with:
+          shellcheck: true
+          pyflakes: false
+
+      - name: Record job status
+        id: status
+        if: always()
+        run: echo "result=${JOB_STATUS}" >> "$GITHUB_OUTPUT"
+        env:
+          JOB_STATUS: ${{ job.status }}
+
+  quality:
+    name: Code Quality & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.status.outputs.result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+      - name: Lint with ESLint
+        run: pnpm run lint
+
+      - name: Check code & config formatting
+        run: pnpm run format:check
+
+      - name: Run agent & CI unit tests
+        run: pnpm run test
+
+      - name: Verify knowledge map overrides
+        run: ./agent check-knowledge
+
+      - name: Record job status
+        id: status
+        if: always()
+        run: echo "result=${JOB_STATUS}" >> "$GITHUB_OUTPUT"
+        env:
+          JOB_STATUS: ${{ job.status }}
+
+  agent-audit:
+    name: Blog Agent Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.status.outputs.result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history is required when diffing PR posts against the base branch.
+          fetch-depth: ${{ inputs.agent_mode == 'changed' && 0 || 1 }}
+          persist-credentials: false
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+      # Read-only verification of committed sidecars and knowledge map.
+      # Never mutates the working tree and never calls an LLM, so no API secrets are required.
+      - name: Verify committed blog agent artifacts
+        run: |
+          mkdir -p .tmp
+          args=(--mode ci --report-file .tmp/blog-agent-report.json)
+          if [ "$AGENT_MODE" = "changed" ]; then
+            args=(--changed --base "origin/${BASE_REF}" "${args[@]}")
+          else
+            args=(--all "${args[@]}")
+          fi
+          if [ "$AGENT_STRICT" = "true" ]; then
+            args+=(--strict)
+          fi
+          ./agent "${args[@]}"
+        env:
+          AGENT_MODE: ${{ inputs.agent_mode }}
+          AGENT_STRICT: ${{ inputs.agent_strict }}
+          BASE_REF: ${{ inputs.base_ref }}
+
+      - name: Publish blog agent audit summary
+        if: always()
+        run: |
+          if [ -f .tmp/blog-agent-report.json ]; then
+            pnpm run ci:summary -- \
+              --agent-report .tmp/blog-agent-report.json \
+              --title "Blog Agent Audit (${AGENT_MODE}, strict=${AGENT_STRICT})" \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          AGENT_MODE: ${{ inputs.agent_mode }}
+          AGENT_STRICT: ${{ inputs.agent_strict }}
+
+      - name: Upload blog agent report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blog-agent-report
+          path: .tmp/blog-agent-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Record job status
+        id: status
+        if: always()
+        run: echo "result=${JOB_STATUS}" >> "$GITHUB_OUTPUT"
+        env:
+          JOB_STATUS: ${{ job.status }}
+
+  build-and-verify:
+    name: Build & Verify Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      result: ${{ steps.status.outputs.result }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+      - name: Configure GitHub Pages metadata
+        if: ${{ inputs.upload_pages_artifact }}
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Build Astro site & Pagefind index
+        run: pnpm run build
+
+      - name: Verify built site artifacts & internal links
+        run: |
+          mkdir -p .tmp
+          pnpm run verify:site -- --json .tmp/dist-verify-report.json
+
+      - name: Publish build verification summary
+        if: always()
+        run: |
+          if [ -f .tmp/dist-verify-report.json ]; then
+            pnpm run ci:summary -- \
+              --dist-report .tmp/dist-verify-report.json \
+              --title "Astro Build & Verification" \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload site verification report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-verify-report
+          path: .tmp/dist-verify-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Normalize Pages artifact permissions
+        if: ${{ inputs.upload_pages_artifact }}
+        run: chmod -R u+rwX,go+rX dist
+
+      - name: Upload GitHub Pages artifact
+        if: ${{ inputs.upload_pages_artifact }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ./dist
+
+      - name: Record job status
+        id: status
+        if: always()
+        run: echo "result=${JOB_STATUS}" >> "$GITHUB_OUTPUT"
+        env:
+          JOB_STATUS: ${{ job.status }}

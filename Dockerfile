@@ -1,11 +1,11 @@
 # Base stage for building the static files
-FROM node:lts AS base
+FROM node:22-bookworm-slim AS base
 WORKDIR /app
 
-# Install pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
 COPY package.json pnpm-lock.yaml ./
+
+# Enable Corepack and activate the exact pnpm version declared in package.json
+RUN corepack enable && corepack prepare --activate
 RUN pnpm install --frozen-lockfile
 
 COPY . .

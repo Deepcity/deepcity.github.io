@@ -1,0 +1,26 @@
+# Lychee configuration for weekly external link and image-host auditing.
+# Internal links and local assets are strictly checked on every build by scripts/verify-dist.mjs.
+
+scheme = ["http", "https"]
+timeout = 20
+max_retries = 2
+retry_wait_time = 2
+max_concurrency = 16
+include_verbatim = false
+include_fragments = false
+
+# Accept standard success codes plus 403/429 where bot-protected academic/publisher sites reject CI runners.
+accept = ["200..=299", "403", "429"]
+
+exclude = [
+  "^https?://localhost(:[0-9]+)?(/|$)",
+  "^https?://127\\.0\\.0\\.1(:[0-9]+)?(/|$)",
+  "^https?://example\\.com(/|$)",
+  "^https://deepcity\\.github\\.io(/|$)",
+  "^https://github\\.com/Deepcity/deepcity\\.github\\.io/edit/",
+]
+
+exclude_path = [
+  "dist/pagefind",
+  "dist/_astro",
+]

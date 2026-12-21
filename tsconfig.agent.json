@@ -12,6 +12,10 @@
     "allowImportingTsExtensions": false,
     "resolveJsonModule": true
   },
-  "include": ["src/agent/**/*.ts", "scripts/blog-agent.ts", "tests/blog-agent.test.ts"],
+  "include": [
+    "src/agent/**/*.ts",
+    "scripts/blog-agent.ts",
+    "tests/blog-agent.test.ts"
+  ],
   "exclude": ["node_modules", "dist", "public/pagefind", ".astro"]
 }

@@ -37,8 +37,9 @@ function isBoxDrawingTable(text) {
   const lines = text.split(/\r?\n/u).filter(line => line.trim());
   if (lines.length < 3) return false;
 
-  const tableLineCount = lines.filter(line => /[┌┬┐├┼┤└┴┘│─]/u.test(line))
-    .length;
+  const tableLineCount = lines.filter(line =>
+    /[┌┬┐├┼┤└┴┘│─]/u.test(line)
+  ).length;
 
   return tableLineCount >= 3;
 }
