@@ -13,20 +13,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-and-build:
-    name: Verify & Build
-    uses: ./.github/workflows/reusable-verify.yml
-    with:
-      agent_mode: all
-      # Non-blocking audit on main push: stale sidecars appear in the summary
-      # and report artifact without blocking emergency or content deployments.
-      agent_strict: false
-      base_ref: main
-      upload_pages_artifact: true
+  build:
+    name: Dagger Verify & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run containerized CI checks & build via Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: "0.21.12"
+          verb: call
+          args: --source=. ci --mode=all --strict=false export --path=.ci-out
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f .ci-out/reports/summary.md ]; then
+            cat .ci-out/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload CI reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-reports
+          path: .ci-out/reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Evaluate CI gate results
+        run: node scripts/ci-gate.mjs .ci-out/reports/results.json
+
+      - name: Normalize Pages artifact permissions
+        run: chmod -R u+rwX,go+rX .ci-out/dist
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .ci-out/dist
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: verify-and-build
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Least privilege: only the deployment job receives Pages and OIDC write scopes.

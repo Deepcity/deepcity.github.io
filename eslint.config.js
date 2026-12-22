@@ -24,5 +24,14 @@ export default [
       "@typescript-eslint/ban-ts-comment": "off",
     },
   },
-  { ignores: ["dist/**", ".astro", "public/pagefind/**", ".tmp/**"] },
+  {
+    ignores: [
+      "dist/**",
+      ".astro",
+      "public/pagefind/**",
+      ".tmp/**",
+      ".dagger/sdk/**",
+      ".ci-out/**",
+    ],
+  },
 ];

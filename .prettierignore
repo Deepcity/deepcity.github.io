@@ -7,6 +7,8 @@
 !/tests
 !/public
 !/.github
+!/.dagger
+!lefthook.yml
 !tsconfig.json
 !tsconfig.agent.json
 !astro.config.ts
@@ -15,6 +17,14 @@
 !.prettierrc
 !eslint.config.js
 !README.md
+
+# Dagger generated SDK and lockfiles
+/.dagger/sdk
+/.dagger/node_modules
+/.dagger/*.lock
+/.dagger/package-lock.json
+/.dagger/pnpm-lock.yaml
+/.dagger/yarn.lock
 
 # Agent-generated artifacts: written by `./agent` via JSON.stringify(_, null, 2),
 # which cannot match Prettier's array collapsing. Re-checking them would make

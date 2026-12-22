@@ -28,4 +28,5 @@ pnpm-debug.log*
 
 public/pagefind
 .tmp/
+.ci-out/
 .env

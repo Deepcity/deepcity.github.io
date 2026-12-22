@@ -17,14 +17,71 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Verify
-    uses: ./.github/workflows/reusable-verify.yml
-    with:
-      agent_mode: ${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
-      agent_strict: ${{ github.event_name == 'pull_request' }}
-      base_ref: ${{ github.base_ref || 'main' }}
-      upload_pages_artifact: false
+  pipeline:
+    name: Dagger CI Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    outputs:
+      preview_url: ${{ steps.preview.outputs.output }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run containerized CI checks & build via Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: "0.21.12"
+          verb: call
+          args: >-
+            --source=. ci
+            --mode=${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
+            --base-ref=${{ github.base_ref || 'main' }}
+            --strict=${{ github.event_name == 'pull_request' }}
+            export --path=.ci-out
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f .ci-out/reports/summary.md ]; then
+            cat .ci-out/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload CI reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-reports
+          path: .ci-out/reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Deploy Cloudflare Pages PR preview
+        id: preview
+        if: ${{ github.event_name == 'pull_request' && env.HAS_CF == 'true' }}
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        with:
+          version: "0.21.12"
+          verb: call
+          args: >-
+            --source=. preview
+            --branch=pr-${{ github.event.number }}
+            --api-token=env://CLOUDFLARE_API_TOKEN
+            --account-id=env://CLOUDFLARE_ACCOUNT_ID
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+      - name: Evaluate CI gate results
+        run: node scripts/ci-gate.mjs .ci-out/reports/results.json
 
   dependency-review:
     name: Dependency Review
@@ -46,7 +103,7 @@ jobs:
 
   pr-comment:
     name: PR Summary Comment
-    needs: [verify, dependency-review]
+    needs: [pipeline, dependency-review]
     if: >-
       always() &&
       github.event_name == 'pull_request' &&
@@ -57,66 +114,53 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-
-      - name: Download blog agent report
+      - name: Download CI reports
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: blog-agent-report
-          path: .tmp/ci-reports
-
-      - name: Download dist verify report
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dist-verify-report
-          path: .tmp/ci-reports
-
-      - name: Render PR comment Markdown
-        run: |
-          args=(
-            --mode pr-comment
-            --title "Blog CI Verification Summary"
-            --output .tmp/pr-comment.md
-            --run-url "${RUN_URL}"
-            --job "Workflow Lint=${WORKFLOW_LINT_RESULT:-$VERIFY_RESULT}"
-            --job "Code Quality & Tests=${QUALITY_RESULT:-$VERIFY_RESULT}"
-            --job "Blog Agent Audit (strict)=${AGENT_RESULT:-$VERIFY_RESULT}"
-            --job "Build & Site Verification=${BUILD_RESULT:-$VERIFY_RESULT}"
-            --job "Dependency Review=${DEP_REVIEW_RESULT}"
-          )
-          if [ -f .tmp/ci-reports/blog-agent-report.json ]; then
-            args+=(--agent-report .tmp/ci-reports/blog-agent-report.json)
-          fi
-          if [ -f .tmp/ci-reports/dist-verify-report.json ]; then
-            args+=(--dist-report .tmp/ci-reports/dist-verify-report.json)
-          fi
-          node scripts/ci-summary.mjs "${args[@]}"
-        env:
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          VERIFY_RESULT: ${{ needs.verify.result }}
-          WORKFLOW_LINT_RESULT: ${{ needs.verify.outputs.workflow_lint_result }}
-          QUALITY_RESULT: ${{ needs.verify.outputs.quality_result }}
-          AGENT_RESULT: ${{ needs.verify.outputs.agent_audit_result }}
-          BUILD_RESULT: ${{ needs.verify.outputs.build_verify_result }}
-          DEP_REVIEW_RESULT: ${{ needs.dependency-review.result }}
+          name: ci-reports
+          path: .ci-out/reports
 
       - name: Post or update sticky PR comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PREVIEW_URL: ${{ needs.pipeline.outputs.preview_url }}
+          PIPELINE_RESULT: ${{ needs.pipeline.result }}
+          DEP_REVIEW_RESULT: ${{ needs.dependency-review.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
             const fs = require("node:fs");
             const marker = "<!-- blog-ci-summary -->";
-            const body = fs.readFileSync(".tmp/pr-comment.md", "utf8");
+            const summaryPath = ".ci-out/reports/summary.md";
+
+            let body = "";
+            if (fs.existsSync(summaryPath)) {
+              body = fs.readFileSync(summaryPath, "utf8").trimEnd();
+            } else {
+              body = [
+                marker,
+                "## Blog CI Verification Summary",
+                "",
+                `- **Dagger Pipeline**: ${process.env.PIPELINE_RESULT || "unknown"}`,
+                `- **Dependency Review**: ${process.env.DEP_REVIEW_RESULT || "unknown"}`,
+              ].join("\n");
+            }
+
+            if (!body.includes(marker)) {
+              body = `${marker}\n${body}`;
+            }
+
+            const previewUrl = (process.env.PREVIEW_URL || "").trim();
+            if (previewUrl) {
+              body += `\n\n**Preview:** ${previewUrl}`;
+            }
+
+            if (process.env.RUN_URL) {
+              body += `\n\n---\n[View full workflow run](${process.env.RUN_URL})`;
+            }
+            body += "\n";
+
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
 

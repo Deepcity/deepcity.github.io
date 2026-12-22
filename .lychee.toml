@@ -21,6 +21,6 @@ exclude = [
 ]
 
 exclude_path = [
-  "dist/pagefind",
-  "dist/_astro",
+  ".ci-out/dist/pagefind",
+  ".ci-out/dist/_astro",
 ]

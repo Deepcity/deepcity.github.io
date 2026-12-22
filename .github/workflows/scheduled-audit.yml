@@ -17,7 +17,7 @@ jobs:
   external-links:
     name: External Link & Image Audit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -26,17 +26,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup environment
-        uses: ./.github/actions/setup-env
-
-      - name: Build Astro site
-        run: pnpm run build
+      - name: Build site via Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: "0.21.12"
+          verb: call
+          args: --source=. build export --path=.ci-out/dist
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
 
       - name: Check external links & images with lychee
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config .lychee.toml --no-progress --format markdown dist
+          args: --config .lychee.toml --no-progress --format markdown .ci-out/dist
           fail: false
           failIfEmpty: true
           jobSummary: true
@@ -54,7 +56,7 @@ jobs:
   security-audit:
     name: Dependency Security Audit
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -63,26 +65,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup environment
-        uses: ./.github/actions/setup-env
+      - name: Run dependency security audit via Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          install: "false"
+          version: "0.21.12"
+          verb: call
+          args: --source=. security-audit export --path=.ci-out/audit
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
 
-      - name: Run pnpm dependency vulnerability audit
-        id: audit
+      - name: Publish audit summary
+        if: always()
         run: |
-          mkdir -p .tmp
-          set +e
-          pnpm audit --audit-level=high --json --registry=https://registry.npmjs.org > .tmp/pnpm-audit.json
-          audit_exit=$?
-          set -e
-          echo "exit_code=${audit_exit}" >> "$GITHUB_OUTPUT"
-          node scripts/ci-summary.mjs \
-            --audit-report .tmp/pnpm-audit.json \
-            --title "Weekly Dependency Security Audit" \
-            >> "$GITHUB_STEP_SUMMARY"
-          if [ "$audit_exit" -ne 0 ]; then
-            echo "::warning::High or critical dependency vulnerabilities found. Review the job summary."
+          if [ -f .ci-out/audit/audit-summary.md ]; then
+            cat .ci-out/audit/audit-summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload audit JSON report
@@ -90,14 +85,14 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pnpm-audit-report
-          path: .tmp/pnpm-audit.json
+          path: .ci-out/audit/pnpm-audit.json
           if-no-files-found: ignore
           retention-days: 30
 
   sidecar-health:
     name: Full-Site Blog Agent Health
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -106,32 +101,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup environment
-        uses: ./.github/actions/setup-env
+      - name: Audit full-site health via Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: "0.21.12"
+          verb: call
+          args: --source=. ci --mode=all export --path=.ci-out
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
 
-      - name: Verify knowledge map overrides
-        run: ./agent check-knowledge
-
-      - name: Audit all committed blog agent artifacts
-        run: |
-          mkdir -p .tmp
-          ./agent --all --mode ci --report-file .tmp/blog-agent-report.json
-
-      - name: Publish full-site agent health summary
+      - name: Publish full-site audit summary
         if: always()
         run: |
-          if [ -f .tmp/blog-agent-report.json ]; then
-            pnpm run ci:summary -- \
-              --agent-report .tmp/blog-agent-report.json \
-              --title "Weekly Blog Agent Health Audit" \
-              >> "$GITHUB_STEP_SUMMARY"
+          if [ -f .ci-out/reports/summary.md ]; then
+            cat .ci-out/reports/summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Upload blog agent report
+      - name: Upload weekly CI reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: weekly-blog-agent-report
-          path: .tmp/blog-agent-report.json
+          name: weekly-ci-reports
+          path: .ci-out/reports
           if-no-files-found: ignore
           retention-days: 30

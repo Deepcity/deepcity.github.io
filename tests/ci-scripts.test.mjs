@@ -8,6 +8,7 @@ import {
   buildCiSummaryMarkdown,
   PR_COMMENT_MARKER,
 } from "../scripts/ci-summary.mjs";
+import { evaluateResults } from "../scripts/ci-gate.mjs";
 
 async function createMinimalValidDist(rootDir) {
   const files = {
@@ -226,4 +227,34 @@ test("buildCiSummaryMarkdown renders pnpm audit vulnerability summary", () => {
   assert.ok(md.includes("Weekly Dependency Security Audit"));
   assert.ok(md.includes("| High | 2 |"));
   assert.ok(md.includes("`cross-spawn`"));
+});
+
+test("evaluateResults passes when all checks succeed and lists non-success checks", () => {
+  assert.deepEqual(
+    evaluateResults({
+      actionlint: "success",
+      lint: "success",
+      format: "success",
+      test: "success",
+      knowledge: "success",
+      agentAudit: "success",
+      build: "success",
+    }),
+    []
+  );
+
+  assert.deepEqual(
+    evaluateResults({
+      actionlint: "success",
+      lint: "failure",
+      build: "cancelled",
+    }),
+    [
+      ["lint", "failure"],
+      ["build", "cancelled"],
+    ]
+  );
+
+  assert.equal(evaluateResults({}).length, 1);
+  assert.equal(evaluateResults(null).length, 1);
 });

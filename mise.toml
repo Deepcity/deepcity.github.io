@@ -1,0 +1,32 @@
+[tools]
+node = "22"
+pnpm = "10.34.10"
+dagger = "0.21.12"
+lefthook = "2.3.3"
+
+[tasks.install]
+run = "pnpm install --frozen-lockfile"
+
+[tasks.hooks]
+description = "Install git hooks"
+run = "lefthook install"
+
+[tasks.lint]
+run = "pnpm run lint"
+
+[tasks.test]
+run = "pnpm run test"
+
+[tasks.build]
+run = "pnpm run build && pnpm run verify:site"
+
+[tasks.ci]
+description = "Run the full containerized pipeline exactly like GitHub Actions"
+run = "rm -rf .ci-out && dagger call --source=. ci --mode=all export --path=.ci-out && node scripts/ci-gate.mjs .ci-out/reports/results.json"
+
+[tasks."ci:changed"]
+run = "rm -rf .ci-out && dagger call --source=. ci --mode=changed --base-ref=main --strict=true export --path=.ci-out && node scripts/ci-gate.mjs .ci-out/reports/results.json"
+
+[tasks.preview]
+description = "Deploy a Cloudflare Pages preview (needs CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID in env or .env)"
+run = "set -a; [ -f .env ] && . ./.env; set +a; dagger call --source=. preview --branch=local-$(git rev-parse --abbrev-ref HEAD | tr '/' '-') --api-token=env://CLOUDFLARE_API_TOKEN --account-id=env://CLOUDFLARE_ACCOUNT_ID"

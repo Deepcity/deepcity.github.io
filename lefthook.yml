@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: eslint
+      glob: "*.{js,mjs,ts,astro}"
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
+    - name: prettier
+      glob: "*.{js,mjs,ts,astro,json,yml,yaml,css}"
+      run: pnpm exec prettier --check --ignore-unknown {staged_files}
+
+pre-push:
+  jobs:
+    - name: unit-tests
+      run: pnpm run test
+    - name: blog-agent-changed
+      run: ./agent --changed --base origin/main --mode ci --strict

@@ -21,6 +21,10 @@ Astro 5-based personal blog (AstroPaper theme) focused on systems, algorithms, a
 | All unit tests (agent + CI scripts) | `pnpm run test` |
 | Agent tests | `pnpm run test:agent` |
 | CI script tests | `pnpm run test:ci` |
+| Containerized full CI (Dagger via mise) | `mise run ci` |
+| Containerized changed-post CI (PR strict) | `mise run ci:changed` |
+| Install lefthook git hooks | `mise run hooks` |
+| Deploy local Cloudflare Pages preview | `mise run preview` |
 | Agent smart workflow | `./agent <post\|--changed\|--all>` |
 | Analyze posts | `./agent analyze <post\|--changed\|--all>` |
 | Build review panels | `./agent build-panel <post\|--changed\|--all>` |
@@ -98,12 +102,12 @@ Local secrets go in `.env` (git-ignored); the `./agent` wrapper loads it. See `d
 
 ## CI/CD
 
-- **Toolchain**: Node.js 22 LTS (`.node-version`) + `pnpm` (`packageManager` in `package.json`), shared via composite action `.github/actions/setup-env/action.yml` with `--frozen-lockfile`. All third-party Actions are pinned to full commit SHAs with least-privilege job-level permissions and `persist-credentials: false`.
-- **reusable-verify.yml** (`workflow_call`): Parallel quality & build pipeline (`workflow-lint` via `actionlint`, `quality` running ESLint / Prettier / `pnpm run test` / `./agent check-knowledge`, read-only `agent-audit`, and `build-and-verify` running `pnpm run build` + `pnpm run verify:site` post-build HTML/link/RSS/Sitemap/Pagefind/KaTeX verification with `$GITHUB_STEP_SUMMARY` reports).
-- **ci.yml** (PRs & manual): Calls `reusable-verify.yml` with `--changed --base origin/<base> --mode ci --strict`, runs `dependency-review-action`, and posts/updates a sticky PR summary comment via `scripts/ci-summary.mjs`. Concurrency auto-cancels superseded PR runs.
-- **deploy.yml** (`main` push & manual): CI-gated CD — calls `reusable-verify.yml` (`--all --mode ci`, non-blocking agent audit so stale sidecars warn in the summary without blocking deploys, `upload_pages_artifact: true`) before a dedicated least-privilege `deploy` job (`pages: write`, `id-token: write`) publishes to GitHub Pages. No `GEMINI_API_KEY` needed in CI.
-- **scheduled-audit.yml** (weekly Monday 02:00 UTC & manual): Runs external link/image rot detection (`lychee` with `.lychee.toml`), `pnpm audit` vulnerability reporting, and full-site blog agent health audit.
-- **dependabot.yml**: Weekly grouped dependency updates for `npm` and `github-actions`.
+- **Toolchain & Hooks**: `mise.toml` pins Node.js 22 LTS, `pnpm`, `dagger`, and `lefthook` as the single source of truth; `lefthook.yml` runs parallel ESLint/Prettier checks on `pre-commit` and unit tests + strict changed-post agent checks on `pre-push`.
+- **Pipeline-as-Code (`dagger.json` / `.dagger/src/index.ts`)**: All checks (`actionlint`, `lint`, `format-check`, `test`, `check-knowledge`, read-only `agent-audit`, `build` + `verify-site`), `security-audit`, and Cloudflare Pages `preview` run inside containers via Dagger TypeScript SDK with cached `pnpm` store and Corepack volumes. Local `mise run ci` and GitHub Actions execute the exact same pipeline. `scripts/ci-gate.mjs` evaluates exported `reports/results.json`.
+- **ci.yml** (PRs & manual): Thin trigger calling `dagger call --source=. ci` (`--mode=changed --strict=true` on PRs), optional Cloudflare Pages preview deployment when `CLOUDFLARE_API_TOKEN` is configured, `dependency-review-action`, and a sticky PR summary comment (appending the preview URL). Concurrency auto-cancels superseded PR runs.
+- **deploy.yml** (`main` push & manual): Thin trigger calling `dagger call --source=. ci --mode=all --strict=false`, gating via `scripts/ci-gate.mjs`, and publishing `.ci-out/dist` in a dedicated least-privilege `deploy` job (`pages: write`, `id-token: write`) to GitHub Pages. No `GEMINI_API_KEY` needed in CI.
+- **scheduled-audit.yml** (weekly Monday 02:00 UTC & manual): Runs Dagger `build` + `lychee` external link/image rot detection (`.lychee.toml`), Dagger `security-audit` (`pnpm audit`), and full-site Dagger `ci` health audit.
+- **dependabot.yml**: Weekly grouped dependency updates for `npm` and `github-actions`. All GitHub Actions are pinned to 40-char commit SHAs with `persist-credentials: false`. See `docs/ci-cd.md` for architecture and setup details.
 
 ## Environment Variables
 
