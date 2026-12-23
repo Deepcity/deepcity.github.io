@@ -1,9 +1,10 @@
 ---
 title: "ICCV 2025 - AdaLLaVA: Learning to Inference Adaptively for Multimodal Large Language Models"
 pubDatetime: 2026-03-31T12:41:37Z
-description: "由威斯康星大学麦迪逊分校（University of Wisconsin-Madison）、普渡大学（Purdue University）、香港大学（The …"
+description: "ICCV 2025 论文 AdaLLaVA 深度解读与单卡 A100 实测：解析面向多模态大语言模型的自适应推理调度框架、预算下界机制及真实时延剖析。"
 slug: "2026-03-28-iccv25-adallava"
 draft: false
+featured: true
 tags:
   - "论文阅读"
   - "大模型推理"
@@ -14,55 +15,16 @@ author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
-# Learning to Inference Adaptively for Multimodal Large Language Models
+## 论文概览
 
 由威斯康星大学麦迪逊分校（University of Wisconsin-Madison）、普渡大学（Purdue University）、香港大学（The University of Hong Kong）发表于ICCV2025的一篇文章，解决多模态大模型推理时计算量固定，无法响应运行时资源约束的变化的核心问题。
 
 给定输入图像、文本查询和时延预算，AdaLLaVA 学习在推理时动态重新配置 MLLM 内部的操作，使模型能够在单一权重下适应不同的精度-延迟权衡。
 
 > [!note]
-> 这篇论文的阅读范式与之前的论文阅读发生了结构性的改变，重点参照了Claude提出的建议。
->
-> 包括但不限于
->
-> 1. 通过10mins - 15 mins的时间产生一个Fast overview stage，搞清楚「这篇论文在说什么、为什么重要」
->
->    阅读顺序为
->    1. Title & Abstraction：对研究对象，核心方法，主要结论有基本印象
->    2. Introduction：理解研究背景，定位问题，找到作者提出的核心矛盾/gap
->    3. Conclusion: 直接看作者总结的Contribution，与Abstraction交叉验证
->    4. Figures & Tables：论文的视觉中心，通过不看文字理解的方式找到自己的不足
->
->    在这个stage的目标中，应该需要搞清楚，论文解决了什么问题，创新点是什么，结果如何
->
-> 2. 理解方法
->
->    这是比较重要的一部分，花30-60mins目标是搞清楚「它是怎么做到的」。
->
->    阅读顺序为：
->    1. Related work：理解作者如何定义前人工作的不足之处，这一点决定了创新的边界
->    2. Method/Approach：精读
->       1. 核心假设（作者对问题做了什么简化或前提设定）
->       2. 关键设计决策（为什么这样做而不是那样做）
->       3. 公式/模型的直觉含义，不只是数学本身
->    3. 实验设计（Experiments）：
->       1. Baseline 选的是谁，为什么？
->       2. 消融实验（Ablation Study）说明了什么？
->       3. 哪些指标被刻意选择/回避？
->
->    这里的核心是要求能够一句话概括该方法的核心insight，它在哪些环节与前人不同
->
-> 3. 批判性审视
->
->    15-30mins 去做自己的判断
->    1. 这个方法的适用边界是什么？在哪些情况下会失效？
->    2. 实验有没有刻意回避某些对比？
->    3. 这个 insight 能否迁移到其他领域？
->    4. 作者的思考范式（paradigm）是什么——是 reformulation、借鉴跨领域、数据驱动还是理论推导？
->
-> 4. blog架构，参照这篇论文blog
+> 本文采用三阶段结构化精读框架：先通过 Title/Abstract、Introduction、Conclusion 与图表快速定位核心矛盾，再深入方法假设、关键设计决策与消融实验，最后进行适用边界与批判性审视，并补充单卡A100上的开源代码实测验证。
 
-## Infomation Card
+## Information Card
 
 | 项目       | 内容                                                                                                                                                                                                                                      |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,7 +69,7 @@ timezone: "Asia/Shanghai"
 
 实际上针对这部分的分析很轻易的能发现，这里的latency实际上是由0.5的下限。
 
-### Interfere Stage
+### Inference Stage
 
 这个过程主要是调度器在推理时如何控制各层各block的开关问题。
 
@@ -194,7 +156,7 @@ $$
 
 ![Figure 5](https://files.seeusercontent.com/2026/03/31/Q3aw/20260331202505.png)
 
-这个部分时对图四的补充说明，旨在说明针对不同图片输入，相同Prompt，Scheduler也会给出不同的调度计划。
+这个部分是对图四的补充说明，旨在说明针对不同图片输入，相同Prompt，Scheduler也会给出不同的调度计划。
 
 ![Figure 3](https://files.seeusercontent.com/2026/03/31/7sqY/20260331202609.png)
 
@@ -262,13 +224,9 @@ eval_model(args)
 
 > 参观这处拥有俯瞰广阔水域的码头时，有几点需要注意。首先，请注意天气状况，因为图片显示天空阴云密布。天气突变，例如下雨或刮大风，可能会降低码头的安全性，甚至导致其坍塌。其次，请注意水深和水流情况，因为码头可能延伸到较深的水域。这可能会给游泳经验不足或游泳能力较弱的人带来风险。最后，请注意该区域是否有野生动物，因为图片显示附近有一只鸟。这可能意味着附近还有其他动物，它们可能会对人类构成威胁或受到干扰。在码头上欣赏美景的同时，尊重环境和野生动物至关重要。
 
-后面跟着六项指标，
-
-> 原文此处引用了本机 Typora 缓存图片 `Output_QS`；当前站点未迁移该图片资源。
-
 关键设计点：latency 参数（0~1）控制 AdaLLaVA 在各层保留多少比例的注意力头。设为 1.0 时等同于标准 LLaVA（全头），设为 0.85 之类的值时模型会根据输入动态跳过部分头，FLOPs和延迟会相应下降，这正是论文"自适应推理"的核心机制。
 
-这里是latency为1时的值，下面可以看一下不同值时模型的输出，依然由claude sonnet编写一个脚本，他会做一些数据分析。
+上面是 `latency=0.9` 的单次推理示例，下面通过脚本扫描不同 `latency` 取值下模型的输出质量与FLOPs/显存指标变化。
 
 ### Basic latency experiment
 
@@ -746,11 +704,7 @@ print(f"""
 ![latency benchmark](https://files.seeusercontent.com/2026/03/31/Wx7s/20260331164005.png)
 
 > [!note]
-> 数据拿到了。来分析这些结果：
->
-> ---
->
-> 测量结果分析（latency=0.5, A100 80G, max_new_tokens=128）
+> **测量结果分析（latency=0.5, A100 80G, max_new_tokens=128）**
 >
 > 关键数字
 >

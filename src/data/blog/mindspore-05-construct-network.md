@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第五章，介绍使用 nn.Cell、网络层和 Tensor 操作构建神经网络模型。"
 slug: "mindspore-05-construct-network"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

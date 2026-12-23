@@ -36,6 +36,7 @@ const {
   timezone,
   tags,
   hideEditPost,
+  localOnly,
 } = post.data;
 
 const { Content, headings } = await render(post);
@@ -103,8 +104,15 @@ const nextPost =
     >
       {title}
     </h1>
-    <div class="my-2 flex items-center gap-2">
+    <div class="my-2 flex flex-wrap items-center gap-2">
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+      {
+        localOnly && (
+          <span class="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-foreground/70">
+            仅本地可见
+          </span>
+        )
+      }
       <span
         aria-hidden="true"
         class:list={[
@@ -139,7 +147,11 @@ const nextPost =
             </div>
           )
         }
-        <AgentPanel sidecar={agentSidecar} class="lg:flex-none" />
+        {
+          (agentSidecar || !localOnly) && (
+            <AgentPanel sidecar={agentSidecar} class="lg:flex-none" />
+          )
+        }
       </aside>
     </div>
 

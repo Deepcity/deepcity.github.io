@@ -4,6 +4,7 @@ pubDatetime: 2025-09-28T20:00:00Z
 description: "CMU 15-213 课程 Malloc Lab 实验记录，从隐式空闲链表到显式空闲链表实现动态内存分配器，最终得分 85/100。"
 slug: "cmu-15213-malloclab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

@@ -4,7 +4,7 @@
   "provider_defaults": {
     "preferred": "gemini",
     "fallback": "heuristic",
-    "model": "gemini-2.5-flash"
+    "model": "gemini-helium"
   },
   "site_path_policy": {
     "filename_style": "lower-kebab-case",
@@ -211,7 +211,7 @@
     {
       "id": "paper-reading",
       "title": "论文阅读",
-      "title_regex": "^(AAAI|ICCV|ISOCC|NSDI|OSDI|SOSP|USENIX)[0-9]{2}-"
+      "title_regex": "^(AAAI|ArXiv|arXiv|EuroSys|ICCV|ISCA|ISOCC|MLSys|NSDI|OSDI|SOSP|USENIX)[0-9]{2}-"
     }
   ]
 }

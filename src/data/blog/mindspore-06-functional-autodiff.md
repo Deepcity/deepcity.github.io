@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第六章，从神经网络训练直觉出发，记录函数式自动微分、梯度计算与反向传播概念。"
 slug: "mindspore-06-functional-autodiff"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

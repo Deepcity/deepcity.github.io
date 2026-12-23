@@ -14,6 +14,7 @@ const blog = defineCollection({
       title: z.string(),
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
+      localOnly: z.boolean().optional(),
       agentExperiment: z.boolean().optional(),
       agentExperimentNote: z.string().optional(),
       tags: z.array(z.string()).default(["others"]),

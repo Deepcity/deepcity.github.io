@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:39:46+08:00
 description: "算法题解笔记，讨论树上路径回文判定问题，并从字符串回文、哈希、二分与马拉车算法引出解法思路。"
 slug: "algorithm-tree-palindrome-path-query"
 draft: false
+localOnly: true
 tags:
   - "算法"
   - "图论"

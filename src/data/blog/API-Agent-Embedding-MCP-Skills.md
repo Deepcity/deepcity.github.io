@@ -5,6 +5,7 @@ modDatetime: 2026-03-15T00:00:00Z
 description: "基于 Gemini API Cookbook 的 Agent 实操笔记，梳理 Embedding、Function Calling、MCP、Skills 与编排层关系。"
 slug: "api-agent-embedding-mcp-skills"
 draft: false
+featured: true
 tags:
   - "LLM"
   - "Agent"
@@ -1228,7 +1229,7 @@ A: **计算机的大多数问题都可以通过加一个中间层解决。**这�
 
 ---
 
-Q： 抛开剂量谈毒性是无稽之谈，这样的架构似乎可能会导致大模型永远被Schema/Policy堵死。毕竟这些中间层并没有大模型的智慧。大模型对于Structure Ouput有多少指令遵循？当大模型对输出残生幻觉时应该怎么规范？
+Q： 抛开剂量谈毒性是无稽之谈，这样的架构似乎可能会导致大模型永远被Schema/Policy堵死。毕竟这些中间层并没有大模型的智慧。大模型对于Structured Output有多少指令遵循？当大模型对输出产生幻觉时应该怎么规范？
 
 A: **格式遵从** ≠ **schema 遵从** ≠ **语义正确**
 

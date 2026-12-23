@@ -4,6 +4,7 @@ pubDatetime: 2025-08-13T20:29:00Z
 description: "CMU 15-213 课程 Bomb Lab 实验笔记，通过反汇编与 GDB 调试破解六个关卡。"
 slug: "cmu-15213-bomblab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

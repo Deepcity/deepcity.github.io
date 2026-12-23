@@ -10,8 +10,10 @@ Astro 5-based personal blog (AstroPaper theme) focused on systems, algorithms, a
 
 | Task | Command |
 |------|---------|
-| Dev server | `pnpm run dev` |
-| Full build | `pnpm run build` |
+| Dev server (public posts only) | `pnpm run dev` |
+| Dev server (include `localOnly` notes) | `pnpm run dev:local` |
+| Full build (public GitHub Pages) | `pnpm run build` |
+| Local build (include `localOnly` notes) | `pnpm run build:local` |
 | Verify built site | `pnpm run verify:site` |
 | Lint | `pnpm run lint` |
 | Format check (code/config/workflows) | `pnpm run format:check` |
@@ -40,7 +42,7 @@ Build does: `astro check` → `astro build` → `pagefind --site dist` → copy 
 ## Architecture
 
 ### Content Pipeline
-- **Blog posts**: Markdown files in `src/data/blog/` with Zod-validated frontmatter (defined in `src/content.config.ts`)
+- **Blog posts**: Markdown files in `src/data/blog/` with Zod-validated frontmatter (defined in `src/content.config.ts`). Posts with `localOnly: true` are hidden from public builds/GitHub Pages and default `pnpm run dev`; set `SHOW_LOCAL_POSTS=true` (via `pnpm run dev:local` or `pnpm run build:local`) to view them locally.
 - **Content Collections**: Astro's `getCollection("blog")` API, loaded via glob from `src/data/blog/`
 - **Markdown processing**: remark (gfm, math, toc, collapse) → rehype (katex, image-attributes) → Shiki syntax highlighting
 - **Dynamic OG images**: Generated at build time via Satori + ResvgJS when `dynamicOgImage` is true in `src/config.ts`
@@ -112,4 +114,5 @@ Local secrets go in `.env` (git-ignored); the `./agent` wrapper loads it. See `d
 ## Environment Variables
 
 - `GEMINI_API_KEY` — optional, enables AI-powered agent reviews (falls back to heuristic)
+- `SHOW_LOCAL_POSTS` — optional server boolean (default `false`), set to `true` locally (`pnpm run dev:local`) to display `localOnly: true` personal/course notes
 - `PUBLIC_GOOGLE_SITE_VERIFICATION` — optional, Google Search Console

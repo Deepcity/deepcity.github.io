@@ -4,6 +4,7 @@ pubDatetime: 2025-08-28T20:00:00Z
 description: "Ascend C 算子开发第三部分，介绍 HOST/DEVICE 交付件结构、编译工作流与算子工程组织方式。"
 slug: "ascendc-part3-operator-delivery"
 draft: false
+localOnly: true
 tags:
   - "Ascend"
   - "c++"

@@ -1,6 +1,6 @@
 # Gang Sun's Blog
 
-Gang Sun 的个人博客，记录系统软件、分布式系统、AI 基础设施、算法与论文阅读相关内容。
+Gang Sun的个人学术主页与技术博客，聚焦大语言模型（Large Language Model, LLM）系统、图形处理器（Graphics Processing Unit, GPU）与集群性能仿真、分布式架构与人工智能（Artificial Intelligence, AI）基础设施研究。
 
 站点地址：[https://deepcity.github.io/](https://deepcity.github.io/)
 
@@ -29,15 +29,18 @@ pnpm run dev
 常用命令：
 
 ```bash
-pnpm run build        # 类型检查、构建站点、生成搜索索引
+pnpm run dev          # 启动本地开发服务器（默认与GitHub Pages一致，仅展示公开文章）
+pnpm run dev:local    # 开启SHOW_LOCAL_POSTS=true，额外展示localOnly个人与课程笔记
+pnpm run build        # 类型检查、构建公开站点、生成搜索索引
+pnpm run build:local  # 本地构建（含localOnly文章，仅供本地预览）
 pnpm run verify:site  # 校验构建产物（站内链接、RSS、Sitemap、Pagefind、KaTeX）
 pnpm run preview      # 本地预览生产构建
-pnpm run test         # 运行 Agent 与 CI 脚本单元测试
-pnpm run lint         # ESLint 检查
-pnpm run format       # Prettier 格式化（代码、配置与工作流）
+pnpm run test         # 运行Agent与CI脚本单元测试
+pnpm run lint         # ESLint检查
+pnpm run format       # Prettier格式化（代码、配置与工作流）
 pnpm run format:check # 检查代码与配置格式
-mise run ci           # 在 Dagger 容器中本地复现完整 CI 流水线
-mise run ci:changed   # 按 PR 严格模式运行 Dagger 容器化校验
+mise run ci           # 在Dagger容器中本地复现完整CI流水线
+mise run ci:changed   # 按PR严格模式运行Dagger容器化校验
 ```
 
 ## 内容结构
@@ -61,12 +64,16 @@ pubDatetime: 2026-03-31T12:41:37Z
 description: "文章摘要"
 slug: "post-slug"
 draft: false
+featured: false
+localOnly: false
 tags:
   - "论文阅读"
 author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 ```
+
+> 标记为`localOnly: true`的个人/课程笔记不会进入公开构建、RSS、Sitemap与搜索索引；本地开发时可通过`pnpm run dev:local`（`SHOW_LOCAL_POSTS=true`）单独开启预览。
 
 ## Markdown 扩展
 

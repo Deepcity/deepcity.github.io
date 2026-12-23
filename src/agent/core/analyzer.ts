@@ -156,6 +156,9 @@ function buildSidecar(
       typeof snapshot.document.data.agentExperimentNote === "string"
         ? snapshot.document.data.agentExperimentNote
         : "",
+    key_takeaway: review.key_takeaway ?? "",
+    research_context: review.research_context ?? "",
+    discussion_prompts: review.discussion_prompts ?? [],
     public_commentary: review.public_commentary ?? "",
     related_post_ids: review.related_post_ids ?? [],
     related_posts: resolveRelatedPosts(

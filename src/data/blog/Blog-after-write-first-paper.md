@@ -4,6 +4,7 @@ pubDatetime: 2026-08-04T22:40:00Z
 description: "记录第一篇系统论文完成后的结构安排、写作顺序与图表设计经验。"
 slug: "blog-after-first-paperwork"
 draft: false
+localOnly: true
 tags:
   - "Paper"
   - "论文写作"

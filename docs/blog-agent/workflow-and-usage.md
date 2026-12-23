@@ -480,7 +480,7 @@ export GEMINI_API_KEY=your_api_key
 可选地覆盖模型：
 
 ```bash
-export BLOG_AGENT_MODEL=gemini-3.8-flash
+export BLOG_AGENT_MODEL=gemini-helium
 ```
 
 如果不设置 `GEMINI_API_KEY`，系统会回退到 heuristic provider，但 sidecar 和页面都会标记 `degraded`，避免把保底结果当作完整 Agent Review。`auto` 模式下 heuristic 不会覆盖已有的 Gemini sidecar；只有显式 `--provider heuristic` 才会。
@@ -492,7 +492,7 @@ export BLOG_AGENT_MODEL=gemini-3.8-flash
 - `BLOG_AGENT_MAX_BODY_CHARS`：送入 Gemini 的正文上限（默认 24000；超长时保留开头 70% 与结尾 30%）
 - `BLOG_AGENT_GEMINI_RETRIES`：可重试错误（429 / 5xx / 超时 / 网络）的最大尝试次数（默认 3）
 - `BLOG_AGENT_GEMINI_RETRY_DELAY_MS`：重试基础退避时间（默认 1500，指数增长）
-- `BLOG_AGENT_GEMINI_TIMEOUT_MS`：单次请求超时（默认 45000）
+- `BLOG_AGENT_GEMINI_TIMEOUT_MS`：单次请求超时（默认 90000）
 
 ## 7.0 frontmatter 的 description / tags 如何生成
 

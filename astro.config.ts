@@ -68,6 +68,12 @@ export default defineConfig({
         context: "client",
         optional: true,
       }),
+      SHOW_LOCAL_POSTS: envField.boolean({
+        access: "public",
+        context: "server",
+        optional: true,
+        default: false,
+      }),
     },
   },
   experimental: {

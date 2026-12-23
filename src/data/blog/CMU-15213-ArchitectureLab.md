@@ -4,6 +4,7 @@ pubDatetime: 2025-08-24T20:29:00Z
 description: "CMU 15-213 课程 Architecture Lab 实验记录，基于 Y86-64 指令集实现流水线处理器的设计与优化。"
 slug: "cmu-15213-architecturelab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

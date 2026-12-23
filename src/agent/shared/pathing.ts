@@ -60,7 +60,10 @@ export function getHomeSidecarPath(): string {
   return getSiteSidecarPath("index");
 }
 
-export function getRoutePathFromFile(filePath: string): string {
+export function getRoutePathFromFile(
+  filePath: string,
+  customSlug?: string | null
+): string {
   const relativePath = getPostRelativePath(filePath);
   const segments = relativePath.split("/");
   const fileName = segments.pop() ?? "";
@@ -68,7 +71,11 @@ export function getRoutePathFromFile(filePath: string): string {
   const dirSegments = segments
     .filter(segment => segment !== "" && !segment.startsWith("_"))
     .map(segment => slugifyStr(segment));
-  const slug = slugifyStr(postId.split("/").slice(-1).join("/"));
+  const rawSlugSource =
+    typeof customSlug === "string" && customSlug.trim()
+      ? customSlug.trim()
+      : postId;
+  const slug = slugifyStr(rawSlugSource.split("/").slice(-1).join("/"));
 
   return ["/posts", ...dirSegments, slug].join("/");
 }

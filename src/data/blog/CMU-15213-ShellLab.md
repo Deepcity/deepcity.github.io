@@ -4,6 +4,7 @@ pubDatetime: 2025-09-14T20:00:00Z
 description: "CMU 15-213 课程 Shell Lab 实验记录，实现带作业控制的 Unix Shell，涉及进程控制、信号处理与并发。"
 slug: "cmu-15213-shelllab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

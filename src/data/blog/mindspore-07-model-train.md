@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第七章，记录数据集构建、模型定义、损失函数、优化器以及训练评估流程。"
 slug: "mindspore-07-model-train"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

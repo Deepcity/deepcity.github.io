@@ -2,7 +2,7 @@ export const SITE = {
   website: "https://deepcity.github.io/",
   author: "Gang Sun",
   profile: "https://github.com/Deepcity",
-  desc: "Gang Sun 的个人博客 — 系统、算法、Agent 与 AI 基础设施方向的学习笔记与论文阅读。",
+  desc: "Gang Sun的个人学术主页与技术博客——聚焦大语言模型系统、GPU性能仿真、分布式架构与AI基础设施研究。",
   title: "Gang Sun's Blog",
   ogImage: "og.png",
   lightAndDarkMode: true,

@@ -4,6 +4,7 @@ pubDatetime: 2025-09-05T20:00:00Z
 description: "Ascend C 算子开发第四部分，讲解自定义算子的两种调用方式及对应测试方法。"
 slug: "ascendc-part4-operator-invocation"
 draft: false
+localOnly: true
 tags:
   - "Ascend"
   - "c++"

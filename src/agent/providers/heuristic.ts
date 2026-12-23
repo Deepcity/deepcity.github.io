@@ -119,27 +119,46 @@ function buildActionItems(input: ReviewInput, concerns: string[]): string[] {
   return dedupeStrings(actions);
 }
 
-function buildPublicCommentary(input: ReviewInput, concerns: string[]): string {
+function buildKeyTakeaway(input: ReviewInput): string {
+  return truncateText(
+    input.post.description || input.post.excerpt || input.post.title,
+    180
+  );
+}
+
+function buildResearchContext(input: ReviewInput): string {
   const knowledge = input.knowledge;
-  const trimTerminalPunctuation = (value: string): string =>
-    String(value)
-      .trim()
-      .replace(/[。.!！]+$/u, "");
-  const experimentPrefix = input.post.agentExperiment
-    ? `这篇文章被标记为 Agent 架构试验样本：${trimTerminalPunctuation(input.post.agentExperimentNote || "用于调试构建期审稿与 sidebar 旁批链路")}。\n\n`
-    : "";
-  const position = knowledge?.position_summary
-    ? `${knowledge.position_summary}`
-    : "当前没有可用的上层知识网络定位。";
-  const criticalNote =
-    concerns.length > 0
-      ? `本地规则能看到的主要问题是：${trimTerminalPunctuation(concerns.slice(0, 2).join("；"))}。`
-      : "本地规则没有发现高优先级结构问题，但它也不会替代真正的模型审稿。";
+
+  if (knowledge?.position_summary) {
+    return truncateText(knowledge.position_summary, 220);
+  }
+
+  const tags = input.post.tags.slice(0, 3).join("、");
+  return tags
+    ? `本文聚焦${tags}相关系统设计与实证分析，可结合站内同主题文章对照阅读。`
+    : "本文聚焦系统设计与机制拆解，可结合站内相关研究笔记延伸阅读。";
+}
+
+function buildDiscussionPrompts(input: ReviewInput): string[] {
+  const tags = new Set(input.post.tags);
+
+  if (tags.has("论文阅读") || tags.has("OSDI") || tags.has("SOSP")) {
+    return [
+      "本文讨论的系统假设在更大集群规模或异构硬件条件下是否依然成立？",
+      "与同期同类方案相比，该方法的核心收益来自机制创新还是对特定工作负载特征的利用？",
+    ];
+  }
 
   return [
-    `${experimentPrefix}本条评论由本地规则保底生成，主要用于提示 Gemini 审稿没有完成。${position}`,
-    `${criticalNote}建议之后重新运行 Gemini 版本，让 sidebar 获得更自然的公开旁批。`,
-  ].join("\n\n");
+    "文中的核心设计权衡在不同负载特征或系统规模下会产生哪些边界效应？",
+    "该思路能否与站内其他分布式系统或推理优化机制组合演进？",
+  ];
+}
+
+function buildPublicCommentary(input: ReviewInput): string {
+  return [buildKeyTakeaway(input), buildResearchContext(input)]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export function createHeuristicProvider(): ReviewProvider {
@@ -161,7 +180,10 @@ export function createHeuristicProvider(): ReviewProvider {
       ]);
 
       return {
-        public_commentary: buildPublicCommentary(input, concerns),
+        key_takeaway: buildKeyTakeaway(input),
+        research_context: buildResearchContext(input),
+        discussion_prompts: buildDiscussionPrompts(input),
+        public_commentary: buildPublicCommentary(input),
         related_post_ids: (input.knowledge?.related_posts ?? [])
           .slice(0, 3)
           .map(post => post.post_id),

@@ -302,6 +302,9 @@ export interface KnowledgePosition {
 
 /** Normalized output of a review provider (Gemini or heuristic). */
 export interface Review {
+  key_takeaway: string;
+  research_context: string;
+  discussion_prompts: string[];
   public_commentary: string;
   related_post_ids: string[];
   summary: string;
@@ -345,6 +348,9 @@ export interface PostSidecar {
   degraded_reason?: string | null;
   agent_experiment?: boolean;
   agent_experiment_note?: string;
+  key_takeaway?: string;
+  research_context?: string;
+  discussion_prompts?: string[];
   public_commentary?: string;
   related_post_ids?: string[];
   related_posts?: RelatedPost[];

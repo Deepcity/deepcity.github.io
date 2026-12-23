@@ -2,21 +2,29 @@
   "post_id": "ICCV25-AdaLLaVA",
   "title": "ICCV 2025 - AdaLLaVA: Learning to Inference Adaptively for Multimodal Large Language Models",
   "source_path": "src/data/blog/ICCV25-AdaLLaVA.md",
-  "route_path": "/posts/iccv25-adallava",
-  "source_hash": "cc1e3bc33cd190357f17372329e150ae6a4322b949bf24a91c786467b76ff26c",
-  "review_key": "4ac28da7f5559a02f839a9a03fa9454af6a03b67a322324ba2ca6533f4feecfe",
-  "prompt_version": "2026-09-22.1",
-  "generated_at": "2026-09-21T17:11:31.294Z",
+  "route_path": "/posts/2026-03-28-iccv25-adallava",
+  "source_hash": "b61e9d3201a859db289aca6e9dc7af2db43587b7d4cea52d298b4b15108ef7ea",
+  "review_key": "685884d744ccce8287d7d8fbd3ad50a0f287ede86225c14cf3ecbebef5cf57fd",
+  "prompt_version": "2026-12-23.1",
+  "generated_at": "2026-12-23T12:09:27.649Z",
   "run_mode": "cli",
   "provider": "gemini",
-  "model": "gemini-3.8-flash",
+  "model": "gemini-helium",
   "degraded": false,
   "degraded_reason": null,
   "agent_experiment": false,
   "agent_experiment_note": "",
-  "public_commentary": "这是一篇非常扎实且具备深度复现实证的论文精读笔记。作者没有停留在复述 ICCV 2025 论文《AdaLLaVA》的抽象概念，而是直接在 A100 上跑通了开源权重，完成了跨 latency 档位（从 1.0 到 0.1）的完整吞吐量与时延压测。通过实验清晰捕获到了 0.5 处的饱和下限与解码坍塌（decoding collapse），将论文声称的自适应机制放在真实硬件指标下检验。\n\n文章的技术讨论尤为精彩，直指架构痛点：深入剖析了调度器为何受制于“因果依赖”而只能挂载在模型后半段，并敏锐拆解了 TTFT（首字延迟）与 E2E 解码端在延迟压缩比上的脱节。通过将 ~35ms 固定 CLIP 视觉编码开销与阿姆达尔定律（Amdahl's Law）结合，不仅澄清了读者对多模态端到端推理时延的直觉偏差，也点出了目前主流多模态大模型在自适应架构改造时的边界。\n\n不过，笔记中夹杂了较多与大模型交互问答的痕迹，部分段落直接以“claude解释说”、“这里模型输出的翻译是”铺开，且个别图片引用存在本地缓存未迁移的情况。如果能将对话式复述整理为统一严谨的技术工程叙事，这篇评测在同类前沿读物中会更具工业落地指导意义。",
+  "key_takeaway": "AdaLLaVA针对多模态大模型推理计算量固定、难以响应动态约束的问题，引入可导概率调度器与latency条件token，在单一权重下按预算动态裁剪Transformer层或注意力头与MLP通道。本文结合单卡A100实测，剖析了0.5预算下界及固定视觉编码开销导致的TTFT与decode加速分化。",
+  "research_context": "本文位于本站“论文阅读”系列的大模型推理脉络中，聚焦模型侧自适应计算分配，与系统调度视角的Orca（OSDI2022）形成互补——后者通过迭代级批处理提升解码阶段GPU利用率，而前者试图在单请求内按预算缩减计算量。同时，文中结合解析工具与单卡A100实测对齐理论FLOPs与真实时延的做法，也呼应了Charon（MLSys26）所关注的大模型推理细粒度性能建模问题。",
+  "discussion_prompts": [
+    "若采用文末构想的多级调度器将前半段Transformer也纳入动态裁剪，如何在降低0.5预算下界的同时避免早期多模态表征波动引发调度决策坍塌？",
+    "当AdaLLaVA从单卡batch=1扩展到continuous batching的多请求并发服务时，异构的逐请求执行计划是否会削弱GPU批处理并行度并抵消单请求加速收益？",
+    "若将自适应裁剪进一步扩展到占比可观且固定耗时约35ms的CLIP ViT视觉编码阶段，应如何设计反事实实验来验证调度决策真正响应了输入复杂度而非数据集相关性？"
+  ],
+  "public_commentary": "AdaLLaVA的核心价值在于将可变时延预算内化为单一权重下的端到端可导调度问题。模型在前半段Transformer融合视觉语言特征后生成`latency token`，再由调度器经Gumbel-Softmax动态开关后半段的层或注意力头及MLP通道。这一因果结构解释了0.5预算下界的必然性，同时使双梯度路径对前半段参数施加了表征学习与复杂度编码的双重目标。基于单卡A100的实测拆解进一步揭示了理论计算量与真实时延的分化：在`batch=1`下，E2E与解码时延随`latency`从1.0降至0.5近似线性缩短（R²≈0.994），而TTFT受限于固定约35ms的CLIP ViT视觉编码开销，实际加速显著低于理论值，呈现出Amdahl定律的典型特征。后续仍值得在真实批处理服务与视觉编码裁剪下检验异构执行计划的收益边界。",
   "related_post_ids": [
-    "OSDI22-orca"
+    "OSDI22-orca",
+    "MLSys26-Charon"
   ],
   "related_posts": [
     {
@@ -24,35 +32,47 @@
       "title": "OSDI 2022 - Orca: A Distributed Serving System for Transformer-Based Generative Models",
       "route_path": "/posts/osdi22-orca",
       "relation": "后续阅读"
+    },
+    {
+      "post_id": "MLSys26-Charon",
+      "title": "MLSys26 - Charon: a unified and fine-grained simulator for large-scale LLM training and inference",
+      "route_path": "/posts/mlsys26-charon",
+      "relation": "相邻主题"
     }
   ],
-  "summary": "文章精读了 ICCV 2025 论文 AdaLLaVA，拆解了利用概率调度器动态跳过注意力头以适应延迟预算的机制，重点剖析了前半段冻结与 0.5 预算下限的因果成因，并通过在 A100 上进行延迟梯度扫描，验证了 decode 阶段近线性加速与 TTFT 视觉编码瓶颈。",
-  "structural_review": "整体结构遵循了作者在开头设定的四步阅读范式，从信息速览、方法机理、梯度反传路径拆解，过渡到基于真实环境的复现压测。逻辑推进层次分明，尤其在 Method 与复现实验部分形成了有力的理论与实践闭环。不足之处在于文首的方法论引用稍显繁复，且实证部分夹杂了未完全消化的对话式记录与 Typora 丢失占位符，略微割裂了排版节奏。",
-  "technical_review": "技术推导和系统分析切中要害。在『反向传播』一节中，作者深入论述了前向传播因果依赖（调度器需要前半段提取的高质量多模态表示）导致调度器只能控制后半段，严密解释了为何存在 0.5 的 FLOPs 硬下限；在实证章节中，通过对 TTFT 与 E2E 解码耗时的公式拆解（35ms 视觉编码 + LLM Prefill），精准利用阿姆达尔定律解释了端到端加速比显著优于 TTFT 加速比的原因。关于 batch=1 时跳过 attention head 同时减轻 KV Cache 访存开销以维持近线性加速的推导也完全符合 GPU 实际推理特征。",
+  "summary": "本文精读ICCV2025论文AdaLLaVA，解析其双路径反向传播、0.5预算下界因果成因与两种裁剪粒度，并在单卡A100上通过开源代码扫描latency参数，对比理论FLOPs、显存与真实TTFT、解码及E2E时延。",
+  "structural_review": "文章采用“论文精读+单卡A100开源实测”的双层结构，前段从背景、创新、方法到审稿逐步展开，后段通过QuickStart、基础扫描与进阶时延拆解验证理论推断，整体问题导向清晰。但论文精读部分详略失衡：Experiment章节仅贴出3张图与单句图注，缺少数据集、基线与定量指标支撑；Method中的目标函数与调度器参数化细节偏略，而OpenSource individual experiment篇幅极长且包含大量原始脚本。此外，文末引入“claude解释说”等口语化对话痕迹与部分重复表述（如“反向传播”小节中“只有一个loss”段落重复出现），降低了学术笔记的凝练度。",
+  "technical_review": "核心论证中对“调度器仅作用于后半段Transformer”的因果依赖与0.5预算下界分析扎实合理，反向传播两条梯度路径（序列路径A与经Gumbel-Softmax的调度器路径B）的张力也揭示到位。但存在几处需要修正或澄清的技术表述：第一，架构与实测归因前后不一致——“反向传播”章节说明0.5下界源于前半段完整执行、后半段可调，而实测章节却将下界泛化为“每层至少保留一定数量的注意力头”，未区分AdaLLaVA-bypass与AdaLLaVA-H（及代码权重ada-llava-L）的具体调度语义，也未在Method中交代后文突然提及的PruMerge压缩模块；第二，“Basic latency experiment”将AdaptiveAnalyzer给出的prefill_memory_consumption下降49%归因于“计算量主导显存占用”，混淆了理论活跃张量与参数访问估算和实际PyTorch静态显存占用，且解码时延分析忽略了7B模型在batch=1时受限于HBM权重读取带宽而非仅KV cache访存与FLOPs；第三，进阶时延拆解存在轻微数值与表述矛盾，同一段内既写“TTFT≈63ms（固定）”又展示TTFT随latency从92ms降至63ms，且“decode占E2E的95%”与所列数据（1098/1190≈92.3%、510/573≈89.0%）及加速比（手算1190/573≈2.08×对比文中2.02×、1098/510≈2.15×对比文中2.09×）不完全吻合；第四，基础扫描仅用单张图片与单个prompt即概括出“甜点区0.7~0.8”，且未做use_flashattention=True及批量并发对比，外推边界偏窄。",
   "strengths": [
-    "理论剖析透彻，准确解释了因果依赖导致调度器只能作用于后半段及预算下界 0.5 的根本原因。",
-    "实测数据极其详实，在 A100 80G 上完成了从 1.0 到 0.1 的 latency 梯度压测，真实观测到了 decoding collapse 与指标饱和。",
-    "将时延拆解为 CLIP 视觉编码固定项与 LLM prefill/decode 可变项，清晰指明了多模态大模型加速的阿姆达尔瓶颈。"
+    "在“反向传播”章节精准提炼出单loss双梯度路径对前半段参数的优化冲突，并从因果依赖、特征质量与预算下界三方面解释了为何调度器无法覆盖全模型。",
+    "没有停留在论文解读，而是直接在单卡A100上复现开源代码并通过latency扫描与max_new_tokens=1/50对照实验，将TTFT拆解为固定CLIP ViT视觉编码与可变LLM prefill两部分。",
+    "在“Review”章节对Figure 4注意力可视化提出了“相关性不等于因果性”的批判性审视，触及内容感知路由工作的核心方法论痛点。",
+    "敏锐观察到avg_flops/token在latency=0.9时略高于1.0的非单调现象，并正确归因于不同预算下生成长度差异导致的分母波动。"
   ],
   "concerns": [
-    "在『OpenSource individual experiment』章节存在『原文此处引用了本机 Typora 缓存图片 Output_QS；当前站点未迁移该图片资源』的占位遗留。",
-    "正文中间约 14354 字符被截断，部分高级延迟测试（如连续跨图片/文本请求的实际对比数据）未能完整呈现。",
-    "笔调中带有多处未整理的 AI 协作痕迹（如直接出现『依然由claude sonnet编写一个脚本』、『claude解释说』），稍减弱了技术总结的严肃性。"
+    "正文在“Advanced latency experiment”至“Supplementary experiment”之间被截断，原文37314字符中省略了中间约13313字符，本审稿未覆盖该区间内的具体脚本、数据与实验结论。",
+    "本地硬校验警告：文件名ICCV25-AdaLLaVA.md不符合小写kebab-case站点路径规范，建议统一重命名并同步站内链接。",
+    "“Basic latency experiment”将分析器估算的prefill_memory_consumption下降归因于“计算量主导显存占用”，且忽略了解码阶段权重HBM读取带宽对时延加速的主导作用。",
+    "“反向传播”章节用“前半段固定+后半段可调”解释0.5下界，而实测章节用“每层保留至少一半注意力头”解释，二者未就模型变体（ada-llava-L vs AdaLLaVA-H）对齐。",
+    "进阶时延文字拆解中存在“TTFT（固定）”的自相矛盾以及decode占比（95%与89%/92.3%）、E2E和decode加速比（2.02×/2.09×与手算值2.08×/2.15×）的口径偏差。",
+    "“Experiment”章节缺少论文主表定量结果与消融数据，“Method”中缺乏调度损失与Gumbel-Softmax数学公式，且“Vision Encoding”说明突然引入前文未介绍的PruMerge。"
   ],
   "action_items": [
-    "清理文章中的 Typora 缓存图片占位符，补齐或移除缺失的图片引用。",
-    "按照站点硬校验规则将正文第 1 行的 H1 降为 H2，并调整文件名与路由为规范的小写 kebab-case。",
-    "润色实验分析部分的语句，将对话式痕迹（如 Claude 提法）提炼转化为作者自身的一贯技术陈述。"
+    "统一文章文件名与站内文章链接为小写kebab-case。",
+    "在“Experiment”章节补充论文核心基准数据集、对比基线及精度-FLOPs定量表格，并在“Method”中补齐预算约束损失公式及PruMerge前置说明。",
+    "统一“反向传播”与实测章节对0.5下界机制的解释口径，明确ada-llava-L-v1.5-7b在实现层面对层或头的实际裁剪方式。",
+    "修正“Basic latency experiment”中显存占用与decode瓶颈归因，补充torch.cuda.max_memory_allocated()实测显存与HBM权重访存分析，并核对E2E和TTFT加速比口径与数值。",
+    "删除“反向传播”中的重复段落，改写“claude解释说”等口语化表达并校对笔误，同时在基础扫描中增加多图多prompt样本以稳固“甜点区”结论。"
   ],
   "severity": "warn",
-  "confidence": 0.95,
+  "confidence": 0.85,
   "memory_refs": [
     "series:paper-reading",
+    "topic:论文阅读",
     "topic:大模型推理",
-    "topic:LLM",
-    "topic:论文阅读"
+    "topic:LLM"
   ],
-  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
+  "knowledge_hash": "8caf2ac3b3d766758322853bbbaca94bf5a1191d36b9088aa1911169cbf025fd",
   "knowledge_refs": [
     "series:paper-reading",
     "topic:论文阅读",
@@ -74,7 +94,7 @@
     "topic_neighbors": [
       "MLSys26-Charon",
       "SOSP25-ByteRobust",
-      "mindspore-extra-transformer-structure"
+      "OSDI24-ServerlessLLM"
     ],
     "position_summary": "这篇文章位于「论文阅读」系列中，当前角色是「论文阅读」，前置文章 ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis，后续文章 OSDI22-orca。"
   },
@@ -94,13 +114,6 @@
       "severity": "warn",
       "message": "文件名 `ICCV25-AdaLLaVA.md` 不符合站点路径规范，建议改为 `iccv25-adallava.md`，站内文章链接统一使用小写 kebab-case。",
       "fixable": false
-    },
-    {
-      "code": "body-h1",
-      "severity": "warn",
-      "message": "第 1 行存在正文 H1，建议从 H2 开始。",
-      "line": 1,
-      "fixable": false
     }
   ],
   "fixes_applied": [],
@@ -118,8 +131,5 @@
     "description_suggestion": null,
     "slug_suggestion": null
   },
-  "notes": [
-    "Gemini proposed related_post_ids outside the allow-list and they were dropped: OSDI24-ServerlessLLM"
-  ],
-  "knowledge_refreshed_at": "2026-11-19T12:56:50.914Z"
+  "notes": []
 }

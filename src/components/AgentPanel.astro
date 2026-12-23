@@ -1,5 +1,4 @@
 ---
-import AgentModelMark from "./AgentModelMark.astro";
 import { inferAgentModelMeta } from "@/agent/model-meta";
 import type { PostSidecar } from "@/agent/site";
 
@@ -13,17 +12,7 @@ interface Props {
 
 const { sidecar = null, class: className = "" } = Astro.props;
 
-const severityTone = {
-  info: "border-accent/25 bg-accent/8 text-accent",
-  warn: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300",
-  error: "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300",
-};
-
 const hasData = Boolean(sidecar);
-const confidence =
-  typeof sidecar?.confidence === "number"
-    ? `${Math.round(sidecar.confidence * 100)}%`
-    : null;
 const generatedAt = sidecar?.generated_at
   ? new Date(sidecar.generated_at).toLocaleDateString("zh-CN", {
       year: "numeric",
@@ -31,15 +20,21 @@ const generatedAt = sidecar?.generated_at
       day: "numeric",
     })
   : null;
-const strengths = Array.isArray(sidecar?.strengths) ? sidecar.strengths : [];
-const concerns = Array.isArray(sidecar?.concerns) ? sidecar.concerns : [];
-const memoryRefs = [
-  ...new Set([
-    ...(Array.isArray(sidecar?.memory_refs) ? sidecar.memory_refs : []),
-    ...(Array.isArray(sidecar?.knowledge_refs) ? sidecar.knowledge_refs : []),
-  ]),
-];
-const notes = Array.isArray(sidecar?.notes) ? sidecar.notes : [];
+const keyTakeaway =
+  typeof sidecar?.key_takeaway === "string" && sidecar.key_takeaway.trim()
+    ? sidecar.key_takeaway.trim()
+    : "";
+const researchContext =
+  typeof sidecar?.research_context === "string" &&
+  sidecar.research_context.trim()
+    ? sidecar.research_context.trim()
+    : "";
+const discussionPrompts = Array.isArray(sidecar?.discussion_prompts)
+  ? sidecar.discussion_prompts.filter(
+      (item): item is string =>
+        typeof item === "string" && item.trim().length > 0
+    )
+  : [];
 const relatedPosts = Array.isArray(sidecar?.related_posts)
   ? sidecar.related_posts
   : [];
@@ -48,6 +43,9 @@ const publicCommentary =
   sidecar.public_commentary.trim()
     ? sidecar.public_commentary.trim()
     : "";
+const hasStructuredCompanion = Boolean(
+  keyTakeaway || researchContext || discussionPrompts.length > 0
+);
 const modelMeta = inferAgentModelMeta(sidecar?.provider, sidecar?.model);
 
 function escapeHtml(value: string) {
@@ -114,187 +112,108 @@ function renderLimitedMarkdown(value: string) {
     className,
   ]}
 >
-  <div class="flex items-start justify-between gap-3 lg:flex-none">
-    <div>
-      <p
-        class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
-      >
-        Agent Review
-      </p>
-      <h2
-        id="agent-panel-title"
-        class="mt-2 text-base font-semibold text-foreground"
-      >
-        文章点评
-      </h2>
-    </div>
-    {
-      sidecar?.severity && (
-        <span
-          class:list={[
-            "rounded-full border px-2.5 py-1 text-[0.7rem] font-semibold tracking-[0.18em] uppercase",
-            severityTone[sidecar.severity],
-          ]}
-        >
-          {sidecar.severity}
-        </span>
-      )
-    }
+  <div class="lg:flex-none">
+    <p
+      class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
+    >
+      Research Companion
+    </p>
+    <h2
+      id="agent-panel-title"
+      class="mt-1.5 text-base font-semibold text-foreground"
+    >
+      阅读导览
+    </h2>
   </div>
 
   {
     hasData ? (
-      <div class="mt-5 space-y-5 text-sm leading-6 text-foreground/82 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-        <div class="rounded-2xl border border-border bg-background/70 p-4">
-          <div class="flex items-start gap-3">
-            <AgentModelMark brand={modelMeta.brand} />
-            <div class="min-w-0 flex-1">
-              <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                Review Model
-              </p>
-              <div class="mt-1 flex flex-wrap items-center gap-2">
-                <p class="text-sm font-semibold text-foreground">
-                  {modelMeta.brandLabel}
-                </p>
-                {sidecar?.model && (
-                  <span class="rounded-full border border-border bg-muted/45 px-2.5 py-0.5 text-[0.72rem] font-medium text-foreground/72">
-                    {sidecar.model}
-                  </span>
-                )}
-              </div>
-              <p class="mt-2 text-xs leading-5 text-foreground/62">
-                {modelMeta.summary}
-              </p>
-              <div class="mt-2 flex flex-wrap gap-2 text-[0.72rem] text-foreground/60">
-                {sidecar?.provider && (
-                  <span>Provider {modelMeta.providerLabel}</span>
-                )}
-                {modelMeta.modelLabel && (
-                  <span>Model {modelMeta.modelLabel}</span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {sidecar?.degraded && (
-          <div class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-700 dark:text-amber-200">
-            本条为本地规则保底生成，Gemini Agent Review 未完成。
-            {sidecar.degraded_reason}
-          </div>
-        )}
-
-        {publicCommentary ? (
+      <div class="mt-4 space-y-4 text-sm leading-6 text-foreground/84 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+        {hasStructuredCompanion ? (
           <>
-            <div
-              class="space-y-3 text-[0.92rem] leading-7 text-foreground/84 [&_code]:text-[0.85em] [&_li]:border-s-2 [&_li]:border-border [&_li]:ps-3 [&_p]:m-0 [&_strong]:text-foreground [&_ul]:space-y-2"
-              set:html={renderLimitedMarkdown(publicCommentary)}
-            />
-
-            {relatedPosts.length > 0 && (
-              <div class="space-y-2 border-t border-border pt-4">
-                <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                  Related Reading
+            {keyTakeaway && (
+              <div class="space-y-1.5">
+                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                  核心洞见
                 </p>
-                <div class="space-y-2">
-                  {relatedPosts.map(item => (
-                    <a
-                      href={item.route_path}
-                      class="block rounded-lg border border-border bg-background/65 px-3 py-2 transition hover:border-accent/35 hover:bg-background"
-                    >
-                      <span class="text-[0.68rem] font-semibold tracking-[0.14em] text-foreground/42 uppercase">
-                        {item.relation ?? "Related"}
-                      </span>
-                      <p class="mt-1 text-sm leading-5 font-medium text-foreground">
-                        {item.title}
-                      </p>
-                    </a>
+                <p
+                  class="m-0 text-[0.9rem] leading-6 text-foreground/88 [&_code]:text-[0.85em] [&_strong]:text-foreground"
+                  set:html={renderInlineMarkdown(keyTakeaway)}
+                />
+              </div>
+            )}
+
+            {researchContext && (
+              <div class="space-y-1.5 border-t border-border/70 pt-3.5">
+                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                  研究脉络
+                </p>
+                <p
+                  class="m-0 text-[0.88rem] leading-6 text-foreground/80 [&_code]:text-[0.85em] [&_strong]:text-foreground"
+                  set:html={renderInlineMarkdown(researchContext)}
+                />
+              </div>
+            )}
+
+            {discussionPrompts.length > 0 && (
+              <div class="space-y-2 border-t border-border/70 pt-3.5">
+                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                  延伸讨论
+                </p>
+                <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/82">
+                  {discussionPrompts.map(item => (
+                    <li
+                      class="border-s-2 border-accent/40 ps-3 [&_code]:text-[0.85em]"
+                      set:html={renderInlineMarkdown(item)}
+                    />
                   ))}
-                </div>
+                </ul>
               </div>
             )}
           </>
+        ) : publicCommentary ? (
+          <div
+            class="space-y-3 text-[0.9rem] leading-6 text-foreground/84 [&_code]:text-[0.85em] [&_li]:border-s-2 [&_li]:border-border [&_li]:ps-3 [&_p]:m-0 [&_strong]:text-foreground [&_ul]:space-y-2"
+            set:html={renderLimitedMarkdown(publicCommentary)}
+          />
         ) : (
-          <>
-            {sidecar?.summary && (
-              <div class="space-y-1.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                  Summary
-                </p>
-                <p>{sidecar.summary}</p>
-              </div>
-            )}
+          sidecar?.summary && <p class="m-0">{sidecar.summary}</p>
+        )}
 
-            {sidecar?.structural_review && (
-              <div class="space-y-1.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                  Structural
-                </p>
-                <p>{sidecar.structural_review}</p>
-              </div>
-            )}
-
-            {sidecar?.technical_review && (
-              <div class="space-y-1.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                  Technical
-                </p>
-                <p>{sidecar.technical_review}</p>
-              </div>
-            )}
-
-            {strengths.length > 0 && (
-              <div class="space-y-2">
-                <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                  Strengths
-                </p>
-                <ul class="space-y-2">
-                  {strengths.map(item => (
-                    <li class="border-s-2 border-accent/45 ps-3">{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
+        {relatedPosts.length > 0 && (
+          <div class="space-y-2 border-t border-border/70 pt-3.5">
+            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+              关联阅读
+            </p>
             <div class="space-y-2">
-              <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                Concerns
-              </p>
-              {concerns.length > 0 ? (
-                <ul class="space-y-2">
-                  {concerns.map(item => (
-                    <li class="border-s-2 border-border ps-3">{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p class="text-foreground/65">当前没有高优先级负面点评。</p>
-              )}
+              {relatedPosts.map(item => (
+                <a
+                  href={item.route_path}
+                  class="block rounded-lg border border-border bg-background/65 px-3 py-2 transition hover:border-accent/35 hover:bg-background"
+                >
+                  <span class="text-[0.68rem] font-semibold tracking-[0.12em] text-foreground/45">
+                    {item.relation ?? "相关阅读"}
+                  </span>
+                  <p class="mt-0.5 text-sm leading-5 font-medium text-foreground">
+                    {item.title}
+                  </p>
+                </a>
+              ))}
             </div>
-          </>
+          </div>
         )}
 
-        <div class="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-[0.72rem] text-foreground/58">
-          {!publicCommentary && confidence && <span>置信度 {confidence}</span>}
-          {generatedAt && <span>生成于 {generatedAt}</span>}
-          {memoryRefs.length > 0 && (
-            <span>引用记忆 {memoryRefs.length} 项</span>
-          )}
-        </div>
-
-        {notes.length > 0 && (
-          <p class="text-xs leading-5 text-foreground/55">{notes[0]}</p>
-        )}
+        <p class="border-t border-border/70 pt-3 text-[0.72rem] leading-5 text-foreground/50">
+          {sidecar?.degraded
+            ? "构建期摘要"
+            : `由 ${modelMeta.brandLabel} 构建期生成`}
+          {generatedAt ? ` · ${generatedAt}` : ""}
+        </p>
       </div>
     ) : (
-      <div class="mt-5 space-y-3 text-sm leading-6 text-foreground/72 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-        <p>
-          该文章还没有生成 sidecar
-          JSON，因此旁栏暂时只展示空态，不会触发任何在线请求。
-        </p>
-        <p class="text-foreground/55">
-          可运行 <code>./agent &lt;post&gt;</code> 生成静态点评。
-        </p>
-      </div>
+      <p class="mt-3 text-xs leading-5 text-foreground/58">
+        当前文章暂未生成阅读导览。
+      </p>
     )
   }
 </section>

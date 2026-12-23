@@ -10,6 +10,15 @@ import { REPO_ROOT } from "../shared/constants.js";
 import { hashContent, repoRelative, truncateText } from "../shared/utils.js";
 import type { PostSnapshot } from "../types.js";
 
+export function isPublicPostSnapshot(
+  snapshot: Pick<PostSnapshot, "document">
+): boolean {
+  return (
+    snapshot.document?.data?.draft !== true &&
+    snapshot.document?.data?.localOnly !== true
+  );
+}
+
 export async function loadPostSnapshot(
   filePath: string
 ): Promise<PostSnapshot> {
@@ -17,6 +26,8 @@ export async function loadPostSnapshot(
   const document = parseMarkdownDocument(raw);
   const analysis = analyzeMarkdownBody(document.body);
   const postId = getPostIdFromFilePath(filePath);
+  const customSlug =
+    typeof document.data.slug === "string" ? document.data.slug : null;
   const title =
     typeof document.data.title === "string" && document.data.title.trim()
       ? document.data.title.trim()
@@ -35,7 +46,7 @@ export async function loadPostSnapshot(
     description,
     tags,
     file_path: repoRelative(filePath, REPO_ROOT),
-    route_path: getRoutePathFromFile(filePath),
+    route_path: getRoutePathFromFile(filePath, customSlug),
     sidecar_path: getSidecarPathForPost(filePath),
     source_hash: hashContent(raw),
     pubDatetime:

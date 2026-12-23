@@ -23,6 +23,10 @@ import {
   resolvePostInput,
   resolveRepoPath,
 } from "../src/agent/shared/pathing.js";
+import {
+  isPublicPostSnapshot,
+  loadPostSnapshot,
+} from "../src/agent/parsers/post-snapshot.js";
 import { MemoryStore } from "../src/agent/memory/memory-store.js";
 import { maxSeverity } from "../src/agent/shared/utils.js";
 import type {
@@ -83,6 +87,7 @@ function parseArgs(rawArgs: string[]): ParsedArgs {
     "--force",
     "--generate-frontmatter",
     "--help",
+    "--include-local",
     "--no-fix",
     "--no-build",
     "--no-generate-frontmatter",
@@ -210,26 +215,58 @@ function getTargetPosition(commandInfo: CommandInfo): number {
   return commandInfo.implicit ? 0 : 1;
 }
 
+async function filterPublicPostPaths(
+  postPaths: string[],
+  includeLocal: boolean
+): Promise<string[]> {
+  if (includeLocal) {
+    return postPaths;
+  }
+
+  const kept: string[] = [];
+
+  for (const postPath of postPaths) {
+    const snapshot = await loadPostSnapshot(postPath);
+
+    if (isPublicPostSnapshot(snapshot)) {
+      kept.push(postPath);
+    }
+  }
+
+  return kept;
+}
+
 async function collectTargets(
   command: string,
   parsed: ParsedArgs,
   commandInfo: CommandInfo
 ): Promise<string[]> {
+  const includeLocal = parsed.flags.get("--include-local") === true;
+
   if (parsed.flags.get("--all")) {
-    return listMarkdownFiles(BLOG_ROOT);
+    return filterPublicPostPaths(
+      await listMarkdownFiles(BLOG_ROOT),
+      includeLocal
+    );
   }
 
   if (parsed.flags.get("--changed")) {
-    return getChangedPostPaths({
-      base: asString(parsed.flags.get("--base")),
-    });
+    return filterPublicPostPaths(
+      await getChangedPostPaths({
+        base: asString(parsed.flags.get("--base")),
+      }),
+      includeLocal
+    );
   }
 
   if (command === "refresh-memory") {
     const scope = parsed.positionals[1] ?? "all";
 
     if (scope === "all") {
-      return listMarkdownFiles(BLOG_ROOT);
+      return filterPublicPostPaths(
+        await listMarkdownFiles(BLOG_ROOT),
+        includeLocal
+      );
     }
 
     if (scope === "post") {
@@ -278,7 +315,7 @@ async function collectTargets(
 
   if (!target) {
     if (command === "sync") {
-      return getChangedPostPaths();
+      return filterPublicPostPaths(await getChangedPostPaths(), includeLocal);
     }
 
     throw new Error(`Missing target for command: ${command}`);

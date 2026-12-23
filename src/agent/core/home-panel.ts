@@ -7,7 +7,10 @@ import {
 import { getHomeSidecarPath } from "../shared/pathing.js";
 import { DEFAULT_GLOBAL_RULES } from "../memory/default-global-rules.js";
 import { MemoryStore } from "../memory/memory-store.js";
-import { loadPostSnapshot } from "../parsers/post-snapshot.js";
+import {
+  isPublicPostSnapshot,
+  loadPostSnapshot,
+} from "../parsers/post-snapshot.js";
 import { requestGeminiJson, resolveGeminiConfig } from "../providers/gemini.js";
 import {
   dedupeStrings,
@@ -161,11 +164,13 @@ function buildTracks(
     });
 }
 
+const HOME_PANEL_PROMPT_VERSION = "2026-12-23.1";
+
 function summarizeTrackLabels(tracks: Track[]): string {
   const labels = tracks.slice(0, 4).map(track => track.label);
 
   if (labels.length === 0) {
-    return "系统学习笔记与技术实践";
+    return "系统软件与AI基础设施研究";
   }
 
   if (labels.length === 1) {
@@ -175,42 +180,44 @@ function summarizeTrackLabels(tracks: Track[]): string {
   return labels.join("、");
 }
 
-function buildSummary(stats: HomeStats, tracks: Track[]): string {
+function buildSummary(_stats: HomeStats, tracks: Track[]): string {
   const topics = summarizeTrackLabels(tracks);
 
   return truncateText(
-    `这是 Gang Sun 博客首页的静态 Agent 导览，聚焦 ${topics} 等主题，帮助首次访问者快速理解站点内容主线，并跳转到最值得先读的入口。`,
+    `本站聚焦${topics}，记录顶会论文精读、系统机制剖析与开源复现实测，面向同行交流与长期研究沉淀。`,
     160
   );
 }
 
 function buildAgentRole(): string {
-  return "这个首页 Agent 不是在线客服，而是构建期生成的静态导览员：它负责概括博客主题、解释文章页 Agent Review 的作用，并把读者引到站内最有代表性的内容入口。";
+  return "构建期静态生成的研究画像与阅读路线图，用于向来访研究者快速呈现本站核心研究主线与代表入口。";
 }
 
 function buildSiteOverview(stats: HomeStats, tracks: Track[]): string {
   const topics = summarizeTrackLabels(tracks);
   const latestTitle = stats.latest_post_title
-    ? `最近更新是《${stats.latest_post_title}》。`
+    ? `近期更新包括《${stats.latest_post_title}》。`
     : "";
 
-  return `站点当前收录 ${stats.total_posts} 篇文章，其中 ${stats.featured_posts} 篇被标记为精选。内容主要围绕 ${topics} 展开，既包含课程实验与论文阅读，也包含 AI 基础设施和工程实践。${latestTitle}`.trim();
+  return `当前公开收录${stats.total_posts}篇研究与技术文章，围绕${topics}展开，涵盖性能仿真器对比、分布式训练容错、大模型推理服务与自适应多模态架构等议题。${latestTitle}`.trim();
 }
 
 function buildHighlights(stats: HomeStats, tracks: Track[]): string[] {
-  const highlights = [
-    `首页精选与最近发布共同构成阅读入口，当前已收录 ${stats.total_posts} 篇文章、${stats.featured_posts} 篇精选。`,
-    `站点主线集中在 ${summarizeTrackLabels(tracks)}，适合按专题连续阅读。`,
-    "文章页中的 Agent Review 来自预先生成的 sidecar JSON，访问页面时不会触发在线请求。",
-  ];
+  const highlights: string[] = [];
 
-  const agentTrack = tracks.find(track => track.id === "agent-engineering");
+  for (const track of tracks.slice(0, 3)) {
+    highlights.push(
+      `${track.label}（${track.count}篇）：近期代表文章为《${track.latest_post_title}》。`
+    );
+  }
 
-  if (agentTrack) {
-    highlights.splice(
-      2,
-      0,
-      `Agent 相关主题当前已有 ${agentTrack.count} 篇，最近一篇是《${agentTrack.latest_post_title}》。`
+  if (stats.featured_posts > 0 && stats.featured_post) {
+    highlights.push(
+      `站点已筛选${stats.featured_posts}篇精选代表作，可从《${stats.featured_post.title}》切入核心研究脉络。`
+    );
+  } else if (stats.latest_post_title) {
+    highlights.push(
+      `最新研究笔记《${stats.latest_post_title}》已同步更新，适合作为近期阅读入口。`
     );
   }
 
@@ -225,33 +232,33 @@ function buildRecommendedPaths(
 
   if (stats.featured_post) {
     paths.push({
-      label: `精选起点：${stats.featured_post.title}`,
+      label: `代表阅读：${stats.featured_post.title}`,
       href: stats.featured_post.route_path,
       description: truncateText(
         stats.featured_post.description ||
           stats.featured_post.excerpt ||
-          "从首页精选文章开始了解站点代表性内容。",
+          "从本站精选代表作切入核心研究问题。",
         80
       ),
     });
   } else if (stats.latest_post) {
     paths.push({
-      label: `最近更新：${stats.latest_post.title}`,
+      label: `近期更新：${stats.latest_post.title}`,
       href: stats.latest_post.route_path,
       description: truncateText(
         stats.latest_post.description ||
           stats.latest_post.excerpt ||
-          "从最近更新开始了解站点当前关注的主题。",
+          "从最近一篇研究笔记开始了解当前关注议题。",
         80
       ),
     });
   }
 
   for (const trackId of [
+    "llm-simulation",
+    "llm-systems",
+    "mllm-frontier",
     "agent-engineering",
-    "ascend-c",
-    "papers",
-    "cmu-15213",
   ]) {
     const track = tracks.find(item => item.id === trackId);
 
@@ -262,19 +269,19 @@ function buildRecommendedPaths(
     paths.push({
       label: track.label,
       href: track.latest_route_path,
-      description: `最近相关更新是《${track.latest_post_title}》。`,
+      description: `近期代表：《${track.latest_post_title}》。`,
     });
   }
 
   paths.push({
-    label: "浏览全部文章",
+    label: "全部公开文章",
     href: "/posts/",
-    description: `按时间线查看站内全部 ${stats.total_posts} 篇文章。`,
+    description: `按时间线浏览公开收录的${stats.total_posts}篇论文精读与系统剖析。`,
   });
   paths.push({
     label: "关于作者",
     href: "/about",
-    description: "查看研究兴趣、背景与站点定位。",
+    description: "了解研究兴趣、联系渠道与学术交流方式。",
   });
 
   return dedupeStrings(paths.map(path => path.href))
@@ -334,7 +341,7 @@ function buildAllowedRecommendedPaths(
 }
 
 function isPublicSnapshot(snapshot: PostSnapshot): boolean {
-  return snapshot.document?.data?.draft !== true;
+  return isPublicPostSnapshot(snapshot);
 }
 
 function buildGeminiHomePanelPrompt(
@@ -345,24 +352,27 @@ function buildGeminiHomePanelPrompt(
   const latestPosts = buildLatestPostContext(snapshots);
 
   return [
-    "你是 Gang Sun 博客首页的导览 Agent。",
-    "请只输出一个 JSON 对象，不要输出 Markdown。",
+    "你是Gang Sun个人学术主页的研究导览助手（Research Profile）。",
+    "目标是面向科研同行与系统工程读者，生成一份克制、简洁、高信息密度的研究画像与阅读路线图。",
+    "严禁提及“在线客服”“sidecar JSON”“静态生成机制”“精选数”“置信度”或课程作业等非学术元信息。",
+    "中文排版要求：中文与相邻英文字母或数字之间不留空格（英文短语内部保留正常空格），使用中文全角标点。",
+    "请只输出一个JSON对象，不要输出Markdown。",
     "必须包含字段：summary、agent_role、site_overview、focus_topics、highlights、recommended_paths、confidence。",
-    "summary、agent_role、site_overview 用中文，每项控制在 120 字以内。",
-    "focus_topics 是 3 到 4 个字符串。",
-    "highlights 是 3 到 4 个字符串，每项一句话。",
-    "recommended_paths 是 3 到 4 个对象，每个对象都必须包含 label、href、description。",
-    "只能使用允许的 href，不要虚构文章、路径、数量或主题。",
-    "所有 href 必须保持站内 canonical route 形式，也就是全小写 kebab-case。",
+    "summary用中文，控制在110字以内，用1-2句话提炼作者当前核心研究主线与文章风格。",
+    "site_overview用中文，控制在120字以内，概括公开收录的研究议题分布。",
+    "agent_role用中文，1句话说明该导览的学术定位。",
+    "focus_topics是3到4个精炼的研究主题短语。",
+    "highlights是3条高信息量亮点，每条1句，聚焦代表论文脉络或近期关注焦点。",
+    "recommended_paths是3到4个对象，每个对象都必须包含label、href、description，引导同行直达代表文章或关键页面。",
+    "只能使用允许的href，不要虚构文章、路径、数量或主题；所有href必须保持站内canonical route形式（全小写kebab-case）。",
     "",
     `站点统计: ${JSON.stringify(baseSidecar.content_stats)}`,
     `启发式 summary: ${baseSidecar.summary}`,
-    `启发式 agent_role: ${baseSidecar.agent_role}`,
     `启发式 site_overview: ${baseSidecar.site_overview}`,
     `启发式 focus_topics: ${JSON.stringify(baseSidecar.focus_topics)}`,
     `启发式 highlights: ${JSON.stringify(baseSidecar.highlights)}`,
     `允许的推荐路径: ${JSON.stringify(allowedPaths)}`,
-    `最近文章: ${JSON.stringify(latestPosts)}`,
+    `最近公开文章: ${JSON.stringify(latestPosts)}`,
   ].join("\n");
 }
 
@@ -490,7 +500,7 @@ export function buildHomePanelData(
 
   return {
     page_id: "index",
-    title: "首页 Agent 导览",
+    title: "研究导览",
     route_path: "/",
     generated_at: isoNow(),
     run_mode: "build-home-panel",
@@ -514,8 +524,7 @@ export function buildHomePanelData(
         Math.min(0.1, tracks.length * 0.03)
     ),
     notes: [
-      "Home panel is generated from committed blog posts and frontmatter only.",
-      "Homepage Agent panel is a static guide and does not issue online requests at runtime.",
+      "Home research profile generated from public blog posts at build time.",
     ],
   };
 }
@@ -524,7 +533,10 @@ function computePostsHash(snapshots: PostSnapshot[]): string {
   const sorted = [...snapshots].sort((a, b) =>
     a.post_id.localeCompare(b.post_id)
   );
-  const payload = sorted.map(s => `${s.post_id}:${s.source_hash}`).join("\n");
+  const payload = [
+    `prompt:${HOME_PANEL_PROMPT_VERSION}`,
+    ...sorted.map(s => `${s.post_id}:${s.source_hash}`),
+  ].join("\n");
 
   return hashContent(payload);
 }

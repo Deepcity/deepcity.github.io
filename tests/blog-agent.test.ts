@@ -145,7 +145,7 @@ test("home sidecar path uses the site directory", () => {
   assert.match(sidecarPath, /src\/data\/agent\/site\/index\.json$/u);
 });
 
-test("agent route path canonicalizes post ids to lower kebab-case", () => {
+test("agent route path canonicalizes post ids and respects frontmatter slug", () => {
   const filePath = path.join(
     process.cwd(),
     "src",
@@ -157,6 +157,10 @@ test("agent route path canonicalizes post ids to lower kebab-case", () => {
   assert.equal(
     getRoutePathFromFile(filePath),
     "/posts/api-agent-embedding-mcp-skills"
+  );
+  assert.equal(
+    getRoutePathFromFile(filePath, "2026-03-28-iccv25-adallava"),
+    "/posts/2026-03-28-iccv25-adallava"
   );
 });
 
@@ -387,6 +391,7 @@ This draft explains how a blog agent can prepare frontmatter, review output and 
 
 test("knowledge map applies series and post overrides", async () => {
   const map = await buildKnowledgeMap({
+    includeLocal: true,
     postPaths: [
       path.join(
         process.cwd(),
@@ -435,6 +440,59 @@ test("knowledge map applies series and post overrides", async () => {
   assert.equal(post.role, "阶段总结");
   assert.deepEqual(post.previous_posts, ["AscendC-part4-operator-invocation"]);
   assert.equal(post.position_summary, "这篇更适合作为系列收束篇。");
+});
+
+test("knowledge map excludes localOnly and draft posts by default", async () => {
+  const map = await buildKnowledgeMap({
+    postPaths: [],
+    overrides: { version: 1, series: {}, posts: {} },
+    snapshots: [
+      createSnapshot(
+        "MLSys26-Charon",
+        `---
+title: Charon
+pubDatetime: 2026-09-23T00:00:00Z
+tags:
+  - "LLM"
+---
+
+Body.
+`
+      ),
+      createSnapshot(
+        "CMU-15213-BombLab",
+        `---
+title: BombLab
+pubDatetime: 2025-01-01T00:00:00Z
+localOnly: true
+tags:
+  - "LLM"
+---
+
+Body.
+`
+      ),
+      createSnapshot(
+        "Draft-Note",
+        `---
+title: Draft
+pubDatetime: 2026-01-01T00:00:00Z
+draft: true
+tags:
+  - "LLM"
+---
+
+Body.
+`
+      ),
+    ],
+  });
+
+  assert.deepEqual(
+    map.posts.map(post => post.post_id),
+    ["MLSys26-Charon"]
+  );
+  assert.deepEqual(map.posts[0].related_posts, []);
 });
 
 test("code fence language inference catches common shell blocks", () => {
@@ -743,17 +801,18 @@ test("visual review sanitizer keeps bounded display issues", () => {
   assert.deepEqual(review.action_items, ["检查页脚上边距。"]);
 });
 
-test("home panel builder summarizes site themes and entry points", () => {
+test("home panel builder summarizes public research tracks and filters localOnly/draft", () => {
   const sidecar = buildHomePanelData([
     {
-      post_id: "CMU-15213-ShellLab",
-      title: "CMU 15-213 ShellLab",
-      description: "记录 ShellLab 的实现与调试过程。",
-      excerpt: "ShellLab 实验记录。",
-      file_path: "src/data/blog/CMU-15213-ShellLab.md",
-      route_path: "/posts/cmu-15213-shelllab",
-      pubDatetime: "2026-03-12T00:00:00Z",
-      tags: ["CMU15213"],
+      post_id: "MLSys26-Charon",
+      title: "MLSys26 - Charon",
+      description:
+        "解析面向大规模大语言模型训练与推理的细粒度仿真框架 Charon。",
+      excerpt: "Charon 仿真框架解读。",
+      file_path: "src/data/blog/MLSys26-Charon.md",
+      route_path: "/posts/mlsys26-charon",
+      pubDatetime: "2026-09-23T00:00:00Z",
+      tags: ["论文阅读", "LLM", "大模型推理"],
       document: { data: { featured: true } },
     },
     {
@@ -768,15 +827,15 @@ test("home panel builder summarizes site themes and entry points", () => {
       document: { data: { featured: false } },
     },
     {
-      post_id: "AscendC-part1-basic-concept",
-      title: "AscendC part1 basic concept",
-      description: "Ascend C 算子开发入门。",
-      excerpt: "Ascend C 基础概念。",
-      file_path: "src/data/blog/AscendC-part1-basic-concept.md",
-      route_path: "/posts/ascendc-part1-basic-concept",
-      pubDatetime: "2026-03-08T00:00:00Z",
-      tags: ["AscendC"],
-      document: { data: { featured: false } },
+      post_id: "CMU-15213-ShellLab",
+      title: "CMU 15-213 ShellLab",
+      description: "仅本地可见的课程实验笔记。",
+      excerpt: "ShellLab 实验记录。",
+      file_path: "src/data/blog/CMU-15213-ShellLab.md",
+      route_path: "/posts/cmu-15213-shelllab",
+      pubDatetime: "2026-03-12T00:00:00Z",
+      tags: ["CMU15213"],
+      document: { data: { localOnly: true } },
     },
     {
       post_id: "Draft-Agent-Experiment",
@@ -792,14 +851,15 @@ test("home panel builder summarizes site themes and entry points", () => {
   ]);
 
   assert.equal(sidecar.page_id, "index");
-  assert.equal(sidecar.content_stats.total_posts, 3);
+  assert.equal(sidecar.content_stats.total_posts, 2);
+  assert.equal(sidecar.content_stats.featured_posts, 1);
   assert.ok(
     sidecar.focus_topics.some(topic =>
       topic.includes("Agent / MCP / Embedding")
     )
   );
-  assert.ok(sidecar.highlights.some(item => item.includes("sidecar JSON")));
-  assert.equal(sidecar.recommended_paths[0].href, "/posts/cmu-15213-shelllab");
+  assert.ok(sidecar.highlights.every(item => !item.includes("sidecar JSON")));
+  assert.equal(sidecar.recommended_paths[0].href, "/posts/mlsys26-charon");
 });
 
 test("home panel guide merge accepts Gemini output and sanitizes routes", () => {
@@ -873,9 +933,12 @@ test("gemini prompt body keeps head and tail when truncating", () => {
   assert.equal(short.text, "短正文");
 });
 
-test("gemini review sanitizer records invalid fields instead of silently coercing", () => {
+test("gemini review sanitizer records invalid fields and normalizes companion fields", () => {
   const review = sanitizeReview(
     {
+      key_takeaway: "核心洞见总结。",
+      research_context: "",
+      discussion_prompts: ["问题一？", "问题一？", "问题二？"],
       summary: "ok",
       public_commentary: "",
       severity: "critical",
@@ -884,15 +947,19 @@ test("gemini review sanitizer records invalid fields instead of silently coercin
     },
     {
       knowledge: {
+        position_summary: "位于论文阅读脉络中。",
         related_posts: [{ post_id: "allowed-post" }],
       },
     }
   );
 
+  assert.equal(review.key_takeaway, "核心洞见总结。");
+  assert.equal(review.research_context, "位于论文阅读脉络中。");
+  assert.deepEqual(review.discussion_prompts, ["问题一？", "问题二？"]);
   assert.equal(review.severity, "warn");
   assert.equal(review.confidence, 0.72);
   assert.deepEqual(review.related_post_ids, ["allowed-post"]);
-  assert.equal(review.public_commentary, "ok");
+  assert.equal(review.public_commentary, "核心洞见总结。");
   assert.ok(review.notes.some(note => note.includes("invalid severity")));
   assert.ok(review.notes.some(note => note.includes("non-numeric confidence")));
   assert.ok(review.notes.some(note => note.includes("made-up-post")));

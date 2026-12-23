@@ -1,9 +1,10 @@
 ---
 title: "SOSP 2025 - ByteRobust: Robust LLM Training Infrastructure at ByteDance"
 pubDatetime: 2026-03-17T05:47:44Z
-description: "由香港大学和字节seed联合发布的LLM Traing的可靠性研究,详细介绍了用于支持**大规模 GPU 集群**稳定运行的管理系统 **ByteRobust…"
+description: "SOSP 2025 论文 ByteRobust 阅读笔记：解析字节跳动面向万卡级大模型训练集群的自动化容错、数据驱动过量驱逐、原地热更新与热备快速恢复框架。"
 slug: "sosp25-byterobust"
 draft: false
+featured: true
 tags:
   - "论文阅读"
   - "SOSP"
@@ -13,9 +14,9 @@ author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
-# SOSP25-Robust LLM Training Infrastracture at ByteDance
+## Overview
 
-由香港大学和字节seed联合发布的LLM Traing的可靠性研究,详细介绍了用于支持**大规模 GPU 集群**稳定运行的管理系统 **ByteRobust**。该系统旨在应对数万级 GPU 并行训练时频发的**硬件故障、隐性挂起及人为代码错误**，通过自动化的故障处理框架提升训练效率。
+由香港大学和字节Seed联合发布的LLM Training可靠性研究，详细介绍了用于支持**大规模 GPU 集群**稳定运行的管理系统 **ByteRobust**。该系统旨在应对数万级 GPU 并行训练时频发的**硬件故障、隐性挂起及人为代码错误**，通过自动化的故障处理框架提升训练效率。
 
 核心IDEA：优先快速隔离故障而非精准定位，通过替换可能的故障链上所有计算单元，启用温备设备热更新隔离故障发生。
 
@@ -31,7 +32,7 @@ timezone: "Asia/Shanghai"
 
 - **Complex parallelism strategies**
 
-介绍并引用了四种并行方式DP，TP，PP，SP。特别提到了Adam优化器比模型权重多小号了6xGPU Memory。额外说明了ZeRO（Zero Redundancy Optimizer）,以及通过GPU上分片优化器状态的ZeRO-1，通过梯度优化的ZeRO-2，通过模型超参优化的ZeRO-3。
+介绍并引用了四种并行方式DP，TP，PP，SP。特别提到了Adam优化器比模型权重多消耗了6xGPU Memory。额外说明了ZeRO（Zero Redundancy Optimizer）,以及通过GPU上分片优化器状态的ZeRO-1，通过梯度优化的ZeRO-2，通过模型超参优化的ZeRO-3。
 
 ---
 
@@ -55,7 +56,7 @@ timezone: "Asia/Shanghai"
 
 - **Long Context**：the context windows and the allocated machines are progressively expanded
 
-  长上下文专项扩展训练，8K-256K，目前的Long Context通常指1M，但目前普遍的有效Long Context通常还是200K左右，这里采用HDP（Hybird Data Parallelism）。
+  长上下文专项扩展训练，8K-256K，目前的Long Context通常指1M，但目前普遍的有效Long Context通常还是200K左右，这里采用HDP（Hybrid Data Parallelism）。
 
 - **option Anneal**： certain domain-specific or synthetic datasets are carefully unsampled to tune and stabilize the final performance
 
@@ -81,8 +82,8 @@ timezone: "Asia/Shanghai"
 
 这部分重点讲述了非生产时间的构成，提出：
 
-- 大部分故障都是explicit failures，diagnositcs(include detection times eg.60s localization times eg 2-15 minutes)时间较短。
-- CUDA errors 导致的手工诊断通常需要花费hours level的时间，eg. communication hang issue caued by CUDA， took one and a half hours for manual diagnosis.
+- 大部分故障都是explicit failures，diagnostics（include detection times e.g. 60s, localization times e.g. 2-15 minutes）时间较短。
+- CUDA errors 导致的手工诊断通常需要花费hours level的时间，e.g. communication hang issue caused by CUDA took one and a half hours for manual diagnosis.
 - SDC on GPU hardware造成了在大模型训练中造成了致命影响。文章称其为stochastic faults。修复时间则是 a short period of time。这里则采用了超过8hours的离线压力测试。
 
 ### Challenges to Achieve high ETTR
@@ -125,7 +126,7 @@ ByteRobust由两个核心组件构成，***Control plane and data plane***。
 
   数据平面。Robust Agent 守护进程在每个训练 Pod 中运行，负责处理来自 Robust Controller 的控制信号，并管理以下四个子模块：Monitor（监控器）收集多维度数据以检测异常值，支持实时检查（第 4.1 节），并在出现异常时触发聚合分析。Diagnoser（诊断器）在任务挂起后运行特定领域的基准测试和测试套件 [89, 91]，实现对复杂故障的深入诊断（第 4.2 节）。On-Demand Tracer（按需追踪器）在调用聚合分析时捕获训练进程的堆栈跟踪信息，并将其上传至 Runtime Analyzer（运行时分析器）。CKPT manager（检查点管理器）执行异步检查点保存，通过跨并行组备份至 CPU 内存和本地磁盘，从而最大限度地降低恢复成本（第 6.3 节）。
 
-## Automated flaut tolerance
+## Automated Fault Tolerance
 
 ![The automated fault tolerance mechanism of ByteRobust](https://files.seeusercontent.com/2026/03/16/Wh8g/20260316195428.png)
 
@@ -193,7 +194,7 @@ ByteRobust 在检测到这些静默故障（例如挂起和MFU降低）时，会
 
 ### Case Study
 
-- **Envolution hang**
+- **Evolution hang**
 
   在一个案例中，堆栈聚合分析隔离出一个跨越 6 台机器的特定流水线，其中中间阶段的堆栈与其他数据并行与张量并行（DP×TP）组中的秩（rank）不同。因此，这些阶段被卡在了各自的端到端（P2P）通信操作中。系统自动将这 6 台机器列入黑名单并进行驱逐，同时调度热备实例进行快速替换并重启训练。通过为期数天的后台压力测试，我们最终确定了根本原因：其中**两台机器的 CUDA 核心存在缺陷**，导致了挂起并阻碍了 P2P 操作。
 
@@ -207,7 +208,7 @@ ByteRobust 在检测到这些静默故障（例如挂起和MFU降低）时，会
 
 ### Warm Standby Machines
 
-**涉及多个节点的并发故障及其罕见**
+**涉及多个节点的并发故障极其罕见**
 
 利用历史数据估算单机的日故障率，并采用二项分布对跨机并发故障进行建模。我们将热备实例（warm standby instances）的数量设定为该分布的第 99 百分位（P99）
 
@@ -253,7 +254,7 @@ ByteRobust 提倡采用跨并行组备份策略来应对潜在的机器过度驱
 
   高频检查点（High-Frequency Checkpointing）由 3000 行 Python 代码实现，并为 CPU 张量（tensor）配置了双缓冲区（dual-buffer），在不同迭代之间交替存储优化器的状态字典（state dictionary）。我们通过重叠执行设备到主机（Device-to-Host，D2H）复制、序列化以及发送至其他秩（rank）进行备份这三项操作，实现了异步检查点保存。当第一个 CPU 张量进行 D2H 复制时，我们同步对第二个张量执行序列化或发送操作。D2H 操作在专用的 CUDA 流（CUDA stream）上执行，使得 D2H 内存复制能够与训练计算并行独立运行。故障恢复则通过根据 D2H 和序列化的完成状态选择最新可用的检查点来实现。
 
-## Evalutation
+## Evaluation
 
 ### Testbed
 
@@ -261,7 +262,7 @@ ByteRobust 提倡采用跨并行组备份策略来应对潜在的机器过度驱
 
 ### 8.1 1200xGPU Dense&MoE model Train
 
-ByteRobust 已部署在字节跳动的生产集群中，用于支持大语言模型（Large Language Model，LLM）的训练任务。我们证明了 ByteRobust 能够有效缩短故障检测时间（8.1.1 节），并通过自动容错框架和聚合分析来解决故障（8.1.2 节）。我们还报告了整体的平均修复时间（Mean Time To Repair，ETTR）和模型算力利用率（Model Flops Utilization，MFU）统计数据，以验证其端到端的有效性（8.1.3 节）。最后，我们将我们的自动容错框架与以往的实践进行了对比，以论证其优势（8.1.4 节）。我们收集了两个内部生产级模型的预训练任务：一个是训练密集型模型（类 Llama [19]，700 亿参数以上）为期三个月的任务，另一个是训练混合专家（Mixture of Experts，MoE）模型 [8]（2000 亿参数以上）为期一个月的任务。这些预训练任务是在包含 9600 个 Hopper GPU 的 GPU 集群上运行的。
+ByteRobust 已部署在字节跳动的生产集群中，用于支持大语言模型（Large Language Model，LLM）的训练任务。我们证明了 ByteRobust 能够有效缩短故障检测时间（8.1.1 节），并通过自动容错框架和聚合分析来解决故障（8.1.2 节）。我们还报告了整体的有效训练时间比（Effective Training Time Ratio，ETTR）和模型算力利用率（Model Flops Utilization，MFU）统计数据，以验证其端到端的有效性（8.1.3 节）。最后，我们将我们的自动容错框架与以往的实践进行了对比，以论证其优势（8.1.4 节）。我们收集了两个内部生产级模型的预训练任务：一个是训练密集型模型（类 Llama [19]，700 亿参数以上）为期三个月的任务，另一个是训练混合专家（Mixture of Experts，MoE）模型 [8]（2000 亿参数以上）为期一个月的任务。这些预训练任务是在包含 9600 个 Hopper GPU 的 GPU 集群上运行的。
 
 ### 8.1.1 Reduce Detection Time
 
@@ -300,7 +301,7 @@ ByteRobust 已部署在字节跳动的生产集群中，用于支持大语言模
 
 在图 10 中观察到，在两个模型的训练后期，累积 ETTR 略有下降，而滑动窗口 ETTR 则表现出更剧烈的波动。这些变化的原因如下：工程团队首次部署了长上下文训练（long-context training）功能，导致了若干代码故障；此外，延长的训练时间使得集群更易受到影响，导致性能下降和故障的发生频率增加。尽管故障和手动重启的频率有所上升，ByteRobust 仍能高效地检测、诊断并恢复训练状态。
 
-与初始运行相比，我们在稠密模型（dense）任务和混合专家模型（Mixture-of-Experts, MoE）任务中分别实现了1.25倍和1.58倍的 MFU 提升。这里可能有疑问的一点**rebuttal**后期的MFU提升是由于GPU kernel优化等操作带来的提升，但论文这里说这些更新带来了更多的unproduced time proportion.
+与初始运行相比，我们在稠密模型（dense）任务和混合专家模型（Mixture-of-Experts, MoE）任务中分别实现了1.25倍和1.58倍的 MFU 提升。这里可能有疑问的一点**rebuttal**后期的MFU提升是由于GPU kernel优化等操作带来的提升，但论文这里说这些更新带来了更多的unproductive time proportion.
 
 ### 8.1.4 Compare with Prior Practice
 
@@ -346,7 +347,7 @@ ByteRobust 已部署在字节跳动的生产集群中，用于支持大语言模
 
 ![Efficiency in Failure Recovery](https://files.seeusercontent.com/2026/03/17/kZ5l/20260317131508.png)
 
-在真实世界的文本生成任务上，利用结合了零冗余优化器（Zero Redundancy Optimizer，ZeRO1）的3D并行（3D parallelism）技术，对稀疏混合专家模型（Sparse Mixture-of-Experts，MoE）大语言模型（70B和256B模型规模）的检查点机制进行了评估。详细配置见表5。.检查点保存频率被设定为一次迭代。
+在真实世界的文本生成任务上，利用结合了零冗余优化器（Zero Redundancy Optimizer，ZeRO1）的3D并行（3D parallelism）技术，对稀疏混合专家模型（Sparse Mixture-of-Experts，MoE）大语言模型（70B和256B模型规模）的检查点机制进行了评估。详细配置见表5。检查点保存频率被设定为一次迭代。
 
 ByteRobust通过利用零冗余优化器（Zero Redundancy Optimizer，ZeRO）式并行中的空闲 PCIe 和网络带宽来实现输入/输出（I/O）与训练过程的重叠，它将 MFU 损耗限制在仅 0.71%，较 Megatron save 和 Memory save 分别提升了 98.8% 和 89.6%。
 

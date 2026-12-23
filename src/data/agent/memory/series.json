@@ -1,165 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2026-09-28T02:22:19.158Z",
+  "updated_at": "2026-12-23T12:10:34.933Z",
   "series": [
-    {
-      "id": "ascendc",
-      "label": "Ascend C 算子开发",
-      "expected_total": 5,
-      "open_ended": false,
-      "missing": [],
-      "posts": [
-        {
-          "post_id": "AscendC-part5-pytorch-summary",
-          "title": "Ascend C 算子开发 Part5 PyTorch 算子调用与阶段总结",
-          "file_path": "src/data/blog/AscendC-part5-pytorch-summary.md",
-          "published_at": "2025-09-12T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "Ascend",
-            "c++",
-            "算子开发",
-            "LLM"
-          ]
-        },
-        {
-          "post_id": "AscendC-part4-operator-invocation",
-          "title": "Ascend C 算子开发 Part4 算子调用与测试",
-          "file_path": "src/data/blog/AscendC-part4-operator-invocation.md",
-          "published_at": "2025-09-05T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "Ascend",
-            "c++",
-            "算子开发"
-          ]
-        },
-        {
-          "post_id": "AscendC-part3-operator-delivery",
-          "title": "Ascend C 算子开发 Part3 算子交付件与算子工程",
-          "file_path": "src/data/blog/AscendC-part3-operator-delivery.md",
-          "published_at": "2025-08-28T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "Ascend",
-            "c++",
-            "算子开发"
-          ]
-        },
-        {
-          "post_id": "AscendC-part2-tiling-and-debug",
-          "title": "Ascend C 算子开发 Part2 Tiling 计算与调试",
-          "file_path": "src/data/blog/AscendC-part2-tiling-and-debug.md",
-          "published_at": "2025-08-20T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "Ascend",
-            "c++",
-            "算子开发"
-          ]
-        },
-        {
-          "post_id": "AscendC-part1-basic-concept",
-          "title": "Ascend C 算子开发 Part1 基本概念",
-          "file_path": "src/data/blog/AscendC-part1-basic-concept.md",
-          "published_at": "2025-08-12T17:39:00Z",
-          "severity": "warn",
-          "tags": [
-            "Ascend",
-            "LLM",
-            "c++",
-            "算子开发"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cmu-15213",
-      "label": "CMU 15-213 Labs",
-      "expected_total": 8,
-      "open_ended": false,
-      "missing": [
-        "CMU-15213-DataLab",
-        "CMU-15213-ProxyLab"
-      ],
-      "posts": [
-        {
-          "post_id": "CMU-15213-MallocLab",
-          "title": "CMU-15213-MallocLab",
-          "file_path": "src/data/blog/CMU-15213-MallocLab.md",
-          "published_at": "2025-09-28T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c"
-          ]
-        },
-        {
-          "post_id": "CMU-15213-ShellLab",
-          "title": "CMU-15213-ShellLab",
-          "file_path": "src/data/blog/CMU-15213-ShellLab.md",
-          "published_at": "2025-09-14T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c"
-          ]
-        },
-        {
-          "post_id": "CMU-15213-CacheLab",
-          "title": "CMU-15213-CacheLab",
-          "file_path": "src/data/blog/CMU-15213-CacheLab.md",
-          "published_at": "2025-09-07T20:00:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c",
-            "x86-64"
-          ]
-        },
-        {
-          "post_id": "CMU-15213-ArchitectureLab",
-          "title": "CMU-15213-ArchitectureLab",
-          "file_path": "src/data/blog/CMU-15213-ArchitectureLab.md",
-          "published_at": "2025-08-24T20:29:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c",
-            "x86-64",
-            "指令集",
-            "流水线处理器"
-          ]
-        },
-        {
-          "post_id": "CMU-15213-AttackLab",
-          "title": "CMU-15213-AttackLab",
-          "file_path": "src/data/blog/CMU-15213-AttackLab.md",
-          "published_at": "2025-08-17T20:29:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c",
-            "汇编",
-            "反编译",
-            "Exploit String Attack"
-          ]
-        },
-        {
-          "post_id": "CMU-15213-BombLab",
-          "title": "CMU-15213-BombLab",
-          "file_path": "src/data/blog/CMU-15213-BombLab.md",
-          "published_at": "2025-08-13T20:29:00Z",
-          "severity": "warn",
-          "tags": [
-            "CMU15213",
-            "c",
-            "汇编",
-            "反编译"
-          ]
-        }
-      ]
-    },
     {
       "id": "paper-reading",
       "label": "论文阅读",
@@ -263,7 +105,7 @@
           "title": "OSDI 2018 - Ray: A Distributed Framework for Emerging AI Applications",
           "file_path": "src/data/blog/OSDI18-Ray.md",
           "published_at": "2025-09-10T22:42:00Z",
-          "severity": "warn",
+          "severity": "error",
           "tags": [
             "分布式系统",
             "大模型应用",
@@ -296,6 +138,19 @@
             "内存延迟",
             "SOSP",
             "论文阅读"
+          ]
+        },
+        {
+          "post_id": "arXiv24-characterization-llm-development-datacenter",
+          "title": "arXiv 2024 - Characterization of Large Language Model Development in the Datacenter",
+          "file_path": "src/data/blog/arXiv24-characterization-llm-development-datacenter.md",
+          "published_at": "2024-10-29T19:17:57+08:00",
+          "severity": "warn",
+          "tags": [
+            "论文阅读",
+            "LLM",
+            "分布式系统",
+            "数据中心"
           ]
         }
       ]

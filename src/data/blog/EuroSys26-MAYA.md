@@ -4,6 +4,7 @@ pubDatetime: 2026-09-18T00:00:00+08:00
 description: "解析EuroSys 2026系统Maya的设计与评测，其通过CPU端拦截设备API实现运行时仿真，结合轨迹合并、算子耗时回归与离散事件模拟，在无需修改用户代码的前提下高保真捕获计算通信重叠与调度开销，实现大规模分布式训练性能预测与配置高效搜索。"
 slug: "eurosys26-maya"
 draft: false
+featured: true
 tags:
   - "论文阅读"
   - "EuroSys"
@@ -14,7 +15,7 @@ timezone: "Asia/Shanghai"
 
 ## EuroSys26 - Maya: optimizing deep learning training workloads using GPU runtime emulation
 
-佐治亚理工与NVI合作做的工作。值得注意的是，这篇论文的最后一位作者**Alexey Tumanov**是SAIL实验室负责人，即发表Ray的工作，相关的仿真工作则有Revati，2026预印本。倒数第二位作责**Srinivas Sridharan**则是ASTRA-sim的同一位作者。Amey Agrawal共同第一作者第二位还发表了Vidur（MLSys’24 LLM推理模拟）。
+佐治亚理工与NVI合作做的工作。值得注意的是，这篇论文的最后一位作者**Alexey Tumanov**是SAIL实验室负责人，即发表Ray的工作，相关的仿真工作则有Revati，2026预印本。倒数第二位作者**Srinivas Sridharan**则是ASTRA-sim的同一位作者。Amey Agrawal共同第一作者第二位还发表了Vidur（MLSys’24 LLM推理模拟）。
 
 | 项目       | 内容                                                                                                                                                                    |
 | ---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,7 +47,7 @@ timezone: "Asia/Shanghai"
 > - 展开后的树经 kernel 分解得到执行图，kernel 耗时**用真实 GPU profiling** 获得（这是它保真度高的原因之一，Maya §7.2 特别提到 Proteus 是唯一在真卡上显式测 kernel 时间的基线）；
 > - 最后做分布式执行的离散事件模拟。
 >
-> 该工作的主要优势在于表达能力强：STree原则上可以任意编码切人，通信拓扑优化、显存优化组合。代价是Usability，其在GPT3的仿真任务中需数百行专用代码，Deepseek的DualPiple则需要一个自定义的图变化pass。
+> 该工作的主要优势在于表达能力强：STree原则上可以任意编码切分、通信拓扑优化、显存优化组合。代价是Usability，其在GPT3的仿真任务中需数百行专用代码，Deepseek的DualPipe则需要一个自定义的图变化pass。
 >
 >> 针对这里图变化pass有如下解释：
 >>
@@ -64,7 +65,7 @@ timezone: "Asia/Shanghai"
 > 例如：
 >
 > 1. kernel fusion：直接融合节点并统计融合后耗时
-> 2. activation recomputation：把前向子图复制一份插入方向阶段对应位置，同时删掉激活存储带来的读写节点
+> 2. activation recomputation：把前向子图复制一份插入反向阶段对应位置，同时删掉激活存储带来的读写节点
 > 3. 流水线：把图复制并切分到多个虚拟设备上，插入通信节点。通信耗时用测量的集合通信或带宽模型估计
 >
 > 规则变化后，可能trace中并没有对应规则的kernel，daydream通过假设kernel耗时随工作量线性增加的规则外推仿真时间
@@ -89,7 +90,7 @@ timezone: "Asia/Shanghai"
 
 **Modeling Domain 八行**：考察对 8 种并行/优化技术的覆盖度。
 
-没有什么信息量的表格，可以作为对其他方法的侧面刻画，但这里对MAYA的描述有点用力过猛。但从效果上看Calulon的泛化性似乎非常不错，这是SC23年的文章。[GITHUB](https://github.com/calculon-ai/calculon)活得还不错。
+没有什么信息量的表格，可以作为对其他方法的侧面刻画，但这里对MAYA的描述有点用力过猛。但从效果上看Calculon的泛化性似乎非常不错，这是SC23年的文章。[GITHUB](https://github.com/calculon-ai/calculon)活得还不错。
 
 ![table2](https://p.ipic.vip/nw2pab.png)
 
@@ -218,7 +219,7 @@ out_3 = torch.all_reduce(d)     # 通信
 
    这里主要体现流水线依赖与建模过程中气泡的存在。
 
-> 这里论文中并没有提到这一条可视化工件，最终的交付物是Simulation Report：Total batch time / Communication time / Peak memory useage 三个聚合指标。
+> 这里论文中并没有提到这一条可视化工件，最终的交付物是Simulation Report：Total batch time / Communication time / Peak memory usage 三个聚合指标。
 >
 > 但确实有维护等价这条时间线状态的数据。离散事件模拟器（§4.3，~3000 行 Python，优先队列驱动）给每个事件分配起止时间、挂到对应资源（host dispatch queue、GPU stream）上，`WaitEvent` 造成的停顿、`AllReduce` 与 `Sgemm` 的重叠，都是模拟过程中真实计算出来的调度结果
 
@@ -269,7 +270,7 @@ fig8的数据实际与fig7的数据是一致的，对各个方法在不同场景
 
 ![fig9](https://files.seeusercontent.com/2026/09/22/i8Li/image-20260922161404991.png)
 
-依旧是不同视角下的误差分布展示。分别对**GPT3 2.7B @ 8×V100** 和 **GPT3 18.4B @ 64×H100**（最小和最大两个规模）场景进行展示。这里主要是补充对误差的统计分布，可视化尾部风险。这里主要说明Maya的误差不睡配置而剧烈变化，针对任意单一配置的模拟并没有显著误差，并且再不同规模的硬件结构中没有显著的漂移。
+依旧是不同视角下的误差分布展示。分别对**GPT3 2.7B @ 8×V100** 和 **GPT3 18.4B @ 64×H100**（最小和最大两个规模）场景进行展示。这里主要是补充对误差的统计分布，可视化尾部风险。这里主要说明Maya的误差不随配置而剧烈变化，针对任意单一配置的模拟并没有显著误差，并在不同规模的硬件结构中没有显著的漂移。
 
 这里有一个脚注是：作者就 Proteus 和 AMPeD 的异常结果**联系过原作者但未能解决**。
 
@@ -293,9 +294,9 @@ Maya 的误差有两个来源：
 
 ![fig10](https://files.seeusercontent.com/2026/09/22/lC5z/image-20260922170859741.png)
 
-这里是对**Megatron**意外框架的补充，这里还支持PyTorch生态（torch.compile、FSDP、DDP）和DeepSpeed（ZeRO 1-3、activation offloading）的训练脚本。从模型的维度，他还支持横跨9个架构，从CNN（ResNet/DenseNet/MobileNet/VGG）和各种transformer（BERT/GPT/Llama/T5/ViT）证明不只是对GPT3的层结构有效。
+这里是对**Megatron**以外框架的补充，这里还支持PyTorch生态（torch.compile、FSDP、DDP）和DeepSpeed（ZeRO 1-3、activation offloading）的训练脚本。从模型的维度，他还支持横跨9个架构，从CNN（ResNet/DenseNet/MobileNet/VGG）和各种transformer（BERT/GPT/Llama/T5/ViT）证明不只是对GPT3的层结构有效。
 
-fig10中额外补充了在ResNet、A40配置下的iteration time的预测。证明即使在非LLM，非Megatorn，非DGX规整拓扑，带torch.compile下也能有不错的预测配置。此外，该图的配置也对应着table9的配置。另外，table 7&8的配置对应着figure7，也就是用magetron跑GPT3的那个配置。
+fig10中额外补充了在ResNet、A40配置下的iteration time的预测。证明即使在非LLM，非Megatron，非DGX规整拓扑，带torch.compile下也能有不错的预测配置。此外，该图的配置也对应着table9的配置。另外，table 7&8的配置对应着figure7，也就是用Megatron跑GPT3的那个配置。
 
 值得注意的是，这里不是随便列举的。例如对于torch.compile而言，会产生编译器生成非常规的kernel（考验kernel估计器的覆盖）；ZeRO/offload 涉及统一内存和 host-device 传输（考验 §4.1 的资源追踪）；脚本自带的输出校验步骤会读 buffer 内容导致仿真失败（用小 buffer memcpy 糊弄过去）。
 
@@ -406,7 +407,7 @@ CMA-ES 偶尔比穷举差 3–5 个点，是启发式搜索正常的质量-速�
 
 ![table6](https://files.seeusercontent.com/2026/09/22/k0Of/image-20260922195250414.png)
 
-基本上这里是对各个阶段优化的一个系统性展示，其中total serch time的爆炸增长来源于grid的搜索策略。
+基本上这里是对各个阶段优化的一个系统性展示，其中total search time的爆炸增长来源于grid的搜索策略。
 
 ## Appendix
 

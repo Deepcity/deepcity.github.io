@@ -81,6 +81,7 @@ export const FRONTMATTER_FIELD_ORDER = [
   "description",
   "slug",
   "draft",
+  "localOnly",
   "agentExperiment",
   "agentExperimentNote",
   "featured",
@@ -100,6 +101,6 @@ export const SAFE_FIX_CODES = new Set([
   "missing-code-language",
 ]);
 
-export const DEFAULT_MODEL = "gemini-3.8-flash";
+export const DEFAULT_MODEL = "gemini-helium";
 export const DEFAULT_PROVIDER = "auto";
 export const DEFAULT_RUN_MODE = "cli";

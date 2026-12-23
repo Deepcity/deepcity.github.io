@@ -3,36 +3,48 @@
   "title": "Jev: cheapest and fastest structural Model in 2026",
   "source_path": "src/data/blog/system-one-model-jev.md",
   "route_path": "/posts/system-one-model-jev",
-  "source_hash": "3bcd580770054b44eaeba9b45862dc7e6ee84ce998931b77f0863ee04da56a5c",
-  "review_key": "f5c63bf213d37aa48cefd99e54b07f585bf81b4a5d44168ce77180dec8acdd06",
-  "prompt_version": "2026-09-22.1",
-  "generated_at": "2026-09-21T17:14:16.743Z",
+  "source_hash": "e5e361ebb479344b1519123d4c051620b5d4f4ea001bdec42147ca3056a678f4",
+  "review_key": "6d5724959fd839659f5ad2d08dd93fcb48685366453f387a5dfd0575b50b670d",
+  "prompt_version": "2026-12-23.1",
+  "generated_at": "2026-12-23T12:10:29.970Z",
   "run_mode": "cli",
   "provider": "gemini",
-  "model": "gemini-3.8-flash",
+  "model": "gemini-helium",
   "degraded": false,
   "degraded_reason": null,
   "agent_experiment": false,
   "agent_experiment_note": "",
-  "public_commentary": "在追求超大参数与长思维链的当下，Jev 这种反向押注毫秒级结构化决策的模型迅速激起了技术圈的兴奋点。文章敏锐地捕捉到了 TypeSafe AI 主打的 *System One* 理念——试图用非自回归架构换取两个数量级的延迟优势，并宣称彻底杜绝幻觉。在多智能体系统与 LLM 路由器（Router）呼之欲出的背景下，这种轻量级决策组件切中了工业落地对成本与确定性的双重刚需。\n\n然而，正文中列出的第三方实测迅速给这份宣发泼了一盆冷水：无论是在钓鱼邮件检测中大幅落后于 Haiku 4.5，还是在挪威语评测中与 DeepSeek 基线拉不开差距，社区的共识逐渐收敛为它本质上只是个**高度特化的零样本结构化分类器**。把非自回归掩码采样装扮成“无幻觉的前沿模型”，依然没有跳出 AI 宣发制造叙事溢价的老套路。\n\n文章目前的进度条极富戏剧性地停在了“已收到内测邮件、截屏控制台”这一刻，末尾的*待更新*像极了工程师刚配好环境准备大干一场的备忘草稿。期待作者后续在真实业务链路（例如上下文剪枝或路由裁决）中交出真机实测，看看这把“快刀”到底能不能扛住复杂 schema 的严苛考验。",
+  "key_takeaway": "本文梳理了TypeSafe AI发布的System One模型Jev，其定位为面向非结构化文本、输出带校准概率类型化决策的非自回归低延迟模型。结合社区第三方评测可见，Jev在轻量筛选与路由上具备速度优势，但在复杂判别与校准误差上明显落后于Haiku 4.5等通用模型，本质上更接近零样本分类器而非通用前沿模型。",
+  "research_context": "从Agent与系统工程的演进看，Jev契合了将高成本自回归推理与毫秒级结构化决策解耦的“大小脑”分工思路，与LLaDA等非自回归探索以及RLCR等以Brier分数优化校准概率的工作遥相呼应。作为本站“前沿热点”与“One System Model”标签下的独立首篇记录，本文开启了对超低延迟决策模型、类型化接口与概率校准机制的持续追踪。",
+  "discussion_prompts": [
+    "在钓鱼邮件基准中Jev的ECE达0.154且显著劣于Haiku 4.5的0.097，当它被用作Agent路由或RL奖励组件时，校准偏差会如何被下游放大？",
+    "非自回归并行采样与严格schema约束牺牲了多步思维链能力，在具身信息筛选或上下文压缩任务中，零样本分类器与小型自回归模型的帕累托前沿边界在哪里？",
+    "若将Jev类结构化决策头迁移至本地开源模型（如评测中同为76.9%的Qwen3-8B），端到端延迟与隐私部署收益是否足以抵消云端专用API的生态优势？"
+  ],
+  "public_commentary": "这篇笔记对TypeSafe AI发布的System One模型Jev进行了克制的梳理，将官方关于低成本、低延迟与严格schema遵守的宣传置于第三方实测下核验。文章概括了`jev-1.13.0`的非自回归架构线索及上下文压缩、决策Router和RL组件等设想，并汇总四组外部基准：Jev在Belebele等任务上具备可用速度，但在2000封钓鱼邮件上的准确率（62.6%）、AUROC（0.689）与ECE（0.154）显著落后于Haiku 4.5，在安全事件用例上仅与本地Qwen3-8B持平。更具参考价值的是，本文直面社区对“输入状态误导”与“零样本分类器”本质的批评，并给出RLCR与LLaDA两条潜在技术谱系线索。对探索**大小脑**协同架构与毫秒级决策Harness的读者而言，这意味着在接入此类专用模型前，必须针对目标分布实测校准误差与泛化边界，而非轻信通用能力等价的营销叙事。",
   "related_post_ids": [],
   "related_posts": [],
-  "summary": "文章整理了 TypeSafe AI 发布的毫秒级决策模型 Jev 的核心宣发亮点，汇总了关于非自回归架构与参数的推测，梳理了社区在分类与安全任务上的多项基准测试及质疑，并记录了作者获取内测资格的初步进展。",
-  "structural_review": "文章整体呈现出前沿追踪速记与实测草稿的形态。前半部分从官方材料、参数猜测到社区第三方多方评测，结构展开紧凑且信息密度适中；但文章在后半部分呈现断崖式结尾，末尾仅保留空白占位，整体结构尚未闭环。",
-  "technical_review": "在 `Performance` 章节中，作者搜集了多语种与安全领域的独立评测，直面其与 Haiku 4.5 及本地小模型的差距，对打破官方虚标宣传有很强说服力。然而在 `Jev的参数细节` 中对“非自回归采样”与“decode不可能并行化”的推断过于概括，未展开掩码生成机制；此外 `Related works` 仅列出 RLCD 与 LLaDA 论文链接，缺乏对 Brier 分数如何约束校准概率的技术机理解释。",
+  "summary": "整理TypeSafe AI的System One模型Jev之官方宣传、架构与参数猜测、四组社区第三方基准、质疑观点及RLCR/LLaDA相关线索，并记录作者获邀进入console后的初步进展。",
+  "structural_review": "文章遵循“背景动机—资源传送门—宣传概览—状态与参数—评测对比—社区批评—相关工作—个人试用更新”的线索，信息收集及时且脉络清晰。不足在于篇幅偏短且重链接轻展开，Overview仅贴出两张外链图而未提炼关键数字，Jev的状态与末尾Update 21 September的Jev实际使用存在前后状态冲突却未修订前文，试用部分也停留在邀请邮件与console截图而缺乏真实调用验证。",
+  "technical_review": "正文核心亮点在于Performance章节用四组第三方评测有效对冲了官方营销，尤其钓鱼邮件基准揭示的ECE 0.154与62.6%准确率直接质疑了“校准概率”与“terra级智力”的说法。不过Overview和Performance中多处引用terra、luna、Sol作为对照基线，却未交代其模型体量、定价或能力档位，导致外部读者难以锚定相对结论。Jev的参数细节称“decode不可能并行化”过于绝对，未区分经典自回归逐token解码与投机解码、离散扩散解码（如后文Related works自己列出的LLaDA）之间的技术差异。此外，Jev的参数细节以“api调用元数据”作为jev-1.13.0的依据，但文末Jev实际使用��未展示任何真实API请求、响应结构或延迟测量，也缺少对Related works中RLCD/RLCR与Brier分数机制的简要原理说明。表格中四组基准的统计口径、样本量及测速条件亦不完整，不利于横向复现对比。",
   "strengths": [
-    "汇集了社区多个独立评测（如 Belebele、钓鱼邮件基准与 Laptop 复现），客观揭示了模型真实能力界限。",
-    "敏锐指出了模型可能为非自回归采样与零样本分类器的技术本质，未盲从官方宣传叙事。"
+    "开篇点明从Gemini规则化调用、AdaLLaVA到毫秒级决策模型的问题动机，研究视角连贯。",
+    "在热议初期就整理了四组独立第三方基准而非单方面复述官方宣传，客观性较强。",
+    "对“官方痕迹推测”与“社区观点”均保持审慎措辞，明确标注了不确定性边界。"
   ],
   "concerns": [
-    "末尾 `## Case Study` 章节仅标注‘待更新’，属于未完成的草稿占位内容。",
-    "正文多次出现的 `terra`、`luna`、`Sol` 等代号未作注释或上下文说明，给读者带来理解门槛。",
-    "`Jev实际使用` 章节仅停留在控制台截图展示，未给出实际的 API 请求样例或 Schema 遵守度验证。"
+    "“Jev的状态”仍写明“无任何官方模型调用渠道”，与文末“Update 21 September”中已获邀进入console存在前后矛盾。",
+    "“Jev的参数细节”断言“decode不可能并行化”表述过于绝对，与后文提到的LLaDA等并行或扩散生成范式存在张力。",
+    "全文多次使用terra、luna、Sol作为性能与成本参照，但未解释其对应的模型层级与公开基准，也未转录两张外链图的核心数值。",
+    "“Jev实际使用”仅展示邀请邮件与console截图，缺乏实测延迟、schema遵守率或案例输出，且“Jev的参数细节”中“api调用元数据”缺少来源交代。",
+    "存在少量文本细节瑕疵：传送门链接文字残留&amp;转义符、标题“Model”与H2“model”大小写不一、图片alt“invate”拼写错误，以及“Update 21 **September**”局部加粗生硬。"
   ],
   "action_items": [
-    "补全 `Case Study` 中的实测请求与结果数据，或在内容就绪前暂时移除占位段落。",
-    "在正文首次出现处对 `terra` 和 `luna` 等比较基准代号补齐简短标注。",
-    "在 `Related works` 中补充 1-2 句对 LLaDA 掩码并行采样及 Brier score 概率校准机制的简要说明。"
+    "更新“Jev的状态”表述，与“Update 21 September”中的获邀通过现状保持一致。",
+    "补充terra、luna、Sol的基准含义及Overview两张外链图的核心成本与延迟数字，避免外链失效导致论据缺失。",
+    "修正“decode不可能并行化”的绝对措辞，限定为标准自回归逐token解码，并简要补充LLaDA与RLCR/Brier分数的核心机制。",
+    "在“Jev实际使用”中补录实际API调用元数据、至少一组自测延迟与校准误差对比以闭环全文。",
+    "清理正文细节：将&amp;改为&、修正图片alt拼写invate为invite、统一标题大小写与中文标点格式。"
   ],
   "severity": "warn",
   "confidence": 0.9,
@@ -41,7 +53,7 @@
     "topic:前沿热点",
     "topic:One System Model"
   ],
-  "knowledge_hash": "304f7679d0863bed6c71c75798850b6f820d06e990c924c6bd691d354cdcf83b",
+  "knowledge_hash": "8caf2ac3b3d766758322853bbbaca94bf5a1191d36b9088aa1911169cbf025fd",
   "knowledge_refs": [
     "topic:TypeSafe AI",
     "topic:前沿热点",
@@ -78,6 +90,5 @@
     "description_suggestion": null,
     "slug_suggestion": null
   },
-  "notes": [],
-  "knowledge_refreshed_at": "2026-11-19T12:56:50.962Z"
+  "notes": []
 }

@@ -1,30 +1,4 @@
 {
   "description": "Ratchet allowlist for known pre-existing broken internal links in legacy posts/sidecars. Any new broken internal link fails CI/CD immediately; remove entries as posts are repaired.",
-  "ignored_broken_refs": [
-    {
-      "page": "posts/cmu-15213-attacklab/index.html",
-      "href": "../course-note/05-09-machine.md",
-      "reason": "Legacy relative course-repo link in CMU-15213-AttackLab.md"
-    },
-    {
-      "page": "posts/cmu-15213-attacklab/index.html",
-      "href": "../../../src/Attack-Lab/ctarget.d",
-      "reason": "Legacy relative course-repo link in CMU-15213-AttackLab.md"
-    },
-    {
-      "page": "posts/cmu-15213-attacklab/index.html",
-      "href": "../../../src/Attack-Lab/rtarget.d",
-      "reason": "Legacy relative course-repo link in CMU-15213-AttackLab.md"
-    },
-    {
-      "page": "posts/mindspore-02-try-mindspore/index.html",
-      "href": "%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BD%92%E4%B8%80%E5%8C%96%E8%83%BD%E6%8F%90%E9%AB%98%E6%B1%82%E8%A7%A3%E6%9C%80%E4%BC%98%E8%A7%A3%E7%9A%84%E9%80%9F%E5%BA%A6",
-      "reason": "Legacy heading link missing leading '#' in mindspore-02-try-mindspore.md"
-    },
-    {
-      "page": "posts/osdi22-orca/index.html",
-      "href": "/posts/iccv25-adallava",
-      "reason": "Agent sidecar route_path mismatch for ICCV25-AdaLLaVA (frontmatter slug is 2026-03-28-iccv25-adallava)"
-    }
-  ]
+  "ignored_broken_refs": []
 }

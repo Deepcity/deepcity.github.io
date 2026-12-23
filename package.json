@@ -9,8 +9,11 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:local": "SHOW_LOCAL_POSTS=true astro dev",
     "build": "astro check && astro build && pagefind --site dist && cp -r dist/pagefind public/",
+    "build:local": "SHOW_LOCAL_POSTS=true astro check && SHOW_LOCAL_POSTS=true astro build && pagefind --site dist && cp -r dist/pagefind public/",
     "preview": "astro preview",
+    "preview:local": "SHOW_LOCAL_POSTS=true astro preview",
     "sync": "astro sync",
     "astro": "astro",
     "agent:compile": "tsc -p tsconfig.agent.json",

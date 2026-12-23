@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第三章，整理 Tensor 的基本概念、创建方式、属性与常见张量操作。"
 slug: "mindspore-03-tensor"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

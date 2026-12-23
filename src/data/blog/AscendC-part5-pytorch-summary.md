@@ -4,6 +4,7 @@ pubDatetime: 2025-09-12T20:00:00Z
 description: "Ascend C 算子开发第五部分，介绍 PTA 适配框架（torch-npu）与 PyTorch 算子集成方式，并对全系列进行阶段性总结。"
 slug: "ascendc-part5-pytorch-summary"
 draft: false
+localOnly: true
 tags:
   - "Ascend"
   - "c++"

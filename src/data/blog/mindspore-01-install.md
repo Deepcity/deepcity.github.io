@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第一章，记录 Ubuntu 虚拟机环境、VMware Tools 修复与 MindSpore 安装过程。"
 slug: "mindspore-01-install"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

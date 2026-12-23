@@ -4,6 +4,7 @@ pubDatetime: 2025-08-17T20:29:00Z
 description: "CMU 15-213 课程 Attack Lab 实验记录，涉及缓冲区溢出攻击、ROP 等系统安全技术。"
 slug: "cmu-15213-attacklab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

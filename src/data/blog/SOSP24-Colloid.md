@@ -27,7 +27,7 @@ timezone: "Asia/Shanghai"
 
 [slide](https://drive.google.com/file/d/1hs-I1ws7tARvDQlsxZuPzCU2ogUTkTU-/view?usp=sharing)
 
-## Backgroup and Motivation
+## Background and Motivation
 
 ![illumination](https://s2.loli.net/2025/08/12/Lbjd5qly2aPG3z7.png)
 

@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第四章，以 MNIST 为例记录 mindspore.dataset 的加载、转换与批处理用法。"
 slug: "mindspore-04-dataset"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

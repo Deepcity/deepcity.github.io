@@ -1,6 +1,4 @@
 ---
-import AgentModelMark from "./AgentModelMark.astro";
-import { inferAgentModelMeta } from "@/agent/model-meta";
 import type { HomeSidecar } from "@/agent/site";
 
 // Field-optional view of the committed home sidecar (see src/agent/types.ts).
@@ -13,7 +11,12 @@ interface Props {
 const { sidecar = null } = Astro.props;
 
 const hasData = Boolean(sidecar);
-const modelMeta = inferAgentModelMeta(sidecar?.provider, sidecar?.model);
+const overview =
+  typeof sidecar?.summary === "string" && sidecar.summary.trim()
+    ? sidecar.summary.trim()
+    : typeof sidecar?.site_overview === "string" && sidecar.site_overview.trim()
+      ? sidecar.site_overview.trim()
+      : "";
 const focusTopics = Array.isArray(sidecar?.focus_topics)
   ? sidecar.focus_topics
   : [];
@@ -21,11 +24,6 @@ const highlights = Array.isArray(sidecar?.highlights) ? sidecar.highlights : [];
 const recommendedPaths = Array.isArray(sidecar?.recommended_paths)
   ? sidecar.recommended_paths
   : [];
-const notes = Array.isArray(sidecar?.notes) ? sidecar.notes : [];
-const confidence =
-  typeof sidecar?.confidence === "number"
-    ? `${Math.round(sidecar.confidence * 100)}%`
-    : null;
 const generatedAt = sidecar?.generated_at
   ? new Date(sidecar.generated_at).toLocaleDateString("zh-CN", {
       year: "numeric",
@@ -40,92 +38,42 @@ const generatedAt = sidecar?.generated_at
   aria-labelledby="home-agent-panel-title"
   class="rounded-2xl border border-border bg-muted/30 p-5"
 >
-  <div class="flex items-start justify-between gap-3">
-    <div>
-      <p
-        class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
-      >
-        Site Agent
-      </p>
-      <h2
-        id="home-agent-panel-title"
-        class="mt-2 text-base font-semibold text-foreground"
-      >
-        {sidecar?.title ?? "首页 Agent 导览"}
-      </h2>
-    </div>
-    {
-      sidecar?.page_id && (
-        <span class="rounded-full border border-border bg-background/70 px-2.5 py-1 text-[0.72rem] font-medium text-foreground/62">
-          {sidecar.page_id}
-        </span>
-      )
-    }
+  <div>
+    <p
+      class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
+    >
+      Research Profile
+    </p>
+    <h2
+      id="home-agent-panel-title"
+      class="mt-1.5 text-base font-semibold text-foreground"
+    >
+      {sidecar?.title ?? "研究导览"}
+    </h2>
   </div>
 
   {
     hasData ? (
-      <div class="mt-5 space-y-5 text-sm leading-6 text-foreground/82">
-        <div class="rounded-2xl border border-border bg-background/70 p-4">
-          <div class="flex items-start gap-3">
-            <AgentModelMark brand={modelMeta.brand} />
-            <div class="min-w-0 flex-1">
-              <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-                Guide Source
-              </p>
-              <div class="mt-1 flex flex-wrap items-center gap-2">
-                <p class="text-sm font-semibold text-foreground">
-                  {modelMeta.brandLabel}
-                </p>
-                {sidecar?.model && (
-                  <span class="rounded-full border border-border bg-muted/45 px-2.5 py-0.5 text-[0.72rem] font-medium text-foreground/72">
-                    {sidecar.model}
-                  </span>
-                )}
-              </div>
-              <p class="mt-2 text-xs leading-5 text-foreground/62">
-                该面板通过构建期生成的静态 sidecar
-                总结首页内容，不在访问时发起在线请求。
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {sidecar?.summary && (
+      <div class="mt-4 space-y-4 text-sm leading-6 text-foreground/84">
+        {overview && (
           <div class="space-y-1.5">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Summary
+            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+              研究概览
             </p>
-            <p>{sidecar.summary}</p>
-          </div>
-        )}
-
-        {sidecar?.agent_role && (
-          <div class="space-y-1.5">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Agent Role
+            <p class="m-0 text-[0.9rem] leading-6 text-foreground/86">
+              {overview}
             </p>
-            <p>{sidecar.agent_role}</p>
-          </div>
-        )}
-
-        {sidecar?.site_overview && (
-          <div class="space-y-1.5">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Site Overview
-            </p>
-            <p>{sidecar.site_overview}</p>
           </div>
         )}
 
         {focusTopics.length > 0 && (
-          <div class="space-y-2">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Focus Topics
+          <div class="space-y-2 border-t border-border/70 pt-3.5">
+            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+              研究主线
             </p>
             <div class="flex flex-wrap gap-2">
               {focusTopics.map(topic => (
-                <span class="rounded-full border border-border bg-background/70 px-3 py-1 text-[0.78rem] text-foreground/72">
+                <span class="rounded-full border border-border bg-background/70 px-3 py-1 text-[0.78rem] text-foreground/78">
                   {topic}
                 </span>
               ))}
@@ -134,32 +82,34 @@ const generatedAt = sidecar?.generated_at
         )}
 
         {highlights.length > 0 && (
-          <div class="space-y-2">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Highlights
+          <div class="space-y-2 border-t border-border/70 pt-3.5">
+            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+              近期关注
             </p>
-            <ul class="space-y-2">
+            <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/82">
               {highlights.map(item => (
-                <li class="border-s-2 border-accent/45 ps-3">{item}</li>
+                <li class="border-s-2 border-accent/40 ps-3">{item}</li>
               ))}
             </ul>
           </div>
         )}
 
         {recommendedPaths.length > 0 && (
-          <div class="space-y-2">
-            <p class="text-[0.68rem] font-semibold tracking-[0.18em] text-foreground/45 uppercase">
-              Recommended Paths
+          <div class="space-y-2 border-t border-border/70 pt-3.5">
+            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+              推荐入口
             </p>
-            <div class="space-y-3">
+            <div class="space-y-2.5">
               {recommendedPaths.map(item => (
                 <a
                   href={item.href}
-                  class="block rounded-2xl border border-border bg-background/65 px-4 py-3 transition hover:border-accent/35 hover:bg-background"
+                  class="block rounded-xl border border-border bg-background/65 px-3.5 py-2.5 transition hover:border-accent/35 hover:bg-background"
                 >
-                  <p class="font-semibold text-foreground">{item.label}</p>
+                  <p class="text-sm leading-5 font-semibold text-foreground">
+                    {item.label}
+                  </p>
                   {item.description && (
-                    <p class="mt-1 text-xs leading-5 text-foreground/62">
+                    <p class="mt-1 text-xs leading-5 text-foreground/64">
                       {item.description}
                     </p>
                   )}
@@ -169,32 +119,20 @@ const generatedAt = sidecar?.generated_at
           </div>
         )}
 
-        <div class="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-[0.72rem] text-foreground/58">
+        <p class="border-t border-border/70 pt-3 text-[0.72rem] leading-5 text-foreground/50">
           {typeof sidecar?.content_stats?.total_posts === "number" && (
-            <span>收录 {sidecar.content_stats.total_posts} 篇</span>
+            <span>公开收录 {sidecar.content_stats.total_posts} 篇</span>
           )}
-          {typeof sidecar?.content_stats?.featured_posts === "number" && (
-            <span>精选 {sidecar.content_stats.featured_posts} 篇</span>
-          )}
-          {confidence && <span>置信度 {confidence}</span>}
-          {generatedAt && <span>生成于 {generatedAt}</span>}
-        </div>
-
-        {notes.length > 0 && (
-          <p class="text-xs leading-5 text-foreground/55">{notes[0]}</p>
-        )}
+          {typeof sidecar?.content_stats?.total_posts === "number" &&
+            generatedAt && <span> · </span>}
+          {generatedAt && <span>更新于 {generatedAt}</span>}
+        </p>
       </div>
     ) : (
-      <div class="mt-5 space-y-3 text-sm leading-6 text-foreground/72">
-        <p>
-          首页 Agent sidecar
-          尚未生成，因此这里只展示空态，不会触发任何在线请求。
-        </p>
-        <p class="text-foreground/55">
-          可运行 <code>npm run agent -- --changed</code> 或{" "}
-          <code>npm run agent:build-home-panel</code> 生成静态导览。
-        </p>
-      </div>
+      <p class="mt-3 text-xs leading-5 text-foreground/58">
+        首页研究导览尚未生成，可运行 <code>./agent build-home-panel</code>{" "}
+        生成。
+      </p>
     )
   }
 </section>

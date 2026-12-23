@@ -4,6 +4,7 @@ pubDatetime: 2025-09-07T20:00:00Z
 description: "CMU 15-213 课程 Cache Lab 实验记录，实现缓存模拟器与矩阵转置优化，深入理解缓存命中率与分块策略。"
 slug: "cmu-15213-cachelab"
 draft: false
+localOnly: true
 tags:
   - "CMU15213"
   - "c"

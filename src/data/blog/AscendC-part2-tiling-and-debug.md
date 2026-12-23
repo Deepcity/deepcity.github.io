@@ -4,6 +4,7 @@ pubDatetime: 2025-08-20T20:00:00Z
 description: "Ascend C 算子开发第二部分，深入讲解 Tiling 计算模式、数据切分策略与算子调试方法。"
 slug: "ascendc-part2-tiling-and-debug"
 draft: false
+localOnly: true
 tags:
   - "Ascend"
   - "c++"

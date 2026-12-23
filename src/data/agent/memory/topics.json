@@ -1,176 +1,50 @@
 {
   "version": 1,
-  "updated_at": "2026-11-19T13:02:35.599Z",
+  "updated_at": "2026-12-23T12:10:34.946Z",
   "topics": [
-    {
-      "tag": "人工智能",
-      "category": "ai",
-      "post_ids": [
-        "ICCV25-AdaLLaVA",
-        "mindspore-01-install",
-        "mindspore-02-try-mindspore",
-        "mindspore-03-tensor",
-        "mindspore-04-dataset",
-        "mindspore-05-construct-network",
-        "mindspore-06-functional-autodiff",
-        "mindspore-07-model-train",
-        "mindspore-extra-transformer-structure",
-        "PGStudy-EAandGA",
-        "PGStudy-Swarm-intelligence",
-        "SOSP25-ByteRobust"
-      ],
-      "latest_post_id": "SOSP25-ByteRobust",
-      "count": 12
-    },
-    {
-      "tag": "机器学习",
-      "category": "ai",
-      "post_ids": [
-        "ICCV25-AdaLLaVA",
-        "mindspore-01-install",
-        "mindspore-02-try-mindspore",
-        "mindspore-03-tensor",
-        "mindspore-04-dataset",
-        "mindspore-05-construct-network",
-        "mindspore-06-functional-autodiff",
-        "mindspore-07-model-train",
-        "mindspore-extra-transformer-structure",
-        "PGStudy-EAandGA",
-        "PGStudy-Swarm-intelligence",
-        "SOSP25-ByteRobust"
-      ],
-      "latest_post_id": "SOSP25-ByteRobust",
-      "count": 12
-    },
     {
       "tag": "论文阅读",
       "category": "paper",
       "post_ids": [
+        "arXiv24-characterization-llm-development-datacenter",
+        "EuroSys26-MAYA",
         "ICCV25-AdaLLaVA",
+        "ISCA20-Accel-Sim",
         "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis",
+        "MLSys26-Charon",
         "OSDI18-Ray",
         "OSDI22-orca",
         "OSDI24-ServerlessLLM",
-        "pgstudy-characterization-llm-development-datacenter",
         "SOSP24-Colloid",
-        "SOSP25-ByteRobust",
-        "EuroSys26-MAYA",
-        "ISCA20-Accel-Sim",
-        "MLSys26-Charon"
+        "SOSP25-ByteRobust"
       ],
-      "latest_post_id": "MLSys26-Charon",
+      "latest_post_id": "SOSP25-ByteRobust",
       "count": 11
     },
     {
       "tag": "LLM",
       "category": "development",
       "post_ids": [
+        "openai-daybreak",
         "API-Agent-Embedding-MCP-Skills",
-        "AscendC-part5-pytorch-summary",
+        "arXiv24-characterization-llm-development-datacenter",
         "ICCV25-AdaLLaVA",
-        "mindspore-extra-transformer-structure",
-        "OSDI22-orca",
-        "pgstudy-characterization-llm-development-datacenter",
         "MLSys26-Charon",
-        "AscendC-part1-basic-concept"
+        "OSDI22-orca"
       ],
-      "latest_post_id": "AscendC-part1-basic-concept",
-      "count": 8
-    },
-    {
-      "tag": "MindSpore",
-      "category": "custom",
-      "post_ids": [
-        "mindspore-01-install",
-        "mindspore-02-try-mindspore",
-        "mindspore-03-tensor",
-        "mindspore-04-dataset",
-        "mindspore-05-construct-network",
-        "mindspore-06-functional-autodiff",
-        "mindspore-07-model-train",
-        "mindspore-extra-transformer-structure"
-      ],
-      "latest_post_id": "mindspore-extra-transformer-structure",
-      "count": 8
-    },
-    {
-      "tag": "c",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-ArchitectureLab",
-        "CMU-15213-AttackLab",
-        "CMU-15213-BombLab",
-        "CMU-15213-CacheLab",
-        "CMU-15213-MallocLab",
-        "CMU-15213-ShellLab"
-      ],
-      "latest_post_id": "CMU-15213-ShellLab",
+      "latest_post_id": "OSDI22-orca",
       "count": 6
-    },
-    {
-      "tag": "c++",
-      "category": "development",
-      "post_ids": [
-        "algorithm-tree-palindrome-path-query",
-        "AscendC-part2-tiling-and-debug",
-        "AscendC-part3-operator-delivery",
-        "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary",
-        "AscendC-part1-basic-concept"
-      ],
-      "latest_post_id": "AscendC-part1-basic-concept",
-      "count": 6
-    },
-    {
-      "tag": "CMU15213",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-ArchitectureLab",
-        "CMU-15213-AttackLab",
-        "CMU-15213-BombLab",
-        "CMU-15213-CacheLab",
-        "CMU-15213-MallocLab",
-        "CMU-15213-ShellLab"
-      ],
-      "latest_post_id": "CMU-15213-ShellLab",
-      "count": 6
-    },
-    {
-      "tag": "Ascend",
-      "category": "development",
-      "post_ids": [
-        "AscendC-part2-tiling-and-debug",
-        "AscendC-part3-operator-delivery",
-        "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary",
-        "AscendC-part1-basic-concept"
-      ],
-      "latest_post_id": "AscendC-part1-basic-concept",
-      "count": 5
-    },
-    {
-      "tag": "算子开发",
-      "category": "development",
-      "post_ids": [
-        "AscendC-part2-tiling-and-debug",
-        "AscendC-part3-operator-delivery",
-        "AscendC-part4-operator-invocation",
-        "AscendC-part5-pytorch-summary",
-        "AscendC-part1-basic-concept"
-      ],
-      "latest_post_id": "AscendC-part1-basic-concept",
-      "count": 5
     },
     {
       "tag": "分布式系统",
       "category": "paper",
       "post_ids": [
+        "arXiv24-characterization-llm-development-datacenter",
+        "MLSys26-Charon",
         "OSDI18-Ray",
-        "OSDI22-orca",
-        "pgstudy-characterization-llm-development-datacenter",
-        "MLSys26-Charon"
+        "OSDI22-orca"
       ],
-      "latest_post_id": "MLSys26-Charon",
+      "latest_post_id": "OSDI22-orca",
       "count": 4
     },
     {
@@ -178,11 +52,11 @@
       "category": "paper",
       "post_ids": [
         "ICCV25-AdaLLaVA",
+        "MLSys26-Charon",
         "OSDI22-orca",
-        "OSDI24-ServerlessLLM",
-        "MLSys26-Charon"
+        "OSDI24-ServerlessLLM"
       ],
-      "latest_post_id": "MLSys26-Charon",
+      "latest_post_id": "OSDI24-ServerlessLLM",
       "count": 4
     },
     {
@@ -198,7 +72,7 @@
     },
     {
       "tag": "GPU仿真",
-      "category": "custom",
+      "category": "paper",
       "post_ids": [
         "EuroSys26-MAYA",
         "ISCA20-Accel-Sim"
@@ -217,13 +91,13 @@
       "count": 2
     },
     {
-      "tag": "x86-64",
-      "category": "course",
+      "tag": "人工智能",
+      "category": "ai",
       "post_ids": [
-        "CMU-15213-ArchitectureLab",
-        "CMU-15213-CacheLab"
+        "ICCV25-AdaLLaVA",
+        "SOSP25-ByteRobust"
       ],
-      "latest_post_id": "CMU-15213-CacheLab",
+      "latest_post_id": "SOSP25-ByteRobust",
       "count": 2
     },
     {
@@ -237,16 +111,6 @@
       "count": 2
     },
     {
-      "tag": "反编译",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-AttackLab",
-        "CMU-15213-BombLab"
-      ],
-      "latest_post_id": "CMU-15213-BombLab",
-      "count": 2
-    },
-    {
       "tag": "异构内存",
       "category": "paper",
       "post_ids": [
@@ -257,33 +121,14 @@
       "count": 2
     },
     {
-      "tag": "汇编",
-      "category": "course",
+      "tag": "机器学习",
+      "category": "ai",
       "post_ids": [
-        "CMU-15213-AttackLab",
-        "CMU-15213-BombLab"
+        "ICCV25-AdaLLaVA",
+        "SOSP25-ByteRobust"
       ],
-      "latest_post_id": "CMU-15213-BombLab",
+      "latest_post_id": "SOSP25-ByteRobust",
       "count": 2
-    },
-    {
-      "tag": "算法",
-      "category": "algorithm",
-      "post_ids": [
-        "Algorithm-number-theory-base",
-        "algorithm-tree-palindrome-path-query"
-      ],
-      "latest_post_id": "algorithm-tree-palindrome-path-query",
-      "count": 2
-    },
-    {
-      "tag": "365",
-      "category": "software",
-      "post_ids": [
-        "onedrive-experience-and-warnings"
-      ],
-      "latest_post_id": "onedrive-experience-and-warnings",
-      "count": 1
     },
     {
       "tag": "Agent",
@@ -295,8 +140,17 @@
       "count": 1
     },
     {
-      "tag": "ECC",
+      "tag": "concurrent programming",
       "category": "custom",
+      "post_ids": [
+        "intra-ai-rethinking-concurrent"
+      ],
+      "latest_post_id": "intra-ai-rethinking-concurrent",
+      "count": 1
+    },
+    {
+      "tag": "ECC",
+      "category": "paper",
       "post_ids": [
         "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis"
       ],
@@ -314,7 +168,7 @@
     },
     {
       "tag": "EuroSys",
-      "category": "custom",
+      "category": "paper",
       "post_ids": [
         "EuroSys26-MAYA"
       ],
@@ -322,17 +176,8 @@
       "count": 1
     },
     {
-      "tag": "Exploit String Attack",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-AttackLab"
-      ],
-      "latest_post_id": "CMU-15213-AttackLab",
-      "count": 1
-    },
-    {
       "tag": "HBM",
-      "category": "custom",
+      "category": "paper",
       "post_ids": [
         "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis"
       ],
@@ -367,15 +212,6 @@
       "count": 1
     },
     {
-      "tag": "Microsoft",
-      "category": "software",
-      "post_ids": [
-        "onedrive-experience-and-warnings"
-      ],
-      "latest_post_id": "onedrive-experience-and-warnings",
-      "count": 1
-    },
-    {
       "tag": "One System Model",
       "category": "custom",
       "post_ids": [
@@ -385,12 +221,12 @@
       "count": 1
     },
     {
-      "tag": "PSO",
-      "category": "ai",
+      "tag": "OpenAI",
+      "category": "custom",
       "post_ids": [
-        "PGStudy-Swarm-intelligence"
+        "openai-daybreak"
       ],
-      "latest_post_id": "PGStudy-Swarm-intelligence",
+      "latest_post_id": "openai-daybreak",
       "count": 1
     },
     {
@@ -403,39 +239,12 @@
       "count": 1
     },
     {
-      "tag": "云服务",
-      "category": "software",
-      "post_ids": [
-        "onedrive-experience-and-warnings"
-      ],
-      "latest_post_id": "onedrive-experience-and-warnings",
-      "count": 1
-    },
-    {
       "tag": "前沿热点",
-      "category": "custom",
+      "category": "research",
       "post_ids": [
         "system-one-model-jev"
       ],
       "latest_post_id": "system-one-model-jev",
-      "count": 1
-    },
-    {
-      "tag": "哈希算法",
-      "category": "custom",
-      "post_ids": [
-        "algorithm-tree-palindrome-path-query"
-      ],
-      "latest_post_id": "algorithm-tree-palindrome-path-query",
-      "count": 1
-    },
-    {
-      "tag": "图论",
-      "category": "custom",
-      "post_ids": [
-        "algorithm-tree-palindrome-path-query"
-      ],
-      "latest_post_id": "algorithm-tree-palindrome-path-query",
       "count": 1
     },
     {
@@ -448,84 +257,21 @@
       "count": 1
     },
     {
-      "tag": "指令集",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-ArchitectureLab"
-      ],
-      "latest_post_id": "CMU-15213-ArchitectureLab",
-      "count": 1
-    },
-    {
-      "tag": "数学",
-      "category": "algorithm",
-      "post_ids": [
-        "Algorithm-number-theory-base"
-      ],
-      "latest_post_id": "Algorithm-number-theory-base",
-      "count": 1
-    },
-    {
       "tag": "数据中心",
-      "category": "custom",
+      "category": "paper",
       "post_ids": [
-        "pgstudy-characterization-llm-development-datacenter"
+        "arXiv24-characterization-llm-development-datacenter"
       ],
-      "latest_post_id": "pgstudy-characterization-llm-development-datacenter",
-      "count": 1
-    },
-    {
-      "tag": "数论",
-      "category": "algorithm",
-      "post_ids": [
-        "Algorithm-number-theory-base"
-      ],
-      "latest_post_id": "Algorithm-number-theory-base",
-      "count": 1
-    },
-    {
-      "tag": "流水线处理器",
-      "category": "course",
-      "post_ids": [
-        "CMU-15213-ArchitectureLab"
-      ],
-      "latest_post_id": "CMU-15213-ArchitectureLab",
-      "count": 1
-    },
-    {
-      "tag": "群体人工智能",
-      "category": "ai",
-      "post_ids": [
-        "PGStudy-Swarm-intelligence"
-      ],
-      "latest_post_id": "PGStudy-Swarm-intelligence",
+      "latest_post_id": "arXiv24-characterization-llm-development-datacenter",
       "count": 1
     },
     {
       "tag": "软件",
       "category": "software",
       "post_ids": [
-        "onedrive-experience-and-warnings"
+        "openai-daybreak"
       ],
-      "latest_post_id": "onedrive-experience-and-warnings",
-      "count": 1
-    },
-    {
-      "tag": "进化算法",
-      "category": "ai",
-      "post_ids": [
-        "PGStudy-EAandGA"
-      ],
-      "latest_post_id": "PGStudy-EAandGA",
-      "count": 1
-    },
-    {
-      "tag": "遗传算法",
-      "category": "ai",
-      "post_ids": [
-        "PGStudy-EAandGA"
-      ],
-      "latest_post_id": "PGStudy-EAandGA",
+      "latest_post_id": "openai-daybreak",
       "count": 1
     }
   ]

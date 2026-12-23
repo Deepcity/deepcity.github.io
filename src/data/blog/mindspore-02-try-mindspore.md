@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列第二章，围绕 MNIST 示例记录数据处理、模型构建、损失函数与训练流程的初次尝试。"
 slug: "mindspore-02-try-mindspore"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

@@ -91,7 +91,3 @@ Update 21 **September**
 console界面如下：
 
 ![console](https://p.ipic.vip/seqact.png)
-
-## Case Study
-
-待更新

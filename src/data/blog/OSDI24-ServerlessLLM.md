@@ -20,7 +20,7 @@ timezone: "Asia/Shanghai"
 
 这个系统模块通过对输入token以及模型参数进行分片的方式，以及一种特殊的overlap的请求抢占方式构建基于局部性与大量本地异构内存的推理延迟优化方案。
 
-### Backgroud
+### Background
 
 ![Booming LLM inference workload](https://s2.loli.net/2025/09/08/SGEwQuHByjh2xON.png)
 
@@ -74,19 +74,19 @@ timezone: "Asia/Shanghai"
 - 推理时在另一台服务器加载模型本身是有开销的，它需要占用显存，置换了这个位置原本应有的模型，可能对后续的模型推理造成影响。但也可以说这是一种“预测”操作
 - 这种迁移的操作建立在迁移开销非常小的基础上。（事实上可以通过迁移token并异步计算kv-cache的方式去做迁移，也确实能达到这个效果）
 
-详情可以看silde中的动画效果，做的还是不错。
+详情可以看slide中的动画效果，做的还是不错。
 
 ### 有效的“热”迁移
 
 ![Efficient Live migration](https://s2.loli.net/2025/09/09/gvL1aowGtekHy6T.png)
 
-kv-cache相当大（大于10GB），因此直接迁移kv-cache的操作不合理，其次TPOT的实践需要做到非常小（50ms），因此迁移的操作需要做到成本很低。启发是profill要远比decoding要快，不能直接迁移kv-cache而可以在加载模型后做一个kv-cache的异步计算，减少最后迁移时的冲突开销。
+kv-cache相当大（大于10GB），因此直接迁移kv-cache的操作不合理，其次TPOT的时间需要做到非常小（50ms），因此迁移的操作需要做到成本很低。启发是prefill要远比decoding快，因此可以不直接迁移kv-cache，而是在加载模型后异步重算kv-cache，从而减少最后迁移时的冲突开销。
 
 ### 模型存放策略
 
 ![Locality-aware GPU allocation](https://s2.loli.net/2025/09/09/Mp9DiGC8EsKUY1w.png)
 
-最后介绍了在单卡A100上的模型分配操作，总体思想是两种选择，从DRAM中加载与从SSD中加载，认为从SSD中加载的方式由于DRAM抢占GPU原有模型。
+最后介绍了在单卡A100上的模型分配操作，总体思想是两种选择，从DRAM中加载与从SSD中加载，认为从SSD中加载的方式优于从DRAM抢占GPU原有模型。
 
 ### 实验
 

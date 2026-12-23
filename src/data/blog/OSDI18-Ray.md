@@ -15,11 +15,11 @@ timezone: "Asia/Shanghai"
 
 ## Ray: A Distributed Framework for Emerging AI Applications
 
-### Read Motivate
+### Read Motivation
 
-由`ServerlessLLM: Low-Latency Serverless Inference for Large Language Models`作为对比标准引入。[Ray的官方Github仓库]([ray-project/ray: Ray is an AI compute engine. Ray consists of a core distributed runtime and a set of AI Libraries for accelerating ML workloads.](https://github.com/ray-project/ray))Star数已有38k（截至2025年9月）。由**UC Berkeley**的**RISE**Lab发布，国内主要是蚂蚁在用。
+由`ServerlessLLM: Low-Latency Serverless Inference for Large Language Models`作为对比标准引入。[Ray的官方GitHub仓库](https://github.com/ray-project/ray)Star数已有38k（截至2025年9月）。由**UC Berkeley**的**RISE**Lab发布，国内主要是蚂蚁在用。
 
-### Introdaction
+### Introduction
 
 Ray是一个分布式计算框架系统，为现代AI应用而设计。在论文中Ray的设计的经典应用场景为强化学习（RL）的三个过程`Simulation`、`Train`，`Serving`而设计。时至今日，Ray适用于任何分布式计算的任务包括分布式训练，目前支持库包括超参数调优`Ray tune`，梯度下降`Ray SGD`，推理服务`RaySERVE`，分布式数据`Dataset`以及分布式增强学习`RLlib`，详情如下图。
 
@@ -39,10 +39,10 @@ Ray是一个分布式计算框架系统，为现代AI应用而设计。在论文
 
 而监督学习作为当下最主流的ML范式之一，在监督学习中，每一条数据都对应着一个相对应的标签，监督学习的目的是构建一个能够将数据映射为标签的模型，其中最主流的模型之一是深度神经网络，而深度神经网络的复杂性（不可解释，复杂的大结构）导致为其服务的框架（TensorFlow，MXNet，pyTorch等）都专注于利用硬件（GPU\TPU\NPU）加速神经网络的运行。然而AI的前景要远比监督学习任务宽泛。
 
-Ray的设计者认为，下一代的AI应用将与环境存在持续、连续的交互，并从交互的反馈中学习，这naturally framed into Reinforcement Lreanings——在一个不确定的环境中，根据有限的，非严格实时的信息调整policy，并达成目标。这要求达成三个目标：
+Ray的设计者认为，下一代的AI应用将与环境存在持续、连续的交互，并从交互的反馈中学习，这naturally framed into Reinforcement Learning——在一个不确定的环境中，根据有限的，非严格实时的信息调整policy，并达成目标。这要求达成三个目标：
 
 1. **Simulation**：通过给定（随机）的policy在环境中的模拟评估一个策略并给出相应的反馈，使智能体能够了解到选择（action）对任务的短长期影响
-2. **Train**：分布式训练。这一点与传统的监督学习相似。策略的改进通常是由分布式的GPU集群进行的深度神经网络的方法进行的。其中使用的数据就来自SImulation。
+2. **Train**：分布式训练。这一点与传统的监督学习相似。策略的改进通常是由分布式的GPU集群进行的深度神经网络的方法进行的。其中使用的数据就来自Simulation。
 3. **Serving**：通过将policy作为服务部署，应用于交互式的闭环或开环场景上。
 
 ![Example of an RL system](https://s2.loli.net/2025/09/10/f3ynUtgcDJ9EKG7.png)
@@ -52,13 +52,13 @@ Ray的设计者认为，下一代的AI应用将与环境存在持续、连续的
 - 不同类型，并发的计算
 - 动态的任务拓扑图
 - 高吞吐量（Task and Object）与低延迟
-- 透明的故障容错基址
+- 透明的故障容错机制
 - 任务并行和actor programming models（ 带状态的执行者编程模型）
 - 横向的扩展性（能够在大规模的CPU与GPU集群上保持线性的稳定性能增长）
 
 ![backgroud](https://s2.loli.net/2025/09/10/jqEZsb8ry3INPtX.png)
 
-现有的框架，例如MapReduce、Apache Spark、Dryad批处理同步并行系统用于分布式训练并不支持细粒度的模拟或policy部署。CIEL、Dask任务并行框架缺少了部分对分布式训练和服务的支持。而流系统也是一样。而分布式的深度学习框架则不原生支持模拟和服务。最后模型服务例如TensorFLow Serving和Cliper不支持训练和模拟
+现有的框架，例如MapReduce、Apache Spark、Dryad批处理同步并行系统用于分布式训练并不支持细粒度的模拟或policy部署。CIEL、Dask任务并行框架缺少了部分对分布式训练和服务的支持。而流系统也是一样。而分布式的深度学习框架则不原生支持模拟和服务。最后模型服务例如TensorFlow Serving和Clipper不支持训练和模拟
 
 > Bulk-synchronous parallel systems such as MapReduce [20], Apache Spark [64], and Dryad [28] do not support fine-grained simulation or policy serving. Taskparallel systems such as CIEL [40] and Dask [48] provide little support for distributed training and serving. The same is true for streaming systems such as Naiad [39] and Storm [31]. Distributed deep-learning frameworks such as TensorFlow [7] and MXNet [18] do not naturally support simulation and serving. Finally, model-serving systems such as TensorFlow Serving [6] and Clipper [19] support neither training nor simulation.
 
@@ -84,13 +84,13 @@ Ray在如今的简易架构图如下，如今的Ray由 Ray Core 和 Ray AI Libra
 
 Ray的系统架构分为两个部分**Application Layer**和**System Layer**。
 
-其中**Application Layer**包含三种不同进程 **Driver**, **Worker** , **Actor**。分别用于执行用户程序，接受源自driver或其他worker的任务的无状态进程，由Worker或Driveer现实实例化连续执行函数的有状态进程。其中worker是自动创建并且被系统层指派任务，并且当一个远端函数被声明时，该函数会将被自动发布给所有worker，worker顺序执行任务，并不维护本地状态。Actor执行时进调用其公开的函数，每个函数的执行都取决于前一个函数的返回状态。
+其中**Application Layer**包含三种不同进程 **Driver**, **Worker** , **Actor**。分别用于执行用户程序，接受源自driver或其他worker的任务的无状态进程，由Worker或Driver显式实例化连续执行函数的有状态进程。其中worker是自动创建并且被系统层指派任务，并且当一个远端函数被声明时，该函数会将被自动发布给所有worker，worker顺序执行任务，并不维护本地状态。Actor执行时仅调用其公开的函数，每个函数的执行都取决于前一个函数的返回状态。
 
 > - Driver: A process executing the user program.
 > - Worker: A stateless process that executes tasks (remote functions) invoked by a driver or another worker. Workers are started automatically and assigned tasks by the system layer. When a remote function is declared, the function is automatically published to all workers. A worker executes tasks serially, with no local state maintained across tasks.
 > - Actor: A stateful process that executes, when invoked, only the methods it exposes. Unlike a worker, an actor is explicitly instantiated by a worker or a driver. Like workers, actors execute methods serially, except that each method depends on the state resulting from the previous method execution.
 
-而 **System Layer** 同样包含三种不同的设计。**Global Control Store (GCS)** 、**Bottom-up distributed scheduler**、**In-memory distributed object store - Apache Arrow**。GCS是一个key-value store的pubsub全局控制器，存储所有Object的元数据位置同时采用分片实现规模化，并用分片链复制提供故障容忍。Bottom-up distributed scheduler是一种调度设计，它通过设置多个Global Scheduler与Local Scheduler（单node单个）消除了调度器在高并发低延迟的分布式任务中的瓶颈。In-memory distributed object store - Apache Arrow是一种以Apache Arrow数据格式存储的零拷贝数据共享机制，用于在统一节点的任务之间进行数据交换。
+而 **System Layer** 同样包含三种不同的设计。**Global Control Store (GCS)** 、**Bottom-up distributed scheduler**、**In-memory distributed object store - Apache Arrow**。GCS是一个key-value store的pubsub全局控制器，存储所有Object的元数据位置同时采用分片实现规模化，并用分片链复制提供故障容忍。Bottom-up distributed scheduler是一种调度设计，它通过设置多个Global Scheduler与Local Scheduler（单node单个）消除了调度器在高并发低延迟的分布式任务中的瓶颈。In-memory distributed object store - Apache Arrow是一种以Apache Arrow数据格式存储的零拷贝数据共享机制，用于在同一节点的任务之间进行数据交换。
 
 > The global control store (GCS) maintains the entire control state of the system, and it is a unique feature of our design. At its core, GCS is a key-value store with pubsub functionality. We use sharding to achieve scale, and per-shard chain replication [61] to provide fault tolerance. The primary reason for the GCS and its design is to maintain fault tolerance and low latency for a system that can dynamically spawn millions of tasks per second.
 
@@ -107,7 +107,7 @@ Ray的系统架构分为两个部分**Application Layer**和**System Layer**。
   | ready_futures = ray.wait(futures, k, timeout)                  | 当futures中有k个future完成时，或执行时间超过timeout时，返回futures中已经执行完的future                                               |
   | actor = Class.remote(args) futures = actor.method.remote(args) | 将一个类实例化为一个远程的行动器，并返回它的一个句柄。然后调用这个行动器的method方法，并返回一个或多个future. 两个过程均为非阻塞的。 |
 
-- Drvier在此处不过多赘述。
+- Driver在此处不过多赘述。
 
 - Task，指在无状态的工作器（worker）中执行的远程函数。远程函数被调用时会立即返回一个future对象，而真正的返回值可以通过ray.get(<future对象>)的方式来获取。或通过wait等待部分future完成。
 
@@ -199,50 +199,15 @@ Ray的系统架构分为两个部分**Application Layer**和**System Layer**。
   >
   > @ zhihu liadrinz
 
-  > 什么是异构性？
+  > **这里的“异构性”指什么？**
   >
-  > 这里的**“异构性”**指的并不是我们常说的 **“异构硬件平台”（heterogeneous hardware）**，例如 GPU + CPU + FPGA 混合这种情况，而是更偏向 **Ray 框架在任务调度和执行层面对不同类型计算资源（CPU 与 GPU）的利用方式**。
+  > 这里的**“异构性”**指的并不是常说的 **“异构硬件平台”（heterogeneous hardware）**，例如 GPU + CPU + FPGA 混合，而是更偏向 **Ray 框架在任务调度和执行层面对不同类型计算资源（CPU 与 GPU）的利用方式**：
   >
-  > 我来帮你拆解一下：
-  >
-  > ***
-  >
-  > ### 1. 背景：参数更新任务的特点
-  >
-  > - **参数更新**：通常是 **GPU 密集型任务**（比如矩阵运算、反向传播、参数加和），需要大量 GPU 算力。
-  > - **请求提交/调度**：是 **CPU 密集型任务**（比如构造请求对象、任务调度、日志、数据预处理）。
-  >
-  > 传统框架（比如 PyTorch DDP）：
-  >
-  > - 每个进程都维护一份参数 → 梯度要 **序列化/反序列化并跨进程传输**。
-  > - 在同步梯度阶段，进程常常需要等待通信完成，CPU 和 GPU 很容易出现 **互相等待的情况**。
-  >
-  > ***
-  >
-  > ### 2. Ray 的 Actor 模型带来的不同
-  >
-  > - **状态集中管理**：Actor 内部保存唯一一份参数状态，更新操作在 Actor 内部完成，不必序列化/反序列化参数 → 节省通信开销。
-  > - **请求非阻塞**：训练进程把“更新请求”发给参数服务器 Actor 后就可以立刻返回，不需要等待 GPU 执行更新完成。
-  >
-  > ***
-  >
-  > ### 3. 这里“异构性”的含义
-  >
-  > 当文中说 **“这也是 Ray 框架异构性的体现”** 时，指的是：
-  >
-  > - **CPU 和 GPU 的工作负载被解耦**。
-  > - 训练进程在 **CPU 上还能继续做预处理、调度、任务提交等操作**，而 GPU 上的 Actor 正在执行更新操作。
-  > - 换句话说，**CPU 密集型任务和 GPU 密集型任务可以并行化，不是互相阻塞**。
-  >
-  > ***
-  >
-  > ### 4. 总结
-  >
-  > 所以这里的“异构性”指的是 **Ray 框架对异构计算资源（CPU/GPU）的利用能力**，表现为：
-  >
-  > - **非阻塞请求** + **Actor 内部状态集中管理** → 让 **CPU 与 GPU 的任务可以异步并行执行**，提升整体效率。
+  > 1. **参数更新与请求调度的负载差异**：参数更新通常是 GPU 密集型任务，而请求构造、调度与数据预处理是 CPU 密集型任务。传统框架（如 PyTorch DDP）在同步梯度时容易出现 CPU 与 GPU 相互等待。
+  > 2. **Ray Actor 的解耦方式**：Actor 内部集中维护唯一一份参数状态，省去跨进程序列化开销；训练进程发出的更新请求为非阻塞调用，CPU 可继续执行预处理与任务提交，而 GPU 异步执行参数更新。
+  > 3. **小结**：通过“非阻塞请求 + Actor 状态集中管理”，Ray 让 CPU 密集型任务与 GPU 密集型任务异步并行执行，从而充分利用异构计算资源。
 
-- Ray采用动态任务图计算模型，其中远程函数和actor方法的执行在他们的输入到达GCS时自动由**System Layer**触发。下面用论文中的一个例子描述一个计算算图是如何从用户程序中抽象出来的。
+- Ray采用动态任务图计算模型，其中远程函数和actor方法的执行在他们的输入到达GCS时自动由**System Layer**触发。下面用论文中的一个例子描述一个计算图是如何从用户程序中抽象出来的。
 
   这是一个使用Ray Core API构建的伪代码用户程序。
 
@@ -332,10 +297,10 @@ Ray的系统架构分为两个部分**Application Layer**和**System Layer**。
 2. 【提交任务到全局】本地调度器将任务提交至全局调度器
 3. 【检查对象表】全局调度器从GCS中找到add任务所需的实参a, b，发现a在$N_1$上，b在$N_2$上（a, b 已在用户程序中事先定义）
 4. 【执行全局调度】由上一步可知，任务的输入平均地分布在两个节点，因此全局调度器随机选择一个节点进行调度，此处选择了$N_2$
-5. 【检查任务输入】 的局部调度器检查任务所需的对象是否都在$N_2$的本地对象存储器中
-6. 【查询缺失输入】 的局部调度器发现任务所需的a不在$N_2$中，在GCS中查找后发现a在$N_1$中
+5. 【检查任务输入】$N_2$ 的局部调度器检查任务所需的对象是否都在$N_2$的本地对象存储器中
+6. 【查询缺失输入】$N_2$ 的局部调度器发现任务所需的a不在$N_2$中，在GCS中查找后发现a在$N_1$中
 7. 【对象复制】将a从$N_1$复制到$N_2$
-8. 【执行局部调度】在 的工作器上执行add(a, b)的任务
+8. 【执行局部调度】在 $N_2$ 的工作器上执行add(a, b)的任务
 9. 【访问对象存储器】add(a, b)访问局部对象存储器中相应的对象
 
 图5描述了获取任务执行结果的的过程

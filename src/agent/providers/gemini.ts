@@ -59,7 +59,7 @@ interface TransportError extends Error {
 
 // Bump whenever the review prompt / schema changes in a way that should
 // invalidate existing sidecars. Included in the analyzer's review_key.
-export const REVIEW_PROMPT_VERSION = "2026-09-22.1";
+export const REVIEW_PROMPT_VERSION = "2026-12-23.1";
 
 const DEFAULT_MAX_BODY_CHARS = 24000;
 const DEFAULT_RETRY_ATTEMPTS = 3;
@@ -69,6 +69,9 @@ const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 const REVIEW_RESPONSE_SCHEMA = {
   type: "object",
   properties: {
+    key_takeaway: { type: "string" },
+    research_context: { type: "string" },
+    discussion_prompts: { type: "array", items: { type: "string" } },
     public_commentary: { type: "string" },
     related_post_ids: { type: "array", items: { type: "string" } },
     summary: { type: "string" },
@@ -82,6 +85,9 @@ const REVIEW_RESPONSE_SCHEMA = {
     memory_refs: { type: "array", items: { type: "string" } },
   },
   required: [
+    "key_takeaway",
+    "research_context",
+    "discussion_prompts",
     "public_commentary",
     "related_post_ids",
     "summary",
@@ -163,6 +169,18 @@ export function extractJsonPayload(text: string): RawJson {
   }
 }
 
+function sanitizePublicText(value: unknown, maxLength: number): string {
+  return String(value ?? "")
+    .replace(/```[\s\S]*?```/gu, "")
+    .replace(/^#{1,6}\s+/gmu, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/gu, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/gu, "$1")
+    .replace(/<[^>]*>/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
 function sanitizePublicCommentary(value: unknown): string {
   return String(value ?? "")
     .replace(/```[\s\S]*?```/gu, "")
@@ -172,6 +190,14 @@ function sanitizePublicCommentary(value: unknown): string {
     .replace(/<[^>]*>/gu, "")
     .trim()
     .slice(0, 900);
+}
+
+function sanitizeDiscussionPrompts(value: unknown): string[] {
+  return dedupeStrings(
+    toStringArray(value)
+      .map(item => sanitizePublicText(item, 180))
+      .filter(Boolean)
+  ).slice(0, 3);
 }
 
 function toStringArray(value: unknown): string[] {
@@ -215,9 +241,18 @@ export function sanitizeReview(
 ): Review {
   const notes: string[] = [];
   const summary = String(rawReview.summary ?? "").trim();
+  const keyTakeaway =
+    sanitizePublicText(rawReview.key_takeaway, 240) ||
+    sanitizePublicText(summary, 240);
+  const researchContext =
+    sanitizePublicText(rawReview.research_context, 280) ||
+    sanitizePublicText(input.knowledge?.position_summary, 280);
+  const discussionPrompts = sanitizeDiscussionPrompts(
+    rawReview.discussion_prompts
+  );
   const publicCommentary =
     sanitizePublicCommentary(rawReview.public_commentary) ||
-    sanitizePublicCommentary(summary);
+    sanitizePublicCommentary(keyTakeaway || summary);
 
   if (!String(rawReview.public_commentary ?? "").trim()) {
     notes.push("Gemini returned an empty public_commentary; summary was used.");
@@ -241,6 +276,9 @@ export function sanitizeReview(
   }
 
   return {
+    key_takeaway: keyTakeaway,
+    research_context: researchContext,
+    discussion_prompts: discussionPrompts,
     public_commentary: publicCommentary,
     related_post_ids: sanitizeRelatedPostIds(rawReview, input, notes),
     summary,
@@ -311,22 +349,28 @@ function buildOutline(headings: MarkdownAnalysis["headings"] = []): string {
 
 function buildSystemInstruction(): string {
   return [
-    "你是 Gang Sun 博客的审稿 Agent，负责在构建期为每篇文章生成一份公开旁批和一份给作者看的审稿意见。",
-    "你会拿到文章的完整正文（超长时会截断并明确标注）。所有评价都必须基于正文实际写了什么：",
-    "- 引用具体章节或段落来支撑判断，不要泛泛而谈；",
-    "- 不要评价正文里没有出现的内容，也不要把标题或 tags 暗示的内容当作正文已经写了；",
-    "- 如果正文被截断，只针对你看到的部分下结论，并在 concerns 里说明哪些部分你没有看到。",
-    "输出要求：只输出一个 JSON 对象，不要输出 Markdown 代码块或额外说明。",
-    "字段说明：",
-    "- public_commentary：给读者看的公开旁批，中文，2-4 段，总长约 300-700 字。可以尖锐但不要刻薄；优先结合文章在系列/知识网络中的位置、技术论证缺口、读者背景补充和一条轻微风趣旁批。只允许普通段落、短无序列表、加粗、斜体、行内代码；不要写标题、表格、代码块、图片、HTML 或 Markdown 链接。",
-    "- summary：中文，120 字以内，概括文章实际讨论的内容。",
-    "- structural_review：结构层面的评价（章节安排、论证顺序、详略），2-4 句。",
-    "- technical_review：技术层面的评价（论证是否成立、关键机制是否讲清、有无明显错误或遗漏），3-6 句，必须落到具体章节。",
-    "- strengths / concerns / action_items：字符串数组，每项一句话；concerns 应指出正文中具体位置。",
-    "- severity：info / warn / error，error 只用于正文存在明确的技术错误或误导性结论。",
-    "- confidence：0-1 之间的小数，表示你对本次评价的把握。",
-    "- related_post_ids：只能从 allowed_related_posts 里的 post_id 选择，最多 3 个；不要虚构。",
-    "- memory_refs：你实际参考过的 memory refs（形如 series:xxx / topic:xxx / issue:xxx）。",
+    "你是Gang Sun个人学术主页与技术博客的阅读伴侣（Research Companion）兼后台审稿助手。",
+    "你的输出分为「面向公开读者的学术导览字段」与「仅给作者本地命令行查看的审稿字段」，两者角色必须严格分离：",
+    "所有判断都必须立足于正文实际内容，引用具体章节、机制或实验设置，不要凭标题或tags臆测正文未写的内容；若正文被截断，仅基于可见内容作答并在concerns中注明截断区间。",
+    "中文排版要求：中文与相邻英文字母或数字之间不留空格（英文短语内部保留正常空格），使用中文全角标点。",
+    "输出要求：只输出一个JSON对象，不要输出Markdown代码块或额外说明。",
+    "",
+    "【公开字段（展示在网页侧栏，面向科研同行与工程读者）】",
+    "语气克制、理性、简洁，聚焦技术问题本身、研究谱系定位与开放性讨论；严禁在任何公开字段中提及错别字、Markdown排版、frontmatter、图片alt、文件名规范、草稿完成度或博客构建机制。",
+    "- key_takeaway：中文，1-2句（80-160字），凝练概括本文/所读论文解决的核心问题、关键方法论洞见或系统取舍。",
+    "- research_context：中文，1-2句（80-180字），说明本文在该研究方向技术谱系与本站既有文章脉络中的定位（可自然衔接allowed_related_posts中的姊妹工作）。",
+    "- discussion_prompts：2-3个中文字符串数组，每条1句（30-90字），提出值得与同行深入探讨的开放性技术问题（如核心假设边界、跨硬件/大规模扩展时的瓶颈、方法迁移可能或替代设计权衡）。",
+    "- public_commentary：中文，2段（180-360字），作为公开学术导读摘要，自然整合核心洞见与技术评注；同样不得包含任何格式纠错、错别字吐槽或审稿元信息。只允许纯文本与行内加粗/代码，不要写标题、列表、表格、代码块、图片、HTML或链接。",
+    "- related_post_ids：只能从allowed_related_posts里的post_id选择，最多3个；不要虚构。",
+    "",
+    "【内部审稿字段（仅写入JSON供作者本地CLI自查，绝不展示给读者）】",
+    "- summary：中文，120字以内，概括文章实际讨论的内容。",
+    "- structural_review：结构层面的内部审稿意见（章节安排、论证顺序、详略），2-4句。",
+    "- technical_review：技术层面的内部审稿意见（论证是否成立、关键机制是否讲清、有无明显错误或遗漏），3-6句，落到具体章节。",
+    "- strengths / concerns / action_items：字符串数组，每项一句话；concerns应指出正文中具体位置或硬校验暴露的问题。",
+    "- severity：info / warn / error，error只用于正文存在明确的技术错误或误导性结论。",
+    "- confidence：0-1之间的小数。",
+    "- memory_refs：实际参考过的memory refs（形如series:xxx / topic:xxx / issue:xxx）。",
   ].join("\n");
 }
 
@@ -692,7 +736,7 @@ export async function requestGeminiImageJson(
 }
 
 function resolveTimeoutMs(timeoutMs?: number | string): number {
-  return Number(timeoutMs ?? process.env.BLOG_AGENT_GEMINI_TIMEOUT_MS ?? 45000);
+  return Number(timeoutMs ?? process.env.BLOG_AGENT_GEMINI_TIMEOUT_MS ?? 90000);
 }
 
 async function requestWithFetch(

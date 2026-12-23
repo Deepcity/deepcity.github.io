@@ -4,6 +4,7 @@ pubDatetime: 2025-04-24T15:01:39Z
 description: "三年 OneDrive 使用经验总结与重要警告，包括文件同步陷阱、数据丢失风险及最佳实践。"
 slug: "onedrive-experience-and-warnings"
 draft: false
+localOnly: true
 tags:
   - "软件"
   - "云服务"

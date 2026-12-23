@@ -4,6 +4,7 @@ pubDatetime: 2025-08-12T17:39:00Z
 description: "华为 Ascend C 算子开发系列第一部分，介绍 CANN 架构、Ascend C 编程模型及基本概念。"
 slug: "ascendc-part1-basic-concept"
 draft: false
+localOnly: true
 tags:
   - "Ascend"
   - "LLM"

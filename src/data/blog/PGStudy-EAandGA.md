@@ -4,6 +4,7 @@ pubDatetime: 2024-10-29T19:17:57Z
 description: "研究生课程学习笔记：进化算法（EA）与遗传算法（GA）的核心概念，覆盖表示法、亲本选择、重组变异与生存选择，并以 TSP 问题为例实践。"
 slug: "pgstudy-eaandga"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

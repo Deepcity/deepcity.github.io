@@ -4,6 +4,7 @@ pubDatetime: 2024-08-24T16:38:26Z
 description: "算法竞赛中常用的数论基础知识总结，包括快速幂、GCD、素数筛、欧拉函数等核心算法。"
 slug: "algorithm-number-theory-base"
 draft: false
+localOnly: true
 tags:
   - "数论"
   - "算法"

@@ -10,7 +10,7 @@ type Props = {
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
-const { title, description, ...props } = data;
+const { title, description, localOnly, ...props } = data;
 
 function stripInlineMarkdown(value: string) {
   return value
@@ -23,20 +23,29 @@ function stripInlineMarkdown(value: string) {
 ---
 
 <li class="my-6">
-  <a
-    href={getPath(id, filePath)}
-    class:list={[
-      "inline-block text-lg font-medium text-accent",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading
-      style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
+  <div class="flex flex-wrap items-center gap-2">
+    <a
+      href={getPath(id, filePath)}
+      class:list={[
+        "inline-block text-lg font-medium text-accent",
+        "decoration-dashed underline-offset-4 hover:underline",
+        "focus-visible:no-underline focus-visible:underline-offset-0",
+      ]}
     >
-      {title}
-    </Heading>
-  </a>
+      <Heading
+        style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
+      >
+        {title}
+      </Heading>
+    </a>
+    {
+      localOnly && (
+        <span class="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[0.7rem] font-medium text-foreground/65">
+          仅本地可见
+        </span>
+      )
+    }
+  </div>
   <Datetime {...props} />
   <p>{stripInlineMarkdown(description)}</p>
 </li>

@@ -4,6 +4,7 @@ pubDatetime: 2024-08-14T19:47:58+08:00
 description: "MindSpore 入门系列番外篇，整理 Transformer、注意力机制、多头注意力与位置编码的基础结构。"
 slug: "mindspore-extra-transformer-structure"
 draft: false
+localOnly: true
 tags:
   - "机器学习"
   - "人工智能"

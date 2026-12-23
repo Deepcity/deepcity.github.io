@@ -33,7 +33,7 @@ timezone: "Asia/Shanghai"
 
 > **erasure-based ECC** 里**erasure** 指的是已经知道哪一个位置的数据丢失/不可信，但不知道这个位置原本的值是什么。
 
-常规 ECC 将无法纠正从第三个符号错误（符号 4）开始的错误。然而，基于擦除的纠错码（erasure based ECC）可以纠正此问题 [5]。如图 1 (b) 所示，即使符号 4 存在额外的软错误（soft error），由于能够使用擦除纠正模式（erasure correction mode），错误纠正依然可行。为了使用擦除技术，必须预先获知故障 TSV（TSV 34 和 36）的位置。
+常规 ECC 将无法纠正从第三个符号错误（符号 4）开始的错误。然而，基于擦除的纠错码（erasure based ECC）可以纠正此问题。如图 1 (b) 所示，即使符号 4 存在额外的软错误（soft error），由于能够使用擦除纠正模式（erasure correction mode），错误纠正依然可行。为了使用擦除技术，必须预先获知故障 TSV（TSV 34 和 36）的位置。
 
 ## Implementation
 
@@ -47,4 +47,4 @@ timezone: "Asia/Shanghai"
 
 ![result](https://files.seeusercontent.com/2026/03/19/C1qj/20260319142409.png)
 
-完全仿真的结果，方法也很简单。这篇论文最主要的作用是了解HBM、DRAM的部分特征
+完全仿真的结果，方法也很简单。这篇论文最主要的作用是了解HBM、DRAM的部分特征。

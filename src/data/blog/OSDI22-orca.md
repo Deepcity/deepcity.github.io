@@ -14,15 +14,15 @@ author: "Gang Sun"
 timezone: "Asia/Shanghai"
 ---
 
-# Orca: A Distributed Serving System for Transformer-Based Generative Models
+## 论文概览
 
 首尔大学发表于OSDI2022的一篇文章，针对基于Transformer的生成式大模型（如GPT-3）在推理服务中存在的效率低下的问题，提出了一种新型的分布式推理服务系统ORCA。
 
-其中重点的改进是将Triton结合FasterTransfromer的请求级别（request-level）的调度改进为迭代级调度（Iteration-level scheduling），并提出了选择性批处理
+其中重点的改进是将Triton结合FasterTransformer的请求级别（request-level）的调度改进为迭代级调度（Iteration-level scheduling），并提出了选择性批处理。
 
-得益于Iteration-level scheduling这一重大创新，该论文提出了pipeline parallelize trainning，该并行方式与DP，TP共同构成了大模型事实标准。
+得益于Iteration-level scheduling这一重大创新，该论文显著提升了推理阶段的流水线并行（pipeline-parallelized inference）效率，使其能够更自然地与张量并行等策略协同支撑大规模模型服务。
 
-## Infromation Card
+## Information Card
 
 | 项目       | 内容                                                                                                                                                            |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ timezone: "Asia/Shanghai"
 
 ![transformer](https://p.ipic.vip/bnxzkm.png)
 
-这片论文写于22年，基本上是LLM的黎明时期。Transformer的自回归机制与注意力机制还是相当新颖的东西。在当时，这片论文注意到了两个痛点
+这篇论文写于22年，基本上是LLM的黎明时期。Transformer的自回归机制与注意力机制还是相当新颖的东西。在当时，这篇论文注意到了三个痛点：
 
 ![batch sched](https://p.ipic.vip/glabdk.png)
 
@@ -59,7 +59,7 @@ timezone: "Asia/Shanghai"
 
 ## Innovation
 
-我认为这篇文章的创新方法论是大胆更改了transformer种批处理的数据结构，同时设计了一套split与merge的操作，从而达成了Selective Batching的可能性。
+我认为这篇文章的创新方法论是大胆更改了Transformer中批处理的数据结构，同时设计了一套split与merge的操作，从而达成了Selective Batching的可能性。
 
 具体来说：
 
@@ -143,8 +143,8 @@ A100 4*8 32张卡上跑实验。用GPT3，不同参数。
 1. 针对大模型数据流的格式化创新最令我深刻，其大胆引入了split + merge的flow，同时证明了其极低的开销与对模型的性能几乎没有影响
 2. 该方法衍生的pipeline并行，极大程度消除了气泡，但这里在实际运行过程中很有可能并不会像论文中那样完美，因为这里仅仅是资源充足的理想情况
 
-我认为这篇文章对后来论文的启发不仅仅是贡献了KVcahe，调度策略等研究点，而且应当指出，bubble作为一个不断被优化的对象，在这个阶段去做工作前景显然是越来越窄的。
+我认为这篇文章对后来论文的启发不仅仅是贡献了KV Cache、调度策略等研究点，而且应当指出，bubble作为一个不断被优化的对象，在这个阶段去做工作前景显然是越来越窄的。
 
-## Opensource individual experiment
+## 后续影响与开源生态说明
 
-None，这个框架发布于2022年，在Transformer这个领域已经是寒武纪产品，冷的像实体。
+ORCA 原型发布于 2022 年，其核心的迭代级调度（Continuous Batching）与选择性批处理思想已被后续 vLLM、TensorRT-LLM、SGLang 等主流推理引擎全面吸收并演进，本文聚焦于其原始论文的系统设计剖析。

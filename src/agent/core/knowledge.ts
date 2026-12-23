@@ -16,7 +16,10 @@ import {
   writeJsonIfChanged,
 } from "../shared/fs.js";
 import { MemoryStore } from "../memory/memory-store.js";
-import { loadPostSnapshot } from "../parsers/post-snapshot.js";
+import {
+  isPublicPostSnapshot,
+  loadPostSnapshot,
+} from "../parsers/post-snapshot.js";
 import {
   dedupeStrings,
   hashContent,
@@ -107,6 +110,8 @@ export interface BuildKnowledgeMapOptions {
   globalRules?: GlobalRules;
   overrides?: KnowledgeOverrides;
   snapshots?: PostSnapshot[];
+  /** Include draft / localOnly posts. Defaults to false (public site graph). */
+  includeLocal?: boolean;
 }
 
 const DEFAULT_OVERRIDES = `# Blog Agent knowledge overrides
@@ -470,7 +475,8 @@ function buildRelatedPosts(
 function validateOverrides(
   overrides: KnowledgeOverrides,
   snapshotsById: Map<string, PostSnapshot>,
-  definitions: Map<string, SeriesDefinition>
+  definitions: Map<string, SeriesDefinition>,
+  hiddenPostIds: Set<string> = new Set()
 ): KnowledgeIssue[] {
   const issues: KnowledgeIssue[] = [];
 
@@ -488,7 +494,7 @@ function validateOverrides(
 
       seen.add(postId);
 
-      if (!snapshotsById.has(postId)) {
+      if (!snapshotsById.has(postId) && !hiddenPostIds.has(postId)) {
         issues.push({
           code: "unknown-series-order-post",
           severity: "warn",
@@ -499,6 +505,10 @@ function validateOverrides(
   }
 
   for (const [postId, override] of Object.entries(overrides.posts ?? {})) {
+    if (hiddenPostIds.has(postId)) {
+      continue;
+    }
+
     if (!snapshotsById.has(postId)) {
       issues.push({
         code: "unknown-post-override",
@@ -517,7 +527,7 @@ function validateOverrides(
 
     for (const field of ["previous", "next", "topic_neighbors"] as const) {
       for (const refId of override[field] ?? []) {
-        if (!snapshotsById.has(refId)) {
+        if (!snapshotsById.has(refId) && !hiddenPostIds.has(refId)) {
           issues.push({
             code: "unknown-post-reference",
             severity: "warn",
@@ -547,13 +557,23 @@ export async function buildKnowledgeMap(
       : loadKnowledgeOverrides(),
   ]);
   // `snapshots` can be injected (tests / callers that already loaded them).
-  const snapshots = options.snapshots ? [...options.snapshots] : [];
+  const loadedSnapshots = options.snapshots ? [...options.snapshots] : [];
 
   if (!options.snapshots) {
     for (const filePath of postPaths) {
-      snapshots.push(await loadPostSnapshot(filePath));
+      loadedSnapshots.push(await loadPostSnapshot(filePath));
     }
   }
+
+  const includeLocal = options.includeLocal === true;
+  const snapshots = includeLocal
+    ? loadedSnapshots
+    : loadedSnapshots.filter(isPublicPostSnapshot);
+  const hiddenPostIds = new Set(
+    loadedSnapshots
+      .filter(snapshot => !includeLocal && !isPublicPostSnapshot(snapshot))
+      .map(snapshot => snapshot.post_id)
+  );
 
   const snapshotsById = new Map(
     snapshots.map(snapshot => [snapshot.post_id, snapshot])
@@ -676,7 +696,12 @@ export async function buildKnowledgeMap(
 
   posts.sort((left, right) => left.post_id.localeCompare(right.post_id));
 
-  const issues = validateOverrides(overrides, snapshotsById, definitions);
+  const issues = validateOverrides(
+    overrides,
+    snapshotsById,
+    definitions,
+    hiddenPostIds
+  );
   const stablePayload = {
     version: 1,
     series,
