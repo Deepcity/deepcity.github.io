@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-23T12:10:34.946Z",
+  "updated_at": "2026-12-23T17:17:31.110Z",
   "topics": [
     {
       "tag": "论文阅读",
@@ -11,14 +11,14 @@
         "ICCV25-AdaLLaVA",
         "ISCA20-Accel-Sim",
         "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis",
-        "MLSys26-Charon",
         "OSDI18-Ray",
         "OSDI22-orca",
         "OSDI24-ServerlessLLM",
         "SOSP24-Colloid",
-        "SOSP25-ByteRobust"
+        "SOSP25-ByteRobust",
+        "MLSys26-Charon"
       ],
-      "latest_post_id": "SOSP25-ByteRobust",
+      "latest_post_id": "MLSys26-Charon",
       "count": 11
     },
     {
@@ -26,13 +26,13 @@
       "category": "development",
       "post_ids": [
         "openai-daybreak",
-        "API-Agent-Embedding-MCP-Skills",
         "arXiv24-characterization-llm-development-datacenter",
         "ICCV25-AdaLLaVA",
-        "MLSys26-Charon",
-        "OSDI22-orca"
+        "OSDI22-orca",
+        "API-Agent-Embedding-MCP-Skills",
+        "MLSys26-Charon"
       ],
-      "latest_post_id": "OSDI22-orca",
+      "latest_post_id": "MLSys26-Charon",
       "count": 6
     },
     {
@@ -40,11 +40,11 @@
       "category": "paper",
       "post_ids": [
         "arXiv24-characterization-llm-development-datacenter",
-        "MLSys26-Charon",
         "OSDI18-Ray",
-        "OSDI22-orca"
+        "OSDI22-orca",
+        "MLSys26-Charon"
       ],
-      "latest_post_id": "OSDI22-orca",
+      "latest_post_id": "MLSys26-Charon",
       "count": 4
     },
     {
@@ -52,11 +52,11 @@
       "category": "paper",
       "post_ids": [
         "ICCV25-AdaLLaVA",
-        "MLSys26-Charon",
         "OSDI22-orca",
-        "OSDI24-ServerlessLLM"
+        "OSDI24-ServerlessLLM",
+        "MLSys26-Charon"
       ],
-      "latest_post_id": "OSDI24-ServerlessLLM",
+      "latest_post_id": "MLSys26-Charon",
       "count": 4
     },
     {

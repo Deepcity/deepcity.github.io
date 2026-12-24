@@ -206,138 +206,138 @@ a. **Decode-only Transformer 架构图**：左半部分是一个流程图Embeddi
 
 > Multi-head 解决的是**表达能力**问题（2017 年 Transformer 原始设计）,Grouped Query 解决的是**推理效率**问题（2023 年 GQA 论文提出）。图中把两者叠画在一起（"Multi-head Grouped Query Attention")，正是因为现代模型（LLaMA-3、Qwen3）是"多头查询 + 分组共享键值"的组合。
 >
->  > Multi-head在表达能力上几乎没有问题，但是实际工程上会发现，其制造了严重的memory-bound。
->  > MHA 下 KV cache 大小 = 2 × 层数 × 头数 × 头维 × 序列长
->  > 这里注意力头数被直接乘进KVCache的大小中，占用大量显存的同时拖慢每步的decode。
->  > 一个极端的解决方式是： **MQA**(Multi-Query Attention, 2019)：所有 query 头共享**同一份** K/V,cache 缩小 h 倍，但质量明显下降——因为所有头被迫用同一套键值表征，等于把多头的表达力又砍回去了。
->  > GQA 在 MHA 和 MQA 之间取插值——query 头分组，组内共享一份 K/V:
->  > h 个 query 头分成 g 组（如 32 个 Q 头、8 个 KV 头，即每 4 个 Q 头共享一对 K/V)
->  > K/V 只生成 g 份，注意力计算时同组的 Q 头复用同一份 K、V
->  > KV cache 缩小 h/g 倍，decode 的显存读取量同比例下降
->  > 参数化上：g = h 退化为 MHA,g = 1 退化为 MQA。实证结论是 g 取 4~8 时质量几乎无损（接近 MHA)，而 KV cache 和 decode 带宽开销降低数倍（接近 MQA)。LLaMA-2/3-70B、Qwen3 等均采用。
+> > Multi-head在表达能力上几乎没有问题，但是实际工程上会发现，其制造了严重的memory-bound。
+> > MHA 下 KV cache 大小 = 2 × 层数 × 头数 × 头维 × 序列长
+> > 这里注意力头数被直接乘进KVCache的大小中，占用大量显存的同时拖慢每步的decode。
+> > 一个极端的解决方式是： **MQA**(Multi-Query Attention, 2019)：所有 query 头共享**同一份** K/V,cache 缩小 h 倍，但质量明显下降——因为所有头被迫用同一套键值表征，等于把多头的表达力又砍回去了。
+> > GQA 在 MHA 和 MQA 之间取插值——query 头分组，组内共享一份 K/V:
+> > h 个 query 头分成 g 组（如 32 个 Q 头、8 个 KV 头，即每 4 个 Q 头共享一对 K/V)
+> > K/V 只生成 g 份，注意力计算时同组的 Q 头复用同一份 K、V
+> > KV cache 缩小 h/g 倍，decode 的显存读取量同比例下降
+> > 参数化上：g = h 退化为 MHA,g = 1 退化为 MQA。实证结论是 g 取 4~8 时质量几乎无损（接近 MHA)，而 KV cache 和 decode 带宽开销降低数倍（接近 MQA)。LLaMA-2/3-70B、Qwen3 等均采用。
 
 3. Attention 输出经残差连接（⊕)，再过第二个 **Norm Layer**
 4. 然后是 **Feed Forward**(Linear → Activation → Linear)，下方画出了 **MoE 变体**——多个 expert 子网络 + 路由
 
 b. 这里左右两部分是完全不同的两部分图。左半部分是训练（上）与推理（下）两种不同的工作流图。右半部分是五种不同的并行方式。其中有些难理解的部分如下：
 
-1. 这里训练与推理的结构似乎完全不同，Charon是如何进行统一的？
+**1. 这里训练与推理的结构似乎完全不同，Charon是如何进行统一的？**
 
-   这里Charon统一的层级是算子图级别的统一。
+这里Charon统一的层级是算子图级别的统一。
 
-2. 在这里训练的工作流中，Error指的是什么？
+**2. 在这里训练的工作流中，Error指的是什么？**
 
-   指模型预测值与真实值之间的误差，表示反向传播的输入，而右侧的gradient则是反向传播的输出
+指模型预测值与真实值之间的误差，表示反向传播的输入，而右侧的gradient则是反向传播的输出
 
-3. SP比较少见，它具体是怎样的并行方式？
+**3. SP比较少见，它具体是怎样的并行方式？**
 
-   这里是针对除Megatron TP外的Transformer block中的操作
+这里是针对除Megatron TP外的Transformer block中的操作
 
-   - LayerNorm / RMSNorm
-   - Dropout
-   - residual add
+- LayerNorm / RMSNorm
+- Dropout
+- residual add
 
-   这里的三种操作，这些操作在TP中是每张卡上全量重复的，即`[seq_len, hidden]`激活张量上做归一化，但在长序列场景下，激活显存等比于序列长度，存在大量显存以及计算上的重复。
+这里的三种操作，这些操作在TP中是每张卡上全量重复的，即`[seq_len, hidden]`激活张量上做归一化，但在长序列场景下，激活显存等比于序列长度，存在大量显存以及计算上的重复。
 
-   SP 的思路是**把序列切开，每张卡只存、只算 1/N 的 token**。序列长度 8192、TP=8 时，每张卡的 Norm 激活显存和计算量都降到 1/8。具体数据流如下：
+SP 的思路是**把序列切开，每张卡只存、只算 1/N 的 token**。序列长度 8192、TP=8 时，每张卡的 Norm 激活显存和计算量都降到 1/8。具体数据流如下：
 
-   ```plain text
-   输入(序列维已切分,每卡 [s/N, h])
-     │
-     ▼ LayerNorm      ← SP 域:每卡只算自己的 1/N 序列,无通信
-     │
-     ▼ All-Gather     ← 进入 TP 域前,把序列拼回完整 [s, h]
-     │
-     ▼ QKV proj / Attention / O proj(TP 切分)── 每张卡算 1/N 的权重分片
-     │
-     ▼ Reduce-Scatter ← 输出沿序列维重新切回 [s/N, h],回 SP 域
-     │
-     ▼ 残差 + LayerNorm  ← SP 域,无通信
-     │
-     ▼ All-Gather → MLP(TP)→ Reduce-Scatter
-   ```
+```plain text
+输入(序列维已切分,每卡 [s/N, h])
+  │
+  ▼ LayerNorm      ← SP 域:每卡只算自己的 1/N 序列,无通信
+  │
+  ▼ All-Gather     ← 进入 TP 域前,把序列拼回完整 [s, h]
+  │
+  ▼ QKV proj / Attention / O proj(TP 切分)── 每张卡算 1/N 的权重分片
+  │
+  ▼ Reduce-Scatter ← 输出沿序列维重新切回 [s/N, h],回 SP 域
+  │
+  ▼ 残差 + LayerNorm  ← SP 域,无通信
+  │
+  ▼ All-Gather → MLP(TP)→ Reduce-Scatter
+```
 
-   这里比较不好理解的地方在于SP不会增加通信量。原 TP 里每层两次 all-reduce；改成 SP 后变成两次 "all-gather + reduce-scatter"。而一个 all-reduce 在数学上就等价于 reduce-scatter + all-gather（带宽项相同），所以 SP 是**零额外通信代价**地换来了激活显存 ÷N。
+这里比较不好理解的地方在于SP不会增加通信量。原 TP 里每层两次 all-reduce；改成 SP 后变成两次 "all-gather + reduce-scatter"。而一个 all-reduce 在数学上就等价于 reduce-scatter + all-gather（带宽项相同），所以 SP 是**零额外通信代价**地换来了激活显存 ÷N。
 
-   这里Charon中说“at the cost of additional communication”实际上是说通信算子的形态发生了变化，而不是通信的信息总量发生了变化。
+这里Charon中说“at the cost of additional communication”实际上是说通信算子的形态发生了变化，而不是通信的信息总量发生了变化。
 
-   另外，通常不将SP视作一种并行方式，而是TP中的一个开关。
+另外，通常不将SP视作一种并行方式，而是TP中的一个开关。
 
-   同名的还有另外一项技术，和megatron SP是不同机制：
+同名的还有另外一项技术，和megatron SP是不同机制：
 
-   - **DeepSpeed-Ulysses**：切序列，但 attention 前用 **all-to-all** 把"序列切分"换成"注意力头切分"，每张卡拿到完整序列、只算 1/N 个头。这里与Ring不同的是蓝框中完全感知不到SP的存在，所以causal、sliding window、稀疏attention等kernel都能原样使用，不像Ring那样要改写kernel来处理分块合并与mask。
+- **DeepSpeed-Ulysses**：切序列，但 attention 前用 **all-to-all** 把"序列切分"换成"注意力头切分"，每张卡拿到完整序列、只算 1/N 个头。这里与Ring不同的是蓝框中完全感知不到SP的存在，所以causal、sliding window、稀疏attention等kernel都能原样使用，不像Ring那样要改写kernel来处理分块合并与mask。
 
-     ![https://arxiv.org/pdf/2309.14509v1](https://files.seeusercontent.com/2026/09/27/3tiI/image-20260927160937589.png)
+  ![https://arxiv.org/pdf/2309.14509v1](https://files.seeusercontent.com/2026/09/27/3tiI/image-20260927160937589.png)
 
-   - **Ring Attention / Context Parallelism**：a子图中可见每个设备跑的是完整的 Transformer block，只是输入换成自己那段 query block，KV block 在设备之间从右往左传。FeedForward 也是分块的；FFN 逐 token 计算，这部分不需要任何通信。整层唯一的通信就是传 KV。b子图就是在说把 FlashAttention 的两层循环摊到了多张卡上。
+- **Ring Attention / Context Parallelism**：a子图中可见每个设备跑的是完整的 Transformer block，只是输入换成自己那段 query block，KV block 在设备之间从右往左传。FeedForward 也是分块的；FFN 逐 token 计算，这部分不需要任何通信。整层唯一的通信就是传 KV。b子图就是在说把 FlashAttention 的两层循环摊到了多张卡上。
 
-     - **竖向的 Query Outer Loop**：每个设备负责外层循环的一次迭代，相当于外层循环在空间上展开。
-     - **横向的 KV Inner Loop**：内层循环在时间上展开，每一步换一组 K/V。
-     - **"compute, send to next" / "receive from previous" 这两个框**：就是双缓冲，算当前块的同时接收下一块。
+  - **竖向的 Query Outer Loop**：每个设备负责外层循环的一次迭代，相当于外层循环在空间上展开。
+  - **横向的 KV Inner Loop**：内层循环在时间上展开，每一步换一组 K/V。
+  - **"compute, send to next" / "receive from previous" 这两个框**：就是双缓冲，算当前块的同时接收下一块。
 
-     这张图画的是无 mask 的全注意力，每一步各设备的计算量相同。原论文没有处理 causal 下的负载不均，这个问题是后来 Striped Attention、zigzag 这类切分方式解决的。
+  这张图画的是无 mask 的全注意力，每一步各设备的计算量相同。原论文没有处理 causal 下的负载不均，这个问题是后来 Striped Attention、zigzag 这类切分方式解决的。
 
-     ![ring attention](https://files.seeusercontent.com/2026/09/27/gTs9/image-20260927161525254.png)
+  ![ring attention](https://files.seeusercontent.com/2026/09/27/gTs9/image-20260927161525254.png)
 
-   - **Zigzag Attention**(LLaMA-3 用）：把序列按 zigzag 模式切 2N 份来均衡 causal mask 带来的计算不均。这里引用后面charon在case study中的案例。
+- **Zigzag Attention**(LLaMA-3 用）：把序列按 zigzag 模式切 2N 份来均衡 causal mask 带来的计算不均。这里引用后面charon在case study中的案例。
 
-     a图中这是 SP2、序列切 4 块的例子：Rank 0 拿 ①④，Rank 1 拿 ②③。每个 rank 画的三角形，是完整 4×4 因果矩阵里属于自己的那几行。
+  a图中这是 SP2、序列切 4 块的例子：Rank 0 拿 ①④，Rank 1 拿 ②③。每个 rank 画的三角形，是完整 4×4 因果矩阵里属于自己的那几行。
 
-     有两个细节：
+  有两个细节：
 
-     1. **通信方式是 all-gather KV（图中的 AG），不是 ring**，和 LLaMA-3 的做法一致。
-     2. **all-gather 会多传一部分数据**：Rank 1 的 KV 行里 ④ 是虚线（从别处收来的，但Rank 1 根本用不到 ④。all-gather 不区分谁需要什么，在 causal 下天然会多传。好在 GQA 下 KV 本来就小，这点浪费可以接受。
+  1. **通信方式是 all-gather KV（图中的 AG），不是 ring**，和 LLaMA-3 的做法一致。
+  2. **all-gather 会多传一部分数据**：Rank 1 的 KV 行里 ④ 是虚线（从别处收来的，但Rank 1 根本用不到 ④。all-gather 不区分谁需要什么，在 causal 下天然会多传。好在 GQA 下 KV 本来就小，这点浪费可以接受。
 
-     b子图中展示了**Dynamic SP**的技术。
+  b子图中展示了**Dynamic SP**的技术。
 
-     图里有两个请求：Req1 长（蓝色），Req2 短（红色）。
+  图里有两个请求：Req1 长（蓝色），Req2 短（红色）。
 
-     **不用动态 SP 时**，两个请求都用 SP4 zigzag。Req2 本来就短，还要切成 8 块，每块都很碎（图里的虚线小方块）。4 个 rank 的时间线完全一样：QKV Proj → AG1 → Attn1 → Attn2 → O Proj。AG2 藏在 Attn1 下面，也就是 Req1 算 attention 时顺带把 Req2 的 KV 收过来，这是跨请求的通信与计算重叠。
+  **不用动态 SP 时**，两个请求都用 SP4 zigzag。Req2 本来就短，还要切成 8 块，每块都很碎（图里的虚线小方块）。4 个 rank 的时间线完全一样：QKV Proj → AG1 → Attn1 → Attn2 → O Proj。AG2 藏在 Attn1 下面，也就是 Req1 算 attention 时顺带把 Req2 的 KV 收过来，这是跨请求的通信与计算重叠。
 
-     **用动态 SP 时**，Req1 用 SP4，Req2 用 SP2 zigzag（编号 "0 1 1 0"，只放在 Rank 0 和 Rank 1 上）。
+  **用动态 SP 时**，Req1 用 SP4，Req2 用 SP2 zigzag（编号 "0 1 1 0"，只放在 Rank 0 和 Rank 1 上）。
 
-     ![Charon page12 fig12](https://files.seeusercontent.com/2026/09/27/4bOx/image-20260927161148233.png)
+  ![Charon page12 fig12](https://files.seeusercontent.com/2026/09/27/4bOx/image-20260927161148233.png)
 
-     | 名字                                     | 谁这么叫                        | 属于哪一族          |
-     | ---------------------------------------- | ------------------------------- | ------------------- |
-     | Sequence Parallelism（Korthikanti 2022） | Megatron                        | 切模型（TP 的附属） |
-     | DeepSpeed-Ulysses                        | DeepSpeed 叫它 SP               | 切数据              |
-     | Ring Attention / Context Parallelism     | Megatron 叫 CP，LLaMA-3 也叫 CP | 切数据              |
+| 名字                                     | 谁这么叫                        | 属于哪一族          |
+| ---------------------------------------- | ------------------------------- | ------------------- |
+| Sequence Parallelism（Korthikanti 2022） | Megatron                        | 切模型（TP 的附属） |
+| DeepSpeed-Ulysses                        | DeepSpeed 叫它 SP               | 切数据              |
+| Ring Attention / Context Parallelism     | Megatron 叫 CP，LLaMA-3 也叫 CP | 切数据              |
 
-     |                | 非线性区     | 线性层               | attention 核心 | 区域切换时的通信             |
-     | -------------- | ------------ | -------------------- | -------------- | ---------------------------- |
-     | Megatron TP    | 复制（冗余） | hidden 维（切权重）  | 头             | all-reduce                   |
-     | Megatron TP+SP | **序列**     | hidden 维（切权重）  | 头             | all-gather + reduce-scatter  |
-     | Ulysses        | 序列         | **序列**（权重复制） | 头             | all-to-all                   |
-     | Ring / CP      | 序列         | 序列（权重复制）     | **序列**       | KV 环传 P2P 或 all-gather KV |
-	
-        |                               | Megatron-SP                | CP                               |
-        | ----------------------------- | -------------------------- | -------------------------------- |
-        | 本质                          | 切模型                     | 切数据                           |
-        | 序列切分覆盖                  | 只有 LN、Dropout、残差     | 整层                             |
-        | 重计算部分每卡看到的 token 数 | 全部 S                     | S/CP                             |
-        | 权重                          | 切成 t 份                  | 完整（显存要靠 ZeRO/FSDP 分）    |
-        | 通信位置                      | 每个线性层前后             | 只在 attention                   |
-        | 每卡通信量（每层）            | 约 4Sd，不随 t 下降        | Ring/AG 约 2S·d_kv；a2a 约 4Sd/P |
-        | 并行度上限                    | 头数，实际多在节点内（≤8） | Ring/AG 无上限                   |
-        | 能否单独开                    | 不能，必须和 TP 一起       | 可以                             |
-        | 解决什么问题                  | TP 下激活的冗余            | 超长序列                         |
+|                | 非线性区     | 线性层               | attention 核心 | 区域切换时的通信             |
+| -------------- | ------------ | -------------------- | -------------- | ---------------------------- |
+| Megatron TP    | 复制（冗余） | hidden 维（切权重）  | 头             | all-reduce                   |
+| Megatron TP+SP | **序列**     | hidden 维（切权重）  | 头             | all-gather + reduce-scatter  |
+| Ulysses        | 序列         | **序列**（权重复制） | 头             | all-to-all                   |
+| Ring / CP      | 序列         | 序列（权重复制）     | **序列**       | KV 环传 P2P 或 all-gather KV |
 
-		> MLA（Multi-head Latent Attention，多头潜在注意力）是 DeepSeek-V2 提出、V3 和 R1 沿用的 attention 结构。它的目标是把 KV cache 压到接近 MQA 的大小，同时保持 MHA 的效果。
-		>
-		> MHA 要为每个 token、每个头各存一份 K 和 V。MLA 改成了三步：
-		>
-		> 1. **压缩**：先把 token 的 hidden 状态 h_t 压成一个低维向量，c_KV = W_DKV · h_t。DeepSeek-V3 里是从 7168 维压到 512 维。
-		> 2. **缓存**：KV cache 里只存这个 c_KV。
-		> 3. **解压**：用的时候再通过上投影恢复出每个头的 K 和 V，即 k_i = W_UK,i · c_KV，v_i = W_UV,i · c_KV。
-		>
-		> 所有头的 K 和 V 都从同一个 512 维向量解出来，相当于对 KV 做了一次低秩分解。query 也做了类似的低秩压缩（压到 1536 维） ，这里Q的压缩是训练中的省显存的方法。
-		>
-		> 由于这里在吸收之后MLA只剩一个所有头共享的KV“head”，由此带来一些后果，每个TP rank分到 128/t 个 query  head，这些head共享一份c_KV，因此每张卡都存一份完整的cache
-		>
-		> 在推理时一般用DP attention/DCP，技术分别是attention部分每张卡处理不同的请求，MoE部分走EP与把latent cache按照序列切分。
-		>
-		> 这个技术对PD分离的架构非常友好，P侧只需要发一份，D侧各rank共用一份cache。
+|                               | Megatron-SP                | CP                               |
+| ----------------------------- | -------------------------- | -------------------------------- |
+| 本质                          | 切模型                     | 切数据                           |
+| 序列切分覆盖                  | 只有 LN、Dropout、残差     | 整层                             |
+| 重计算部分每卡看到的 token 数 | 全部 S                     | S/CP                             |
+| 权重                          | 切成 t 份                  | 完整（显存要靠 ZeRO/FSDP 分）    |
+| 通信位置                      | 每个线性层前后             | 只在 attention                   |
+| 每卡通信量（每层）            | 约 4Sd，不随 t 下降        | Ring/AG 约 2S·d_kv；a2a 约 4Sd/P |
+| 并行度上限                    | 头数，实际多在节点内（≤8） | Ring/AG 无上限                   |
+| 能否单独开                    | 不能，必须和 TP 一起       | 可以                             |
+| 解决什么问题                  | TP 下激活的冗余            | 超长序列                         |
+
+> MLA（Multi-head Latent Attention，多头潜在注意力）是 DeepSeek-V2 提出、V3 和 R1 沿用的 attention 结构。它的目标是把 KV cache 压到接近 MQA 的大小，同时保持 MHA 的效果。
+>
+> MHA 要为每个 token、每个头各存一份 K 和 V。MLA 改成了三步：
+>
+> 1. **压缩**：先把 token 的 hidden 状态 h_t 压成一个低维向量，c_KV = W_DKV · h_t。DeepSeek-V3 里是从 7168 维压到 512 维。
+> 2. **缓存**：KV cache 里只存这个 c_KV。
+> 3. **解压**：用的时候再通过上投影恢复出每个头的 K 和 V，即 k_i = W_UK,i · c_KV，v_i = W_UV,i · c_KV。
+>
+> 所有头的 K 和 V 都从同一个 512 维向量解出来，相当于对 KV 做了一次低秩分解。query 也做了类似的低秩压缩（压到 1536 维） ，这里Q的压缩是训练中的省显存的方法。
+>
+> 由于这里在吸收之后MLA只剩一个所有头共享的KV“head”，由此带来一些后果，每个TP rank分到 128/t 个 query  head，这些head共享一份c_KV，因此每张卡都存一份完整的cache
+>
+> 在推理时一般用DP attention/DCP，技术分别是attention部分每张卡处理不同的请求，MoE部分走EP与把latent cache按照序列切分。
+>
+> 这个技术对PD分离的架构非常友好，P侧只需要发一份，D侧各rank共用一份cache。
 
 c. Profiling 调优流程 + 成本爆炸图
 
@@ -404,7 +404,7 @@ c. Profiling 调优流程 + 成本爆炸图
 
    > "dynamic routing introduces complex memory access patterns"
    >
-   >  "calibrated collective communication buffer overheads and dynamic fragmentation effects"
+   > "calibrated collective communication buffer overheads and dynamic fragmentation effects"
 
    针对dynamic routing这里提到的解决方式是calibrated collective communication。
 
@@ -414,7 +414,7 @@ c. Profiling 调优流程 + 成本爆炸图
 
 这里fig4所阐述的是Charon的**前端（Graph-based Frontend）部分**，分上下两个部分 （a）把原生的PyTorch模型转成前向图与反向图；（b）在这些图上跑一系列编译器风格的pass。
 
- **(a) 从原生模型生成前向和反向计算图**
+**(a) 从原生模型生成前向和反向计算图**
 
 图中从左往右走：
 
@@ -504,7 +504,7 @@ fig5描述的是Charon的后端部分，对应overview中的三种不同的Engin
 - 对Communication Analysis而言这里与其他仿真不同的点在于，通信算子是分层以链路为中心的集群模拟器。
 
   - 输入是Comm Type + Size 与 Cluster Info，节点内走 NVLink，节点间走 IB。
-  -  all-reduce、all-gather 这类高层集合通信**拆成物理链路上的数据传输**。每条链路的延迟 = 校准过的握手延迟 + 数据量 / 有效带宽。这里的延迟和带宽来自实测校准。
+  - all-reduce、all-gather 这类高层集合通信**拆成物理链路上的数据传输**。每条链路的延迟 = 校准过的握手延迟 + 数据量 / 有效带宽。这里的延迟和带宽来自实测校准。
   - 支持 Ring 和 Tree 两种集合通信算法，以及 Ring、Switch、Mesh 等拓扑。
   - 输出有两个：**Comm Latency** 和 **Link Utilization**。链路利用率会被 §3.4 / Fig. 6 的带宽感知拥塞模型用到，用来计算多个通信同时进行时各自的减速。
 

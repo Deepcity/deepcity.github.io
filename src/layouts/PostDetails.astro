@@ -11,6 +11,10 @@ import BackButton from "@/components/BackButton.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import AgentPanel from "@/components/AgentPanel.astro";
+import ImageLightbox from "@/components/ImageLightbox.astro";
+import TableExpandModal from "@/components/TableExpandModal.astro";
+import QuoteCollapse from "@/components/QuoteCollapse.astro";
+import CodeCollapse from "@/components/CodeCollapse.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
@@ -91,119 +95,130 @@ const nextPost =
 ---
 
 <Layout {...layoutProps}>
-  <Header layoutWidth="wide" />
-  <BackButton layoutWidth="wide" />
-  <main
-    id="main-content"
-    class:list={["app-layout-wide pb-12", { "mt-8": !SITE.showBackButton }]}
-    data-pagefind-body
+  <Header />
+  <BackButton />
+  <div
+    class="w-full min-[1340px]:grid min-[1340px]:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)] min-[1340px]:items-start"
   >
-    <h1
-      transition:name={slugifyStr(title.replaceAll(".", "-"))}
-      class="block max-w-full text-2xl font-bold break-words text-accent sm:text-3xl"
+    <main
+      id="main-content"
+      class:list={[
+        "app-layout pb-12 min-[1340px]:col-start-2 min-[1340px]:mx-0 min-[1340px]:max-w-none",
+        { "mt-8": !SITE.showBackButton },
+      ]}
+      data-pagefind-body
     >
-      {title}
-    </h1>
-    <div class="my-2 flex flex-wrap items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      {
-        localOnly && (
-          <span class="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-foreground/70">
-            仅本地可见
-          </span>
-        )
-      }
-      <span
-        aria-hidden="true"
-        class:list={[
-          "max-sm:hidden",
-          { hidden: !SITE.editPost.enabled || hideEditPost },
-        ]}>|</span
+      <h1
+        transition:name={slugifyStr(title.replaceAll(".", "-"))}
+        class="block max-w-full text-2xl font-bold break-words text-accent sm:text-3xl"
       >
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
-    <div
-      class="mt-8 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-10"
-    >
+        {title}
+      </h1>
+      <div class="my-2 flex flex-wrap items-center gap-2">
+        <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+        {
+          localOnly && (
+            <span class="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-foreground/70">
+              仅本地可见
+            </span>
+          )
+        }
+        <span
+          aria-hidden="true"
+          class:list={[
+            "max-sm:hidden",
+            { hidden: !SITE.editPost.enabled || hideEditPost },
+          ]}>|</span
+        >
+        <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+      </div>
+
       <article
         id="article"
-        class="app-prose w-full max-w-none min-w-0 prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
+        class="app-prose mt-8 w-full max-w-none min-w-0 prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
       >
         <Content />
       </article>
 
-      <aside
-        data-pagefind-ignore
-        class="space-y-6 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:gap-4 lg:space-y-0 lg:overflow-y-auto lg:pe-1"
-        aria-label="文章辅助信息"
-      >
+      <hr class="my-8 border-dashed" />
+
+      <EditPost class="sm:hidden" {hideEditPost} {post} />
+
+      <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
+        {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
+      </ul>
+
+      <BackToTopButton />
+
+      <ShareLinks />
+
+      <hr class="my-6 border-dashed" />
+
+      <!-- Previous/Next Post Buttons -->
+      <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {
-          hasToc && (
-            <div class="rounded-2xl border border-border bg-background/65 p-5 backdrop-blur-sm lg:flex-none">
-              <TableOfContents
-                headings={headings}
-                class="lg:flex lg:max-h-[min(18rem,32svh)] lg:flex-col lg:overflow-hidden"
-              />
-            </div>
+          prevPost && (
+            <a
+              href={getPath(prevPost.id, prevPost.filePath)}
+              class="flex w-full gap-1 hover:opacity-75"
+            >
+              <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
+              <div>
+                <span>上一篇</span>
+                <div class="text-sm text-accent/85">{prevPost.title}</div>
+              </div>
+            </a>
           )
         }
         {
-          (agentSidecar || !localOnly) && (
-            <AgentPanel sidecar={agentSidecar} class="lg:flex-none" />
+          nextPost && (
+            <a
+              href={getPath(nextPost.id, nextPost.filePath)}
+              class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
+            >
+              <div>
+                <span>下一篇</span>
+                <div class="text-sm text-accent/85">{nextPost.title}</div>
+              </div>
+              <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
+            </a>
           )
         }
-      </aside>
-    </div>
+      </div>
 
-    <hr class="my-8 border-dashed" />
+      <hr class="my-6 border-dashed" />
+    </main>
 
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
-
-    <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
-    </ul>
-
-    <BackToTopButton />
-
-    <ShareLinks />
-
-    <hr class="my-6 border-dashed" />
-
-    <!-- Previous/Next Post Buttons -->
-    <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <aside
+      data-pagefind-ignore
+      class:list={[
+        "app-layout no-scrollbar space-y-5 pb-12 min-[1340px]:sticky min-[1340px]:top-6 min-[1340px]:col-start-3 min-[1340px]:mx-0 min-[1340px]:flex min-[1340px]:max-h-[calc(100svh-3rem)] min-[1340px]:w-full min-[1340px]:max-w-[21rem] min-[1340px]:flex-col min-[1340px]:gap-4 min-[1340px]:space-y-0 min-[1340px]:overflow-y-auto min-[1340px]:px-4 min-[1340px]:pb-6 min-[1440px]:px-6",
+        { "min-[1340px]:mt-8": !SITE.showBackButton },
+      ]}
+      aria-label="文章辅助信息"
+    >
       {
-        prevPost && (
-          <a
-            href={getPath(prevPost.id, prevPost.filePath)}
-            class="flex w-full gap-1 hover:opacity-75"
-          >
-            <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
-            <div>
-              <span>上一篇</span>
-              <div class="text-sm text-accent/85">{prevPost.title}</div>
-            </div>
-          </a>
+        hasToc && (
+          <div class="rounded-2xl border border-border bg-background/65 p-5 backdrop-blur-sm min-[1340px]:flex-none">
+            <TableOfContents
+              headings={headings}
+              class="min-[1340px]:flex min-[1340px]:max-h-[min(18rem,32svh)] min-[1340px]:flex-col min-[1340px]:overflow-hidden"
+            />
+          </div>
         )
       }
       {
-        nextPost && (
-          <a
-            href={getPath(nextPost.id, nextPost.filePath)}
-            class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
-          >
-            <div>
-              <span>下一篇</span>
-              <div class="text-sm text-accent/85">{nextPost.title}</div>
-            </div>
-            <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
-          </a>
+        (agentSidecar || !localOnly) && (
+          <AgentPanel sidecar={agentSidecar} class="min-[1340px]:flex-none" />
         )
       }
-    </div>
-
-    <hr class="my-6 border-dashed" />
-  </main>
-  <Footer layoutWidth="wide" />
+    </aside>
+  </div>
+  <ImageLightbox />
+  <QuoteCollapse />
+  <TableExpandModal />
+  <CodeCollapse />
+  <Footer />
 </Layout>
 
 <script is:inline data-astro-rerun>

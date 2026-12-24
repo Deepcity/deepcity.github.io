@@ -1,0 +1,855 @@
+---
+interface Props {
+  containerSelector?: string;
+}
+
+const { containerSelector = "#article" } = Astro.props;
+---
+
+<div
+  id="quote-fold-config"
+  data-container-selector={containerSelector}
+  data-pagefind-ignore
+  hidden
+  aria-hidden="true"
+>
+</div>
+
+<style is:global>
+  .quote-fold-block {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      padding 180ms ease;
+  }
+
+  .quote-fold-block > .quote-fold-bar {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .markdown-alert.quote-fold-block > .quote-fold-bar {
+    display: flex;
+    margin-bottom: 0.5rem;
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"] > .quote-fold-bar {
+    display: flex;
+    margin-bottom: 0;
+  }
+
+  .quote-fold-tag {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+    background: color-mix(in srgb, var(--background) 75%, var(--muted));
+    padding: 0.05rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--foreground) 68%, transparent);
+    user-select: none;
+  }
+
+  .markdown-alert.quote-fold-block .markdown-alert-title {
+    margin: 0;
+    flex: 0 0 auto;
+    line-height: 1.4;
+  }
+
+  .quote-fold-preview {
+    display: none;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-style: normal;
+    font-weight: 400;
+    color: color-mix(in srgb, var(--foreground) 76%, transparent);
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"]
+    > .quote-fold-bar
+    .quote-fold-preview:not(:empty) {
+    display: block;
+  }
+
+  .quote-fold-block > .quote-fold-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--muted) 90%, transparent);
+    padding: 0.25rem 0.5rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1rem;
+    color: color-mix(in srgb, var(--foreground) 85%, transparent);
+    white-space: nowrap;
+    user-select: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  blockquote.quote-fold-block[data-quote-fold-state="expanded"]
+    > .quote-fold-toggle {
+    position: absolute;
+    top: 0.4rem;
+    inset-inline-end: 0.5rem;
+    z-index: 2;
+  }
+
+  .markdown-alert.quote-fold-block[data-quote-fold-state="expanded"]
+    > .quote-fold-toggle {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"] > .quote-fold-toggle {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .quote-fold-block > .quote-fold-toggle:hover,
+  .quote-fold-block > .quote-fold-toggle:focus-visible {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+    background: var(--background);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .quote-fold-block[data-quote-fold-state="expanded"] > .quote-fold-toggle {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quote-fold-block[data-quote-fold-state="expanded"]:hover:not(
+        :has(
+          :is(
+            .quote-fold-block[data-quote-fold-bound],
+            .code-collapse-wrapper,
+            .code-copy-only-wrapper,
+            .table-wrapper
+          ):hover
+        )
+      )
+      > .quote-fold-toggle,
+    .quote-fold-block[data-quote-fold-state="expanded"]:focus-within:not(
+        :has(
+          :is(
+            .quote-fold-block[data-quote-fold-bound],
+            .code-collapse-wrapper,
+            .code-copy-only-wrapper,
+            .table-wrapper
+          ):focus-within
+        )
+      )
+      > .quote-fold-toggle,
+    .quote-fold-block[data-quote-fold-state="expanded"]
+      > .quote-fold-toggle:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (hover: none) {
+    .quote-fold-block[data-quote-fold-state="expanded"] > .quote-fold-toggle {
+      opacity: 0.85;
+      pointer-events: auto;
+    }
+  }
+
+  .quote-fold-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    transform: rotate(0deg);
+    transition: transform 150ms ease;
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"]
+    > .quote-fold-toggle
+    .quote-fold-chevron {
+    transform: rotate(180deg);
+  }
+
+  .quote-fold-block > .quote-fold-body-wrap {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-rows: 1fr;
+    min-width: 0;
+    opacity: 1;
+    transition:
+      grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .quote-fold-block > .quote-fold-body-wrap > .quote-fold-body-inner {
+    min-height: 0;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .quote-fold-block[data-quote-fold-animating="true"]
+    > .quote-fold-body-wrap
+    > .quote-fold-body-inner,
+  .quote-fold-block[data-quote-fold-state="collapsed"]
+    > .quote-fold-body-wrap
+    > .quote-fold-body-inner {
+    overflow: hidden;
+  }
+
+  .quote-fold-block
+    > .quote-fold-body-wrap
+    > .quote-fold-body-inner
+    > :first-child {
+    margin-top: 0;
+  }
+
+  .quote-fold-block
+    > .quote-fold-body-wrap
+    > .quote-fold-body-inner
+    > :last-child {
+    margin-bottom: 0;
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"] > .quote-fold-body-wrap {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"]:not(
+      [data-quote-fold-animating="true"]
+    )
+    > .quote-fold-body-wrap {
+    visibility: hidden;
+  }
+
+  blockquote.quote-fold-block[data-quote-fold-state="collapsed"] {
+    cursor: pointer;
+    padding-block: 0.45rem;
+    padding-inline-end: 0.65rem;
+    border-block-start: 1px solid
+      color-mix(in srgb, var(--border) 88%, transparent);
+    border-block-end: 1px solid
+      color-mix(in srgb, var(--border) 88%, transparent);
+    border-inline-end: 1px solid
+      color-mix(in srgb, var(--border) 88%, transparent);
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+    background: color-mix(in srgb, var(--muted) 34%, transparent);
+  }
+
+  html[data-theme="dark"]
+    blockquote.quote-fold-block[data-quote-fold-state="collapsed"] {
+    background: color-mix(in srgb, var(--muted) 50%, transparent);
+  }
+
+  blockquote.quote-fold-block[data-quote-fold-state="collapsed"]:hover {
+    background: color-mix(in srgb, var(--muted) 56%, transparent);
+    border-block-start-color: color-mix(
+      in srgb,
+      var(--accent) 32%,
+      var(--border)
+    );
+    border-block-end-color: color-mix(
+      in srgb,
+      var(--accent) 32%,
+      var(--border)
+    );
+    border-inline-end-color: color-mix(
+      in srgb,
+      var(--accent) 32%,
+      var(--border)
+    );
+  }
+
+  html[data-theme="dark"]
+    blockquote.quote-fold-block[data-quote-fold-state="collapsed"]:hover {
+    background: color-mix(in srgb, var(--muted) 72%, transparent);
+  }
+
+  .markdown-alert.quote-fold-block[data-quote-fold-state="collapsed"] {
+    cursor: pointer;
+    padding-block: 0.55rem;
+  }
+
+  .markdown-alert.quote-fold-block[data-quote-fold-state="collapsed"]:hover {
+    background: color-mix(in srgb, var(--alert-color) 13%, transparent);
+  }
+
+  .quote-fold-block[data-quote-fold-state="collapsed"]:hover
+    > .quote-fold-toggle {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+    background: var(--background);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quote-fold-block,
+    .quote-fold-block > .quote-fold-toggle,
+    .quote-fold-chevron,
+    .quote-fold-block > .quote-fold-body-wrap {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .quote-fold-block > .quote-fold-toggle {
+      display: none !important;
+    }
+
+    .quote-fold-block > .quote-fold-body-wrap {
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .quote-fold-block > .quote-fold-body-wrap > .quote-fold-body-inner {
+      overflow: visible !important;
+    }
+
+    .quote-fold-preview,
+    blockquote.quote-fold-block > .quote-fold-bar {
+      display: none !important;
+    }
+  }
+</style>
+
+<script is:inline data-astro-rerun>
+  (function () {
+    const STATE_KEY = "__quoteCollapseState";
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const PREVIEW_MAX_CHARS = 45;
+    const MIN_FOLD_LINES = 3;
+    const LINE_HEIGHT_TOLERANCE = 0.4;
+    const ANIMATION_FALLBACK_MS = 280;
+
+    const existingState = window[STATE_KEY];
+    if (existingState && typeof existingState.destroy === "function") {
+      existingState.destroy();
+    }
+
+    const configEl = document.getElementById("quote-fold-config");
+    const containerSelector =
+      (configEl && configEl.getAttribute("data-container-selector")) ||
+      "#article";
+    const article = document.querySelector(containerSelector);
+    if (!(article instanceof HTMLElement)) return;
+
+    const activeAnimations = new Map();
+    const animationTokens = new WeakMap();
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+    let idCounter = 0;
+    let destroyed = false;
+
+    function prefersReducedMotion() {
+      return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    }
+
+    function isMeaningfulNode(node) {
+      if (node.nodeType === Node.ELEMENT_NODE) return true;
+      if (node.nodeType === Node.TEXT_NODE) {
+        return Boolean(node.nodeValue && node.nodeValue.trim());
+      }
+      return false;
+    }
+
+    function hasRichBlockContent(bodyNodes) {
+      for (const node of bodyNodes) {
+        if (!(node instanceof Element)) continue;
+        if (
+          node.matches("table, pre, img, blockquote") ||
+          node.querySelector("table, pre, img, blockquote")
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resolveLineHeight(block, bodyNodes) {
+      const sampleEl =
+        bodyNodes.find(
+          node =>
+            node instanceof HTMLElement &&
+            /^(P|LI|DIV|SPAN)$/i.test(node.tagName)
+        ) ||
+        bodyNodes.find(node => node instanceof HTMLElement) ||
+        block;
+      const style = getComputedStyle(sampleEl);
+      const parsedLineHeight = Number.parseFloat(style.lineHeight);
+      if (Number.isFinite(parsedLineHeight) && parsedLineHeight > 0) {
+        return parsedLineHeight;
+      }
+      const fontSize = Number.parseFloat(style.fontSize);
+      return Number.isFinite(fontSize) && fontSize > 0 ? fontSize * 1.65 : 26;
+    }
+
+    function measureBodyContentHeight(bodyNodes) {
+      let minTop = Infinity;
+      let maxBottom = -Infinity;
+
+      for (const node of bodyNodes) {
+        if (node instanceof Element) {
+          const rect = node.getBoundingClientRect();
+          if (rect.height > 0 || rect.width > 0) {
+            if (rect.top < minTop) minTop = rect.top;
+            if (rect.bottom > maxBottom) maxBottom = rect.bottom;
+          }
+        } else if (
+          node.nodeType === Node.TEXT_NODE &&
+          node.nodeValue &&
+          node.nodeValue.trim()
+        ) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rect = range.getBoundingClientRect();
+          if (rect.height > 0 || rect.width > 0) {
+            if (rect.top < minTop) minTop = rect.top;
+            if (rect.bottom > maxBottom) maxBottom = rect.bottom;
+          }
+        }
+      }
+
+      if (!Number.isFinite(minTop) || !Number.isFinite(maxBottom)) return 0;
+      return Math.max(0, maxBottom - minTop);
+    }
+
+    function isSingleCodeOrTableWrapper(node) {
+      if (!(node instanceof Element)) return false;
+      if (node.tagName === "PRE") {
+        return !node.classList.contains("markdown-alert-ascii-table");
+      }
+      if (
+        node.classList.contains("code-collapse-wrapper") ||
+        node.classList.contains("code-copy-only-wrapper") ||
+        node.classList.contains("table-wrapper")
+      ) {
+        return true;
+      }
+      if (node.tagName === "TABLE") return true;
+      if (
+        node.tagName === "DIV" &&
+        node.children.length === 1 &&
+        node.firstElementChild instanceof Element &&
+        node.firstElementChild.tagName === "PRE" &&
+        !node.firstElementChild.classList.contains("markdown-alert-ascii-table")
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function isRedundantSingleControlBlock(block, bodyNodes) {
+      if (block.classList.contains("markdown-alert")) return false;
+      const meaningfulNodes = bodyNodes.filter(isMeaningfulNode);
+      if (meaningfulNodes.length !== 1) return false;
+      return isSingleCodeOrTableWrapper(meaningfulNodes[0]);
+    }
+
+    function shouldEnhanceBlock(block, bodyNodes) {
+      if (isRedundantSingleControlBlock(block, bodyNodes)) return false;
+      if (hasRichBlockContent(bodyNodes)) return true;
+      const contentHeight = measureBodyContentHeight(bodyNodes);
+      if (contentHeight <= 0) return false;
+      const lineHeight = resolveLineHeight(block, bodyNodes);
+      return (
+        contentHeight > lineHeight * (MIN_FOLD_LINES + LINE_HEIGHT_TOLERANCE)
+      );
+    }
+
+    function collectReadableText(node, parts) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.nodeValue) parts.push(node.nodeValue);
+        return;
+      }
+      if (!(node instanceof Element)) return;
+      if (
+        node.matches(
+          "button, script, style, noscript, .katex-mathml, .copy-code, .table-toolbar, .code-collapse-chrome, [data-quote-fold-bar], [data-quote-fold-toggle]"
+        )
+      ) {
+        return;
+      }
+      if (node.tagName === "BR") {
+        parts.push(" ");
+        return;
+      }
+      const isBlock =
+        /^(P|DIV|LI|BLOCKQUOTE|PRE|H[1-6]|TR|DT|DD|FIGCAPTION)$/i.test(
+          node.tagName
+        );
+      if (isBlock && parts.length > 0) {
+        parts.push(" ");
+      }
+      for (const child of node.childNodes) {
+        collectReadableText(child, parts);
+      }
+      if (isBlock) {
+        parts.push(" ");
+      }
+    }
+
+    function truncatePreview(text, maxChars) {
+      const chars = Array.from(text);
+      if (chars.length <= maxChars) return text;
+      return `${chars.slice(0, maxChars).join("").trimEnd()}…`;
+    }
+
+    function extractPreviewText(bodyInner, isAlert) {
+      const parts = [];
+      collectReadableText(bodyInner, parts);
+      const normalized = parts.join("").replace(/\s+/g, " ").trim();
+      if (normalized) {
+        return truncatePreview(normalized, PREVIEW_MAX_CHARS);
+      }
+
+      if (bodyInner.querySelector("img")) {
+        return isAlert ? "包含图片内容" : "图片引用";
+      }
+      if (bodyInner.querySelector("pre")) {
+        return isAlert ? "包含代码块" : "代码引用";
+      }
+      if (bodyInner.querySelector("table, .markdown-alert-ascii-table")) {
+        return isAlert ? "包含表格内容" : "表格引用";
+      }
+      return isAlert ? "" : "已折叠引用";
+    }
+
+    function createChevronSvg() {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", "quote-fold-chevron");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.75");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", "M4 10L8 6L12 10");
+      svg.appendChild(path);
+      return svg;
+    }
+
+    function getAriaLabel(block, collapsed) {
+      const action = collapsed ? "展开" : "折叠";
+      const alertTitle = block.getAttribute("data-quote-fold-title");
+      if (alertTitle) {
+        return `${action} ${alertTitle} 提示块`;
+      }
+      return `${action}引用`;
+    }
+
+    function clearPendingAnimation(block) {
+      const pending = activeAnimations.get(block);
+      if (pending) {
+        window.clearTimeout(pending.timerId);
+        if (pending.bodyWrap && pending.onTransitionEnd) {
+          pending.bodyWrap.removeEventListener(
+            "transitionend",
+            pending.onTransitionEnd
+          );
+        }
+        activeAnimations.delete(block);
+      }
+    }
+
+    function setCollapsedState(block, collapsed, options) {
+      const toggleBtn = block.querySelector(
+        ":scope > [data-quote-fold-toggle]"
+      );
+      const labelEl = toggleBtn
+        ? toggleBtn.querySelector("[data-quote-fold-label]")
+        : null;
+      const bodyWrap = block.querySelector(":scope > [data-quote-fold-body]");
+
+      if (
+        !(toggleBtn instanceof HTMLButtonElement) ||
+        !(bodyWrap instanceof HTMLElement)
+      ) {
+        return;
+      }
+
+      const currentCollapsed = block.dataset.quoteFoldState === "collapsed";
+      if (currentCollapsed === collapsed) return;
+
+      clearPendingAnimation(block);
+      const nextToken = (animationTokens.get(block) || 0) + 1;
+      animationTokens.set(block, nextToken);
+
+      const immediate =
+        (options && options.immediate === true) || prefersReducedMotion();
+
+      if (!immediate) {
+        block.dataset.quoteFoldAnimating = "true";
+      } else {
+        delete block.dataset.quoteFoldAnimating;
+      }
+
+      block.dataset.quoteFoldState = collapsed ? "collapsed" : "expanded";
+      toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      toggleBtn.setAttribute("aria-label", getAriaLabel(block, collapsed));
+      if (labelEl) {
+        labelEl.textContent = collapsed ? "展开" : "折叠";
+      }
+
+      if (collapsed) {
+        bodyWrap.setAttribute("inert", "");
+        bodyWrap.setAttribute("aria-hidden", "true");
+      } else {
+        bodyWrap.removeAttribute("inert");
+        bodyWrap.removeAttribute("aria-hidden");
+      }
+
+      if (immediate) return;
+
+      function finishAnimation() {
+        if (animationTokens.get(block) !== nextToken) return;
+        clearPendingAnimation(block);
+        delete block.dataset.quoteFoldAnimating;
+      }
+
+      function onTransitionEnd(event) {
+        if (event.target !== bodyWrap) return;
+        if (event.propertyName !== "grid-template-rows") {
+          return;
+        }
+        finishAnimation();
+      }
+
+      bodyWrap.addEventListener("transitionend", onTransitionEnd);
+      const timerId = window.setTimeout(finishAnimation, ANIMATION_FALLBACK_MS);
+      activeAnimations.set(block, { timerId, bodyWrap, onTransitionEnd });
+    }
+
+    function enhanceBlock(block) {
+      if (block.hasAttribute("data-quote-fold-bound")) return;
+
+      const isAlert = block.classList.contains("markdown-alert");
+      const titleEl = isAlert
+        ? Array.from(block.children).find(child =>
+            child.classList.contains("markdown-alert-title")
+          ) || null
+        : null;
+
+      const bodyNodes = Array.from(block.childNodes).filter(
+        node => node !== titleEl
+      );
+      if (!bodyNodes.some(isMeaningfulNode)) return;
+      if (!shouldEnhanceBlock(block, bodyNodes)) return;
+
+      do {
+        idCounter += 1;
+      } while (document.getElementById(`quote-fold-body-${idCounter}`));
+      const bodyId = `quote-fold-body-${idCounter}`;
+
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "quote-fold-body-wrap";
+      bodyWrap.id = bodyId;
+      bodyWrap.setAttribute("data-quote-fold-body", "");
+
+      const bodyInner = document.createElement("div");
+      bodyInner.className = "quote-fold-body-inner";
+      for (const node of bodyNodes) {
+        bodyInner.appendChild(node);
+      }
+      bodyWrap.appendChild(bodyInner);
+
+      const bar = document.createElement("div");
+      bar.className = "quote-fold-bar";
+      bar.setAttribute("data-quote-fold-bar", "");
+      bar.setAttribute("data-pagefind-ignore", "");
+
+      if (titleEl) {
+        const alertTitleText = (titleEl.textContent || "").trim();
+        if (alertTitleText) {
+          block.setAttribute("data-quote-fold-title", alertTitleText);
+        }
+        bar.appendChild(titleEl);
+      } else {
+        const tag = document.createElement("span");
+        tag.className = "quote-fold-tag";
+        tag.setAttribute("aria-hidden", "true");
+        tag.textContent = isAlert ? "提示" : "引用";
+        bar.appendChild(tag);
+      }
+
+      const preview = document.createElement("span");
+      preview.className = "quote-fold-preview";
+      preview.setAttribute("data-quote-fold-preview", "");
+      preview.setAttribute("aria-hidden", "true");
+      preview.textContent = extractPreviewText(bodyInner, isAlert);
+      bar.appendChild(preview);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "quote-fold-toggle";
+      toggleBtn.setAttribute("data-quote-fold-toggle", "");
+      toggleBtn.setAttribute("data-pagefind-ignore", "");
+      toggleBtn.setAttribute("aria-expanded", "true");
+      toggleBtn.setAttribute("aria-controls", bodyId);
+      toggleBtn.setAttribute("aria-label", getAriaLabel(block, false));
+
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "quote-fold-toggle-label";
+      labelSpan.setAttribute("data-quote-fold-label", "");
+      labelSpan.textContent = "折叠";
+
+      toggleBtn.appendChild(createChevronSvg());
+      toggleBtn.appendChild(labelSpan);
+
+      block.classList.add("quote-fold-block");
+      block.dataset.quoteFoldBound = "true";
+      block.dataset.quoteFoldKind = isAlert ? "alert" : "quote";
+      block.dataset.quoteFoldState = "expanded";
+
+      block.appendChild(bar);
+      block.appendChild(toggleBtn);
+      block.appendChild(bodyWrap);
+    }
+
+    function enhanceAllQuotes() {
+      const candidates = Array.from(
+        article.querySelectorAll("blockquote, .markdown-alert")
+      ).reverse();
+      for (const el of candidates) {
+        if (!(el instanceof HTMLElement)) continue;
+        if (el.hasAttribute("data-quote-fold-bound")) continue;
+        enhanceBlock(el);
+      }
+    }
+
+    function hasActiveTextSelection() {
+      const selection = window.getSelection ? window.getSelection() : null;
+      return Boolean(selection && selection.toString().trim());
+    }
+
+    function handleArticleClick(event) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const toggleBtn = target.closest("[data-quote-fold-toggle]");
+      if (
+        toggleBtn instanceof HTMLButtonElement &&
+        article.contains(toggleBtn)
+      ) {
+        const block = toggleBtn.closest("[data-quote-fold-bound]");
+        if (block instanceof HTMLElement && article.contains(block)) {
+          const isCollapsed = block.dataset.quoteFoldState === "collapsed";
+          setCollapsedState(block, !isCollapsed);
+        }
+        return;
+      }
+
+      const collapsedBlock = target.closest(
+        '[data-quote-fold-bound][data-quote-fold-state="collapsed"]'
+      );
+      if (
+        collapsedBlock instanceof HTMLElement &&
+        article.contains(collapsedBlock)
+      ) {
+        if (hasActiveTextSelection()) return;
+        setCollapsedState(collapsedBlock, false);
+      }
+    }
+
+    function expandTargetAncestor() {
+      const rawHash = window.location.hash;
+      if (!rawHash || rawHash.length < 2) return;
+      let targetId = rawHash.slice(1);
+      try {
+        targetId = decodeURIComponent(targetId);
+      } catch {
+        // Keep raw hash fragment if URI decoding fails.
+      }
+      const targetEl = document.getElementById(targetId);
+      if (!(targetEl instanceof HTMLElement) || !article.contains(targetEl)) {
+        return;
+      }
+      let collapsedBlock = targetEl.closest(
+        '[data-quote-fold-bound][data-quote-fold-state="collapsed"]'
+      );
+      while (
+        collapsedBlock instanceof HTMLElement &&
+        article.contains(collapsedBlock)
+      ) {
+        setCollapsedState(collapsedBlock, false, { immediate: true });
+        collapsedBlock = collapsedBlock.parentElement
+          ? collapsedBlock.parentElement.closest(
+              '[data-quote-fold-bound][data-quote-fold-state="collapsed"]'
+            )
+          : null;
+      }
+    }
+
+    function destroy() {
+      destroyed = true;
+      for (const block of Array.from(activeAnimations.keys())) {
+        clearPendingAnimation(block);
+      }
+      article.removeEventListener("click", handleArticleClick);
+      window.removeEventListener("hashchange", expandTargetAncestor);
+      document.removeEventListener("astro:before-swap", destroy);
+      if (window[STATE_KEY] && window[STATE_KEY].destroy === destroy) {
+        delete window[STATE_KEY];
+      }
+    }
+
+    enhanceAllQuotes();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!destroyed && article.isConnected) {
+          enhanceAllQuotes();
+        }
+      });
+    }
+    article.addEventListener("click", handleArticleClick);
+    window.addEventListener("hashchange", expandTargetAncestor);
+    document.addEventListener("astro:before-swap", destroy);
+
+    window[STATE_KEY] = { destroy };
+  })();
+</script>

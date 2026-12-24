@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "updated_at": "2026-12-23T12:10:34.946Z",
+  "updated_at": "2026-12-23T17:17:31.110Z",
   "patterns": [
     {
       "code": "non-canonical-post-id",
       "severity": "warn",
       "post_ids": [
-        "API-Agent-Embedding-MCP-Skills",
         "arXiv24-characterization-llm-development-datacenter",
         "EuroSys26-MAYA",
         "ICCV25-AdaLLaVA",
         "ISCA20-Accel-Sim",
         "ISOCC20-Efficient TSV Fault Detection Scheme For High Bandwidth Memory Using Pattern Analysis",
-        "MLSys26-Charon",
         "OSDI18-Ray",
         "OSDI22-orca",
         "OSDI24-ServerlessLLM",
         "SOSP24-Colloid",
-        "SOSP25-ByteRobust"
+        "SOSP25-ByteRobust",
+        "API-Agent-Embedding-MCP-Skills",
+        "MLSys26-Charon"
       ],
-      "sample_message": "文件名 `SOSP25-ByteRobust.md` 不符合站点路径规范，建议改为 `sosp25-byterobust.md`，站内文章链接统一使用小写 kebab-case。",
-      "latest_post_id": "SOSP25-ByteRobust",
+      "sample_message": "文件名 `MLSys26-Charon.md` 不符合站点路径规范，建议改为 `mlsys26-charon.md`，站内文章链接统一使用小写 kebab-case。",
+      "latest_post_id": "MLSys26-Charon",
       "count": 12
     },
     {
@@ -28,7 +28,6 @@
       "severity": "info",
       "post_ids": [
         "arXiv24-characterization-llm-development-datacenter",
-        "MLSys26-Charon",
         "SOSP25-ByteRobust"
       ],
       "sample_message": "检测到 3 处裸 URL，建议改成 Markdown 链接。",

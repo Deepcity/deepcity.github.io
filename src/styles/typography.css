@@ -52,19 +52,212 @@
       @apply opacity-75;
     }
 
+    .table-wrapper {
+      position: relative;
+      margin-block: 1.5rem;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--background);
+      font-style: normal;
+      box-shadow: 0 1px 2px
+        color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+
+    .table-wrapper[data-table-expand-bound="true"] {
+      overflow: hidden;
+    }
+
+    .table-expand-btn {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.5rem;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background: color-mix(in srgb, var(--muted) 90%, transparent);
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1rem;
+      color: color-mix(in srgb, var(--foreground) 85%, transparent);
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      transition:
+        opacity 150ms ease,
+        color 150ms ease,
+        border-color 150ms ease,
+        background-color 150ms ease;
+    }
+
+    .table-expand-btn:hover,
+    .table-expand-btn:focus-visible {
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: var(--background);
+      color: var(--accent);
+    }
+
+    .table-expand-btn svg {
+      width: 0.875rem;
+      height: 0.875rem;
+      flex: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .table-expand-btn {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .table-wrapper:hover > .table-expand-btn,
+      .table-wrapper:focus-within > .table-expand-btn {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    @media (hover: none) {
+      .table-expand-btn {
+        opacity: 0.88;
+        pointer-events: auto;
+      }
+    }
+
+    .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block: 1.5rem;
+      font-size: 0.9rem;
+      font-style: normal;
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+
+      thead {
+        background: color-mix(in srgb, var(--muted) 45%, var(--background));
+        border-bottom: 1px solid var(--border);
+      }
+
+      tbody tr {
+        border-bottom: 1px solid
+          color-mix(in srgb, var(--border) 82%, transparent);
+        transition: background-color 120ms ease;
+      }
+
+      tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      tbody tr:hover {
+        background: color-mix(in srgb, var(--muted) 24%, transparent);
+      }
+
       th,
       td {
-        @apply border border-border p-2;
+        border: 0;
+        padding: 0.68rem 0.92rem;
+        text-align: left;
+        vertical-align: top;
+        overflow-wrap: break-word;
       }
 
       th {
-        @apply py-1.5;
+        font-weight: 600;
+        vertical-align: bottom;
+        color: var(--foreground);
+      }
+
+      th + th,
+      td + td {
+        border-inline-start: 1px solid
+          color-mix(in srgb, var(--border) 58%, transparent);
+      }
+
+      a {
+        overflow-wrap: anywhere;
       }
 
       code {
-        @apply break-all sm:break-normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        padding: 0.1rem 0.3rem;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
       }
+    }
+
+    .table-wrapper table {
+      margin-block: 0;
+    }
+
+    /* Key-value metadata tables (e.g. 论文信息卡: 项目 | 内容) */
+    table[data-table-kind="kv"] {
+      th:first-child,
+      td:first-child {
+        width: 1%;
+        min-width: 6.5rem;
+        white-space: nowrap;
+        font-weight: 600;
+        color: color-mix(in srgb, var(--foreground) 78%, transparent);
+        background: color-mix(in srgb, var(--muted) 26%, transparent);
+      }
+
+      thead th:first-child {
+        background: transparent;
+        color: var(--foreground);
+      }
+    }
+
+    /* Two-column tables with longer prose/code in column 1 */
+    table[data-table-kind="two-col"] {
+      th:first-child,
+      td:first-child {
+        width: 34%;
+        min-width: 10rem;
+      }
+    }
+
+    /* Multi-column comparison and benchmark tables */
+    table[data-table-kind="grid"] {
+      th {
+        word-break: keep-all;
+      }
+
+      th:first-child,
+      td:first-child {
+        min-width: 6.5rem;
+        font-weight: 500;
+      }
+
+      th:not(:first-child),
+      td:not(:first-child) {
+        min-width: 5rem;
+      }
+    }
+
+    html[data-theme="dark"] & .table-wrapper {
+      box-shadow: 0 1px 2px color-mix(in srgb, #000000 32%, transparent);
+    }
+
+    html[data-theme="dark"] & table thead {
+      background: color-mix(in srgb, var(--muted) 78%, var(--background));
+    }
+
+    html[data-theme="dark"] & table tbody tr:hover {
+      background: color-mix(in srgb, var(--muted) 44%, transparent);
+    }
+
+    html[data-theme="dark"] & table[data-table-kind="kv"] td:first-child {
+      background: color-mix(in srgb, var(--muted) 48%, transparent);
     }
 
     code {
@@ -76,7 +269,37 @@
     }
 
     blockquote {
-      @apply border-s-accent/80 wrap-break-word opacity-80;
+      @apply border-s-accent/80 wrap-break-word;
+      opacity: 1;
+      font-style: normal;
+      color: color-mix(in srgb, var(--foreground) 88%, transparent);
+
+      p,
+      ol,
+      ul {
+        color: inherit;
+      }
+
+      p::before,
+      p::after {
+        content: none;
+      }
+
+      strong {
+        color: var(--foreground);
+      }
+
+      blockquote {
+        margin-block: 0.9rem;
+        border-inline-start-width: 2px;
+        border-inline-start-color: color-mix(
+          in srgb,
+          var(--accent) 42%,
+          var(--border)
+        );
+        padding-inline-start: 1rem;
+        color: color-mix(in srgb, var(--foreground) 84%, transparent);
+      }
     }
 
     .markdown-alert {

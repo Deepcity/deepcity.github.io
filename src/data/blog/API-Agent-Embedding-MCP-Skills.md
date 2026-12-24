@@ -17,19 +17,19 @@ timezone: "Asia/Shanghai"
 
 ## 前言
 
-写于2026年3月7日，一个疯狂的AI基建时代。写下这篇记录时，Claude opus 4.6, GPT 5.4刚刚推出，国内Qwen 3.5核心团队离职，FARS刚刚产出140+篇论文。出于研究生的研究热枕与对AI智能替代的担忧写下这篇基于官方cookbook的国内API Agent实操。
+写于2026年3月7日，一个疯狂的AI基建时代。写下这篇记录时，Claude opus 4.6, GPT 5.4刚刚推出，国内Qwen 3.5核心团队离职，FARS刚刚产出140+篇论文。出于研究生的研究热忱与对AI智能替代的担忧写下这篇基于[Google Gemini API官方Cookbook](https://github.com/google-gemini/cookbook)的国内API Agent实操。
 
-## Setup
+## 实验环境
 
-Google Gemini API
+| 环境项 | 配置与用途 |
+| ------ | ---------- |
+| 模型接口 | Google Gemini API，配合`google-genai` SDK调用模型 |
+| 本地环境 | Windows 11 + WSL2 Ubuntu 24.04.3 LTS，用于本地脚本与MCP服务调试 |
+| 交互实验 | Google Colab，用于运行官方Cookbook示例片段 |
 
-Windows 11 with WSL2 Ubuntu 24.04.3 LTS
+## 从单轮对话到最小Agent
 
-Google Colab as scripts
-
-## Quick Starts
-
-### Quick API Chat
+### 单轮对话与思考模式
 
 ```py
 from google import genai
@@ -50,48 +50,57 @@ response = client.models.generate_content(
 display(Markdown(response.text))
 ```
 
-只需要设置GOOGLE_API_KEY环境变量即可通过这个API、代码构成一次对话请求。（almost no cost）。
+只需配置`GOOGLE_API_KEY`环境变量，即可通过上述代码完成一次对话请求（轻量模型下调用成本极低）。
 
-> 通过这样的方式也可以调整system_instruction，以及Configure model parameters。
+> 通过这样的方式也可以调整`system_instruction`以及模型采样参数。
 >
-> 有一个精确成本的技巧，`count_tokens`，会输出提示词的输入token数量。
+> 有一个精确估算成本的技巧：`count_tokens`，会输出提示词的输入token数量。
 >
-> 现代模型（202603），都已经是思考模型，对google来讲是2.5后的所有模型。值得注意的是GPT Instant也是思考模型。
+> 现代模型（2026年3月）基本都已经是思考模型，对Google来讲是2.5之后的所有模型。值得注意的是GPT Instant也是思考模型。
 >
-> 对于这部分模型，`include_thoughts=True` 控制是否检查模型的思考过程。`thinking_budget`可以控制思考多少，但仅在部分模型例如flash,flash-lite上可用。
->
-> eg:
->
-> ```py
-> prompt = "A man moves his car to an hotel and tells the owner he’s bankrupt. Why?"
-> 
-> response = client.models.generate_content(
-> model=MODEL_ID,
-> contents=prompt,
-> config=types.GenerateContentConfig(
->  thinking_config=types.ThinkingConfig(
->    include_thoughts=True
->    thinking_budget=1000
->  )
-> )
-> )
-> 
-> for part in response.parts:
-> if not part.text:
->  continue
-> if part.thought:
->  display(Markdown("### Thought summary:"))
->  display(Markdown(part.text))
->  print()
-> else:
->  display(Markdown("### Answer:"))
->  display(Markdown(part.text))
->  print()
-> 
-> print(f"We used {response.usage_metadata.thoughts_token_count} tokens for the thinking phase and {response.usage_metadata.prompt_token_count} for the output.")
-> ```
+> 对于这部分模型，`include_thoughts=True`控制是否返回模型的思考摘要；`thinking_budget`可以控制思考预算，但仅在部分模型（例如flash、flash-lite）上可用。
 
-### Quick Agent
+示例（实际复现时预览版`gemini-3.1-flash-lite-preview`已转为正式版`gemini-3.1-flash-lite`）：
+
+```py
+prompt = "A man moves his car to an hotel and tells the owner he’s bankrupt. Why?"
+
+response = client.models.generate_content(
+    model=MODEL_ID,
+    contents=prompt,
+    config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(
+            include_thoughts=True,
+            thinking_budget=1000,
+        )
+    ),
+)
+
+for part in response.parts:
+    if not part.text:
+        continue
+    if part.thought:
+        display(Markdown("### Thought summary:"))
+        display(Markdown(part.text))
+        print()
+    else:
+        display(Markdown("### Answer:"))
+        display(Markdown(part.text))
+        print()
+
+print(
+    f"We used {response.usage_metadata.thoughts_token_count} tokens for the thinking phase "
+    f"and {response.usage_metadata.candidates_token_count} for the output."
+)
+```
+
+> [!note] 运行输出（`gemini-3.1-flash-lite`）
+>
+> - **Thought summary（My Monopoly Strategy）**：*I need to explain the logic behind my abrupt declaration to the hotel owner: I'm playing Monopoly. Moving my car token onto another player's property—a hotel—resulted in me owing more rent than my remaining cash and assets could cover, effectively rendering me bankrupt.*
+> - **Answer**：He was playing **Monopoly**. He landed his token (the car) on a property owned by the hotel owner and didn't have enough money to pay the rent, meaning he went bankrupt.
+> - **Token统计**：`We used 126 tokens for the thinking phase and 41 for the output.`（`thoughts_token_count=126`，`candidates_token_count=41`，`prompt_token_count=20`，`total_token_count=187`）。
+
+### Agent基本概念与两个实例
 
 基本概念
 
@@ -105,77 +114,49 @@ display(Markdown(response.text))
 - **Tool Runtime / Orchestrator**：负责真正执行动作
 - **Schema / Policy**：负责约束和纠错
 
-所以一个 agent 系统不是“LLM 单独工作”，而是：
+一次完整的工具调用闭环通常按如下链路流转：
 
-> **LLM 负责认知与决策，程序系统负责执行与校验。**
+```text
+User --[prompt]--> LLM --[Function Call]--> Schema / Policy校验 --> Tool Runtime / Orchestrator执行 --[return]--> LLM汇总 --> User
+```
 
-User - [prompt] -> LLM - [Function call] -> schema -> tool runtime / Orchestrator -> [return] -> LLM -> User
+从LLM的视角看，工具返回的`return`与用户输入的新一轮`prompt`本质上差别很小：LLM本身并不直接执行工具，而是由外部编排层执行完工具后，将`return`结果封装为新的输入消息追加回对话上下文，再交由LLM基于更新后的上下文token继续推理与生成。
 
-这里的return和用户的prompt在LLM中的差别非常小。
+#### 案例一：从Copilot规则原型到独立Blog Agent
 
-#### Copilot Agent
+[本博客早期GitHub Copilot自定义Agent配置快照（`.github` @ `a7aab38`）](https://github.com/Deepcity/deepcity.github.io/tree/a7aab38ea87efdd04183d73b14e2bf7c4ec5204a/.github)
 
-[deepcity.github.io/.github at main · Deepcity/deepcity.github.io](https://github.com/Deepcity/deepcity.github.io/tree/main/.github)
+这个案例是本博客早期搭建的写作与格式巡检Agent原型，目标是在本地借助GitHub Copilot自动检查文章的frontmatter结构、标签体系与Markdown规范，并在Markdown记忆文件中追踪系列文章进度（上方链接固定在本文发布时的历史快照）。Copilot的这类配置几乎是最原始的Agent形态，且在撰写这篇blog的过程中Copilot Edu已经不包含GPT5.4、Claude Sonnet与Opus，因此该早期快照更适合用来理解Agent的最小组成。
 
-Copilot的Agent几乎是最原始的Agent，在撰写这篇blog的过程中Copilot Edu已经不包含GPT5.4，Cluade Sonnet 与 Opus，因此这里的例子仅供了解Agent的基本原理。
+当时`.github/`下与Agent直接相关的目录结构如下：
 
 ```text
 .github/
-├── README.md                          # 目录结构说明
-├── CODE_OF_CONDUCT.md                 # 社区行为准则
-├── CONTRIBUTING.md                    # 贡献指南
-├── FUNDING.yml                        # 赞助/资金配置
-├── PULL_REQUEST_TEMPLATE.md           # Pull Request 模板
-├── ISSUE_TEMPLATE/                    # Issue 模板目录
-│   ├── config.yml                     # Issue 模板全局配置
-│   ├── ✨-feature-request.md          # 功能请求模板
-│   ├── 🐞-bug-report.md               # Bug 报告模板
-│   └── 📝-documentation-improvement.md # 文档改进建议模板
-├── agents/                            # GitHub Copilot 自定义 Agent 配置
-│   ├── blog-lint.agent.md             # 博客文章格式检查 Agent
-│   └── blog-memory.md                 # 博客知识库/记忆文件
-└── instructions/                      # GitHub Copilot 自定义指令
-    ├── blog-format.instructions.md    # 博客 Markdown 格式规范指令
+├── agents/                            # GitHub Copilot自定义Agent配置
+│   ├── blog-lint.agent.md             # 博客文章格式检查Agent定义
+│   └── blog-memory.md                 # 博客知识库与系列进度记忆文件
+└── instructions/                      # GitHub Copilot按路径自动注入的规则指令
+    ├── blog-format.instructions.md    # 博客Markdown格式规范指令
     └── frontend-style.instructions.md # 前端样式约定指令
 ```
 
-##### 根级文件
+##### `agents/` — GitHub Copilot自定义Agent
 
-| 文件                       | 说明                                                         |
-| -------------------------- | ------------------------------------------------------------ |
-| `CODE_OF_CONDUCT.md`       | 基于 [Contributor Covenant v2.0](https://www.contributor-covenant.org/version/2/0/code_of_conduct.html) 的社区行为准则，规定了可接受与不可接受的行为，以及违规处理流程（纠正 → 警告 → 临时封禁 → 永久封禁）。 |
-| `CONTRIBUTING.md`          | 面向贡献者的指南，涵盖提 Issue、提交 PR、修改博客内容、参与讨论和 Code Review 等贡献方式。 |
-| `FUNDING.yml`              | 配置 GitHub 赞助按钮，当前文件中填写的是 GitHub Sponsors 和 Buy Me a Coffee 的赞助账号，可按需修改为项目实际维护者的账号。 |
-| `PULL_REQUEST_TEMPLATE.md` | 新建 Pull Request 时自动填充的描述模板，包含变更描述、变更类型勾选项（Bug Fix / New Feature / Docs / Others）及合并前检查清单。 |
+| 文件 | 说明 |
+| ---- | ---- |
+| `blog-lint.agent.md` | 定义博客文章格式检查Agent的角色、可用工具列表与工作模式，启动时要求读取`blog-memory.md`与`src/content.config.ts`，执行frontmatter校验、标签推断与系列追踪。 |
+| `blog-memory.md` | 以Markdown表格手工维护博客长期上下文记忆（系列进度、已有标签注册表与已知问题），供Agent在后续任务中复用与回写。 |
 
-##### `ISSUE_TEMPLATE/` — Issue 模板
+##### `instructions/` — 为什么放在`.github/instructions/`而不是`docs/`？
 
-| 文件                             | 说明                                                         |
-| -------------------------------- | ------------------------------------------------------------ |
-| `config.yml`                     | 禁用空白 Issue（`blank_issues_enabled: false`），并将用户引导至 AstroPaper Discussions 提问。 |
-| `✨-feature-request.md`           | **功能请求**模板，引导用户描述痛点、期望解决方案及备选方案，标签自动设为 `enhancement`。 |
-| `🐞-bug-report.md`                | **Bug 报告**模板，引导用户提供复现步骤、预期行为、截图及补充信息，标签自动设为 `bug`。 |
-| `📝-documentation-improvement.md` | **文档改进**模板，引导用户描述文档问题和建议修改内容，标签自动设为 `documentation`。 |
+| 文件 | `applyTo`适用范围 | 说明 |
+| ---- | ----------------- | ---- |
+| `blog-format.instructions.md` | `src/data/blog/**` | 博客文章frontmatter Schema、标签体系、Markdown正文规范与Slug命名约定。 |
+| `frontend-style.instructions.md` | `{src/styles/**,src/components/**,src/layouts/**}` | 前端样式约定，包括层叠样式表（Cascading Style Sheets, CSS）变量主题系统、Tailwind v4映射、暗色模式与排版布局约定。 |
 
----
+这两份规范没有放在面向人类阅读的`docs/`目录，而是放在`.github/instructions/`下并采用`*.instructions.md`命名，是因为这是GitHub Copilot的**自动发现约定**：Copilot会解析文件头部frontmatter中的`applyTo`路径通配符（例如`src/data/blog/**`或`{src/styles/**,src/components/**,src/layouts/**}`），当会话涉及匹配路径的文件时自动将对应规范注入模型上下文；相比之下，`docs/`里的文档只是被动的人类说明文档，不会被Copilot按文件路径自动挂载。
 
-##### `agents/` — GitHub Copilot 自定义 Agent
-
-| 文件                 | 说明                                                         |
-| -------------------- | ------------------------------------------------------------ |
-| `blog-lint.agent.md` | 定义一个专门用于博客文章格式检查的 Copilot Agent，可自动校验 frontmatter、标签、Markdown 规范等。 |
-| `blog-memory.md`     | 存储博客相关的上下文记忆（如已有标签体系、文章约定等），供 Agent 在后续任务中复用。 |
-
----
-
-##### `instructions/` — GitHub Copilot 自定义指令
-
-| 文件                             | 适用范围                                               | 说明                                                         |
-| -------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| `blog-format.instructions.md`    | `src/data/blog/**`                                     | 博客文章 frontmatter Schema、标签体系、Markdown 正文规范及 Slug 命名约定。 |
-| `frontend-style.instructions.md` | `src/styles/**`、`src/components/**`、`src/layouts/**` | 前端样式约定，包括 CSS 变量主题系统、Tailwind v4 映射、暗色模式、排版规则和布局约定。 |
-
----
+当时这套原型的执行链路如下：
 
 ```text
 用户输入
@@ -200,296 +181,98 @@ Agent 读取 blog-memory.md + src/content.config.ts
 若内容变化 → 更新 blog-memory.md（持久化状态）
 ```
 
-这里实际上只是自动增加了上下文，利用大模型深度推理（Think）去分支任务。并且文档归档的页十分不规范，暴露的问题如下：
+##### 从早期原型到独立Blog Agent的两阶段演进
 
-1. 每个文档的职责不明确，导致大量token浪费，难以维护
-2. 文档更新过于随机，完全交由Copilot自身的Schema / Policy处理，
+1. **早期Copilot原型的问题**：它本质上只是一个被动拼装上下文的提示词规则层，并没有独立于编辑器会话之外的确定性校验与运行循环；同时缺少Git钩子（Hook）与持续集成（Continuous Integration, CI）门禁，导致规则无法在提交前强制生效；更关键的是，记忆文件`blog-memory.md`全靠大模型自由改写整份Markdown文档，不仅每次读写消耗大量Token，而且状态极易漂移（甚至连`blog-lint.agent.md`自身的工具声明与约束说明都容易出现不同步）。
+2. **后续演进（本博客当前独立的TypeScript Blog Agent，[`src/agent/`](https://github.com/Deepcity/deepcity.github.io/tree/main/src/agent)）**：为了解决上述痛点，后续我将博客Agent从Copilot提示词配置抽离为独立的TypeScript程序系统，按职责拆分为多层协作：
+   - **确定性硬校验（`src/agent/core/checks.ts`）**：把frontmatter字段、标签与Markdown硬规则下沉为纯代码校验，不靠模型“自觉遵守”；
+   - **轻量知识图谱（`src/agent/core/knowledge.ts`）**：统一维护全站文章关联映射（`map.json`）与人工覆写规则（`overrides.yml`）；
+   - **结构化JSON（JavaScript Object Notation）持久记忆（`src/agent/memory/memory-store.ts`）**：用结构化JSON替代自由文本Markdown记忆，消除状态漂移与无谓Token开销；
+   - **构建期静态Sidecar分析（`src/agent/core/analyzer.ts`、`src/agent/core/home-panel.ts`）**：调用Gemini按内容哈希增量生成文章评审与首页导览的静态JSON侧栏数据；
+   - **本地Hook与CI只读门禁**：通过`lefthook`在`pre-commit` / `pre-push`自动执行代码检查、单元测试与变更文章严格校验，并在CI中通过`./agent --all --mode ci`执行不调用大模型、不写文件的只读新鲜度门禁。
 
-To summarized: 这里实现的不是完整的Agent，而是Agent的“小脑”，仅仅存放了部分Instruction, Skill, Memory，根本没有搭建honk等体系，也没有实现整体Agent的自更新。
+#### 案例二：Gemini-Tuxun-Agent（带工具循环与自反思的状态机）
 
-#### Gemini-Tuxun-Agent
+通过Claude 4.6 vibe coding完成的Gemini图寻定位Agent：[Deepcity/Gemini-Tuxun-Agent](https://github.com/Deepcity/Gemini-Tuxun-Agent)。
 
-通过claude4.6 vibe coding的Gemini图寻Agent
+相比案例一的规则原型，这个项目已经具备完整的Agent状态机雏形：它接收一张或多张街景截图（以及可选的文字提示，例如`--hint "在国内"`），让Gemini提取路牌、建筑、植被等地理线索，再通过Google Maps API工具（`geocode`、`reverse_geocode`、`search_places`、`street_view`、`roads`）多轮验证候选地点，最终输出结构化的经纬度、地区信息与置信度。
 
-[Deepcity/Gemini-Tuxun-Agent: Gemini with gog For tuxun.fun](https://github.com/Deepcity/Gemini-Tuxun-Agent)
-
-这个Agent勉强有一些架构设计，下面贴一下agnet.py，仅供参考
+完整实现见仓库中的`agent.py`，以下提炼出最核心的循环骨架（省略命令行参数解析、图片读取与异常捕获等样板代码），重点展示三个关键机制——**工具执行与结果回填**、**多轮状态机与低置信度自反思**、以及**无工具兜底总结轮**：
 
 ```py
-#!/usr/bin/env python3
-"""Gemini Tuxun GeoGuessr Agent — 主入口."""
-
-import argparse
-import json
-import pathlib
-import re
-import sys
-
-from google import genai
-from google.genai import types
-
-import config
-from prompts import SYSTEM_PROMPT, USER_PROMPT_TEMPLATE, REFLECTION_PROMPT
-from tools.google_maps import ALL_TOOLS, TOOL_DISPATCH
-
-# ── 图片加载 ───────────────────────────────────────────────────────────────
-
-SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
-
-
-def load_images(path: str) -> list[types.Part]:
-    """从文件或文件夹加载图片，返回 Gemini Part 列表."""
-    p = pathlib.Path(path)
-    if p.is_file():
-        files = [p]
-    elif p.is_dir():
-        files = sorted(
-            f for f in p.iterdir() if f.suffix.lower() in SUPPORTED_EXTENSIONS
-        )
-    else:
-        sys.exit(f"路径不存在: {path}")
-
-    if not files:
-        sys.exit(f"未找到支持的图片文件: {path}")
-
-    parts = []
-    for f in files:
-        mime = f"image/{f.suffix.lstrip('.').lower()}"
-        if mime == "image/jpg":
-            mime = "image/jpeg"
-        parts.append(types.Part.from_bytes(data=f.read_bytes(), mime_type=mime))
-        print(f"  已加载图片: {f.name}")
-    return parts
-
-
-# ── 工具调用分发 ──────────────────────────────────────────────────────────
-
 def dispatch_tool_call(function_call: types.FunctionCall) -> types.Part:
-    """执行单个工具调用并返回 FunctionResponse Part."""
-    name = function_call.name
-    args = dict(function_call.args) if function_call.args else {}
-    print(f"  🔧 调用工具: {name}({args})")
-
+    """执行单个工具调用，并将结果封装为 FunctionResponse 回填上下文."""
+    name, args = function_call.name, dict(function_call.args or {})
     func = TOOL_DISPATCH.get(name)
-    if func is None:
-        result = {"error": f"未知工具: {name}"}
-    else:
-        try:
-            result = func(**args)
-        except Exception as e:
-            result = {"error": f"工具调用失败: {e}"}
-
-    print(f"  📎 结果: {json.dumps(result, ensure_ascii=False)[:200]}")
+    result = func(**args) if func else {"error": f"未知工具: {name}"}
     return types.Part.from_function_response(name=name, response=result)
 
-
-# ── 提取最终 JSON ─────────────────────────────────────────────────────────
-
-def extract_json_result(text: str) -> dict | None:
-    """尝试从模型回复中提取 JSON 结果."""
-    # 匹配 ```json ... ``` 代码块
-    m = re.search(r"```json\s*(\{.*?\})\s*```", text, re.DOTALL)
-    if m:
-        try:
-            return json.loads(m.group(1))
-        except json.JSONDecodeError:
-            pass
-    # 匹配裸 JSON
-    m = re.search(r'\{\s*"lat"\s*:', text)
-    if m:
-        start = m.start()
-        depth = 0
-        for i, ch in enumerate(text[start:], start):
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    try:
-                        return json.loads(text[start : i + 1])
-                    except json.JSONDecodeError:
-                        break
-    return None
-
-
-# ── Agent 主循环 ──────────────────────────────────────────────────────────
-
 def run_agent(image_path: str, hint: str = "") -> dict:
-    """运行 Agent：图片分析 → 工具验证循环 → 输出坐标."""
-
-    client = genai.Client(api_key=config.GEMINI_API_KEY)
-
-    # 加载图片
-    print(f"\n{'='*60}")
-    print("📷 加载图片...")
-    image_parts = load_images(image_path)
-
-    # 构建初始用户消息
-    hint_text = f"提示信息：{hint}" if hint else "无额外提示。"
-    user_text = USER_PROMPT_TEMPLATE.format(hint=hint_text)
-
-    contents: list[types.Content] = [
-        types.Content(
-            role="user",
-            parts=image_parts + [types.Part.from_text(text=user_text)],
-        )
-    ]
-
-    generate_config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        tools=ALL_TOOLS,
-        temperature=0.2,
-    )
-
-    print(f"\n{'='*60}")
-    print("🧠 Agent 开始分析...")
-    print(f"{'='*60}\n")
-
+    contents = [types.Content(role="user", parts=load_images(image_path) + [user_part])]
     final_result = None
 
     for round_num in range(1, config.MAX_TOOL_ROUNDS + 1):
-        print(f"── 第 {round_num} 轮 ──")
-
         response = client.models.generate_content(
-            model=config.MODEL_NAME,
-            contents=contents,
-            config=generate_config,
+            model=config.MODEL_NAME, contents=contents, config=generate_config
         )
-
-        # 收集模型回复中的所有 parts
-        model_parts = []
-        tool_calls = []
-
-        for candidate in response.candidates:
-            for part in candidate.content.parts:
-                model_parts.append(part)
-                if part.function_call:
-                    tool_calls.append(part.function_call)
-                if part.text:
-                    print(part.text)
-
-        # 将模型回复加入历史
+        model_parts = [p for c in response.candidates for p in c.content.parts]
+        tool_calls = [p.function_call for p in model_parts if p.function_call]
         contents.append(types.Content(role="model", parts=model_parts))
 
-        # 如果有工具调用，执行并继续循环
+        # 1. 有工具调用：本地执行后以 user 角色回填 FunctionResponse，继续下一轮
         if tool_calls:
-            tool_response_parts = [
-                dispatch_tool_call(fc) for fc in tool_calls
-            ]
-            contents.append(
-                types.Content(role="user", parts=tool_response_parts)
-            )
+            tool_parts = [dispatch_tool_call(fc) for fc in tool_calls]
+            contents.append(types.Content(role="user", parts=tool_parts))
             continue
 
-        # 没有工具调用 — 尝试提取结果
-        full_text = response.text or ""
-        result = extract_json_result(full_text)
-
+        # 2. 无工具调用：提取 JSON，若置信度低于阈值则注入 REFLECTION_PROMPT 触发自反思
+        result = extract_json_result(response.text or "")
         if result and result.get("lat") is not None:
-            confidence = result.get("confidence", 0)
-            # 低置信度 → 触发自我反思
-            if confidence < config.CONFIDENCE_THRESHOLD and round_num < config.MAX_TOOL_ROUNDS:
-                print(f"\n⚠️ 置信度 {confidence} < {config.CONFIDENCE_THRESHOLD}，触发自我反思...\n")
-                contents.append(
-                    types.Content(
-                        role="user",
-                        parts=[types.Part.from_text(text=REFLECTION_PROMPT)],
-                    )
-                )
+            if result.get("confidence", 0) < config.CONFIDENCE_THRESHOLD and round_num < config.MAX_TOOL_ROUNDS:
+                contents.append(types.Content(role="user", parts=[types.Part.from_text(text=REFLECTION_PROMPT)]))
                 continue
             final_result = result
             break
-        else:
-            # 模型没输出 JSON 也没调用工具 — 提示输出
-            if round_num < config.MAX_TOOL_ROUNDS:
-                contents.append(
-                    types.Content(
-                        role="user",
-                        parts=[
-                            types.Part.from_text(
-                                text="请根据以上分析，输出最终的 JSON 结果（包含 lat, lng, country, region, detail, confidence, reasoning）。"
-                            )
-                        ],
-                    )
-                )
-                continue
-            break
+        elif round_num < config.MAX_TOOL_ROUNDS:
+            contents.append(types.Content(role="user", parts=[types.Part.from_text(text="请输出最终 JSON 结果。")]))
 
-    # 循环结束仍无结果 — 追加一次最终生成调用
+    # 3. 兜底总结轮：去掉 tools 配置，强制模型收敛并输出最终 JSON
     if final_result is None:
-        print("── 最终总结轮 ──")
-        contents.append(
-            types.Content(
-                role="user",
-                parts=[
-                    types.Part.from_text(
-                        text="请根据以上所有分析和工具验证结果，直接输出最终的 JSON 结果（包含 lat, lng, country, region, detail, confidence, reasoning）。不要再调用任何工具。"
-                    )
-                ],
-            )
-        )
-        response = client.models.generate_content(
-            model=config.MODEL_NAME,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.2,
-            ),
-        )
-        if response.text:
-            print(response.text)
-            final_result = extract_json_result(response.text)
-
-    if final_result is None:
-        print("\n❌ Agent 未能输出有效结果。")
-        final_result = {"error": "未能生成有效的坐标结果"}
-
-    print(f"\n{'='*60}")
-    print("🎯 最终结果:")
-    print(json.dumps(final_result, ensure_ascii=False, indent=2))
-    print(f"{'='*60}\n")
-    return final_result
-
-
-# ── CLI 入口 ──────────────────────────────────────────────────────────────
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Gemini Tuxun GeoGuessr Agent — 街景截图地理定位"
-    )
-    parser.add_argument(
-        "image_path",
-        help="图片文件路径或包含多张图片的文件夹路径",
-    )
-    parser.add_argument(
-        "--hint",
-        default="",
-        help='额外提示信息，例如 "在国内" 或 "东南亚"',
-    )
-    parser.add_argument(
-        "--output",
-        "-o",
-        default="",
-        help="输出 JSON 结果到文件（可选）",
-    )
-    args = parser.parse_args()
-
-    result = run_agent(args.image_path, args.hint)
-
-    if args.output:
-        out_path = pathlib.Path(args.output)
-        out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"结果已保存到: {out_path}")
-
-
-if __name__ == "__main__":
-    main()
-
+        contents.append(types.Content(role="user", parts=[types.Part.from_text(text="请直接输出最终 JSON，不要再调用工具。")]))
+        response = client.models.generate_content(model=config.MODEL_NAME, contents=contents, config=no_tool_config)
+        final_result = extract_json_result(response.text or "")
+    return final_result or {"error": "未能生成有效的坐标结果"}
 ```
 
-这个脚本基本上就是一个与LLM交互的中间层。
+##### 执行轨迹与输出示例
 
-## Get Started: Basic Knowledge
+运行`python agent.py screenshot.png --hint "在国内" -o result.json`时，终端会按轮次打印状态机推进过程：
+
+```text
+📷 加载图片... -> 🧠 Agent 开始分析...
+  ── 第 1 轮 ──  提取截图线索 → 🔧 调用工具: search_places / geocode → 📎 回填结果
+  ── 第 2 轮 ──  结合返回坐标交叉验证（若 confidence < 阈值，打印 ⚠️ 触发自我反思并追加 REFLECTION_PROMPT）
+  ── 最终总结轮（如需兜底）──  移除 tools 权限，收敛出最终坐标 JSON
+🎯 最终结果
+```
+
+仓库[`README.md`](https://github.com/Deepcity/Gemini-Tuxun-Agent/blob/main/README.md)给出的标准JSON输出示例如下（实际运行中可按需将终端日志或图寻落点截图补充于此）：
+
+```json
+{
+  "lat": 39.9042,
+  "lng": 116.4074,
+  "country": "中国",
+  "region": "北京市",
+  "detail": "天安门广场附近",
+  "confidence": 85,
+  "reasoning": "路牌显示中文、蓝底白字路牌风格为中国国道标准..."
+}
+```
+
+可以看到，`agent.py`本身并不做地理推理，它扮演的正是前文提到的**Orchestrator / Tool Runtime中间层**：一方面把工具返回结果以`role="user"`回填进`contents`上下文，另一方面用循环上限、置信度阈值与无工具兜底轮控制大模型的收敛边界。
+
+## Gemini API核心能力拆解
 
 ### SDK（Software Development Kit）Details
 
@@ -527,13 +310,30 @@ response = chat.send_message("Write a function that checks if a year is a leap y
 Markdown(response.text)
 ```
 
+> [!note] 运行输出（`gemini-3.1-flash-lite`）
+>
+> 模型首先给出闰年判定规则（能被4整除、但不能被100整除，除非能被400整除），随后分别提供了Python、JavaScript、Java与C++实现：
+>
+> - **Python**：`def is_leap_year(year): return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)`（并附带`2000 -> True`、`1900 -> False`、`2024 -> True`测试示例）。
+> - **JavaScript / Java / C++**：同样以`isLeapYear(year)`实现，并逐条拆解`year % 4 == 0`、`year % 100 != 0`与`year % 400 == 0`三条逻辑分支。
+
 #### Save and resume a chat
 
-Python SDK 中的大多数对象都实现为 Pydantic 模型。由于 Pydantic 具有用于序列化和反序列化对象的多项功能，因此您可以使用它们进行持久化
+Python SDK中的大多数对象都实现为Pydantic模型。由于Pydantic具备完整的序列化与反序列化能力，可以配合`TypeAdapter`将多轮对话历史持久化为JSON并随时恢复。
 
 > [Models - Pydantic Validation](https://docs.pydantic.dev/latest/concepts/models/)
 
 ```py
+from pydantic import TypeAdapter
+
+# Chat history is a list of Content objects. A TypeAdapter can convert to and from
+# these Pydantic types.
+history_adapter = TypeAdapter(list[types.Content])
+
+# Use the chat object from the previous section and serialize it to JSON.
+chat_history = chat.get_history()
+json_history = history_adapter.dump_json(chat_history)
+
 # Convert the JSON back to the Pydantic schema.
 history = history_adapter.validate_json(json_history)
 
@@ -548,9 +348,16 @@ response = new_chat.send_message("What was the name of the function again?")
 Markdown(response.text)
 ```
 
-#### Structure Output
+> [!note] 运行输出（`gemini-3.1-flash-lite`）
+>
+> 序列化首轮2条消息（`user` + `model`）得到`2,851`字节JSON，反序列化恢复至`new_chat`后提问，模型准确回忆出上一轮的函数名：
+>
+> - *In the examples I provided, I named the function **`is_leap_year`** (or `isLeapYear` in camelCase, which is standard for JavaScript/Java).*
+> - 并列出各语言对应名称：**Python** `is_leap_year`，**JavaScript / Java / C++** `isLeapYear`。
 
-格式化输出，这部分一版用于自动化，子代理等部分
+#### Structured Output
+
+格式化输出，这部分一般用于自动化与子代理等场景。
 
 ```py
 from pydantic import BaseModel
@@ -573,6 +380,14 @@ response = client.models.generate_content(
 print(json.dumps(json.loads(response.text), indent=4))
 ```
 
+> [!note] 运行输出（`gemini-3.1-flash-lite`）
+>
+> 返回结果严格满足`Recipe`的Pydantic Schema，反序列化后的JSON字段如下：
+>
+> - **`recipe_name`**：`"Classic Chocolate Chip Cookies"`
+> - **`recipe_description`**：`"A timeless recipe for chewy, buttery chocolate chip cookies with crisp edges and soft centers."`
+> - **`recipe_ingredients`**（共9项）：`"1 cup unsalted butter, softened"`、`"3/4 cup granulated sugar"`、`"3/4 cup packed brown sugar"`、`"2 large eggs"`、`"1 teaspoon vanilla extract"`、`"2 1/4 cups all-purpose flour"`、`"1 teaspoon baking soda"`、`"1/2 teaspoon salt"`、`"2 cups semi-sweet chocolate chips"`。
+
 #### Generate content stream
 
 内容流，这部分一般与直接交互的部分相关
@@ -585,9 +400,20 @@ for chunk in client.models.generate_content_stream(
   print(chunk.text, end="")
 ```
 
+> [!note] 运行输出（`gemini-3.1-flash-lite`）
+>
+> 响应共分**41个chunk**流式到达，终端逐片段实时拼接出一篇关于废品场机器人Unit 734（"Seven"）与寄居废料壳的发光小螃蟹（"Click"）建立友谊的短篇故事：
+>
+> - **开篇片段**：*Unit 734, known to itself simply as "Seven," lived in the Silence... Seven’s directive was simple: Sort. Stack. Salvage. It had been doing this for eighty-two years.*
+> - **结尾收束**：沙尘暴降温夜里Seven绕过自身功耗限制为Click取暖，指令从*Sort. Stack. Salvage.*变为*Protect.*，首次进入休眠状态。
+
 #### Send asynchronous requests
 
-如题，仅仅只是异步方法。
+`google-genai` SDK通过`client.aio`暴露了与同步接口对应的异步方法（如`client.aio.models.generate_content`），适合高并发输入/输出（Input/Output, I/O）请求以及与`asyncio`事件循环协同（下文MCP调用示例中也会直接用到`client.aio`）。相关参考文档如下：
+
+- [Google Gemini API Cookbook — Get Started（Send asynchronous requests）](https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started.ipynb)
+- [Google Gen AI Python SDK — `client.aio`异步调用说明](https://github.com/googleapis/python-genai#generate-content-asynchronous-non-streaming)
+- [Python官方`asyncio`文档](https://docs.python.org/3/library/asyncio.html)
 
 ### Grounding
 
@@ -613,6 +439,13 @@ print(f"Search Pages: {', '.join([site.web.title for site in response.candidates
 
 display(HTML(response.candidates[0].grounding_metadata.search_entry_point.rendered_content))
 ```
+
+> [!note] 运行输出（`gemini-3.1-flash-lite`，2026年12月实测）
+>
+> - **Response**：The current Magic: The Gathering World Champion is **Stefan Schütz**. He won the title at the Magic World Championship 32, held in Atlanta, Georgia, in November 2026, where he defeated Eduardo Sajgalik with a 3–0 sweep in the finals.（注：2026年3月原Colab运行该单元时，搜索返回的是当时的卫冕冠军**Seth Manfield**，体现了在线搜索接地对时效信息的实时更新。）
+> - **Search Query**：`['current Magic the Gathering world champion']`
+> - **Search Pages**：`magic.gg, polkastarter.com, youtube.com`
+> - **Search Entry Point**：同时返回Google Search推荐跳转超文本标记语言（HyperText Markup Language, HTML）组件（4,504字符）。
 
 #### Google Maps
 
@@ -642,7 +475,18 @@ response = client.models.generate_content(
 display(Markdown(f"### Response\n {response.text}"))
 ```
 
-这里只能用2.5，最新的模型好像不支持map grounding.
+2026年3月预览期测试时该能力仅在`gemini-2.5-flash`上可用；截至2026年12月复测，除`gemini-2.5-flash`外，正式版`gemini-3.1-flash-lite`与`gemini-helium`也均已支持Maps Grounding。
+
+> [!note] 运行输出（Columbus Circle周边，`gemini-2.5-flash` / `gemini-3.1-flash-lite`实测）
+>
+> 以纽约Columbus Circle（`40.7680797, -73.9818957`）为圆心检索步行20分钟内的flat white咖啡馆，模型结合Google Maps商家数据与评价（返回15条Maps接地片段）推荐了如下地点：
+>
+> - **Bird & Branch Coffee Roasters**（359 W 45th St）：以细腻奶泡与精品特调见长，flat white口碑稳定。
+> - **Ground Central Coffee Company**（888 8th Ave）：环境舒适，提供顺滑flat white与多种植物奶选项。
+> - **Masseria Caffè**（891 9th Ave）：意式咖啡馆，浓缩咖啡与flat white评价可靠。
+> - **Down Under Coffee**（1000 8th Ave）：澳式风格咖啡店，flat white为主打并配有烘焙点心。
+>
+> 同题在`gemini-3.1-flash-lite`（返回4家咖啡馆与13条Maps片段，含**Weill Café**）及`gemini-helium`（返回6家含评分与营业时间的咖啡馆及6条Maps片段）上均正常返回接地结果。
 
 #### URL Context
 
@@ -663,6 +507,14 @@ response = client.models.generate_content(
 
 display(Markdown(response.text))
 ```
+
+> [!note] 运行输出（YouTube视频总结，`gemini-3.1-flash-lite`）
+>
+> 模型直接解析Google I/O 2025主题演讲视频，归纳出核心发布内容：
+>
+> - **模型更新**：**Gemini 2.5 Pro**（引入Deep Think深度思考能力，强化编码与学习场景）与高效主力模型**Gemini 2.5 Flash**。
+> - **Agent与搜索**：Gemini应用推出多步执行**Agent Mode**；Google Search引入**AI Mode**；**Gemini Live**支持摄像头与屏幕共享，**Project Astra**升级语音、记忆与电脑控制能力。
+> - **创意与硬件**：推出图像模型**Imagen 4**、原生音画视频模型**Veo 3**、AI影视创作工具**Flow**以及**Android XR**智能眼镜计划。
 
 同样的网站内容也是ok的
 
@@ -689,6 +541,14 @@ response = client.models.generate_content(
 
 display(Markdown(response.text))
 ```
+
+> [!note] 运行输出（双网页食谱对比，`gemini-3.1-flash-lite`）
+>
+> 查看`url_context_metadata`可见：`food.com`页面抓取成功（`URL_RETRIEVAL_STATUS_SUCCESS`），而`allrecipes.com`返回抓取失败（`URL_RETRIEVAL_STATUS_ERROR`，2026年3月原Colab运行亦如此）。因此模型基于实抓的Food.com食谱与对Allrecipes经典做法的既有知识给出对比：
+>
+> - **增稠方式**：Food.com版本需另起锅用6汤匙黄油与2/3杯面粉炒制面糊（roux）再并入汤锅；Allrecipes版本通常在单锅内直接炒洋葱并混合奶液成糊。
+> - **口感与乳制品**：Food.com保留整朵西兰花颗粒感并使用half-and-half；Allrecipes更偏顺滑浓稠，常用牛奶或淡奶油。
+> - **可扩展性**：Food.com食谱偏基础底汤，评论常建议额外加入切达芝士或培根碎；Allrecipes定位更偏向一步到位的浓郁浓汤。
 
 ### Function calling
 
@@ -749,32 +609,22 @@ FunctionCall(
 
 #### Function calling with MCP
 
-Google在这里可以强调这里可以使用MCP，这里没有给出例子，但我这里给出一个MCP调用，以下是我用到的MCP。
+上面通过手写`types.FunctionDeclaration`注册工具适合单个简单函数，但一旦接入大量外部服务或跨多个模型客户端复用，为每个客户端重复编写工具Schema与调用适配层就难以维护。为此，`google-genai` SDK支持直接把模型上下文协议（Model Context Protocol, MCP）的`ClientSession`传入`tools=[session]`，由SDK自动发现远端工具定义并处理工具调用。
 
-> 写到这里发现没有给出MCP的定义，Skill与Tools都很好理解，但MCP（Model Context Protocol）?
->
-> The Model Context Protocol is an open source project run by Anthropic, PBC. and open to contributions from the entire community.
->
-> The MCP protocol currently defines two standard transport mechanisms for client-server communication:
->
-> - stdio, communication over standard in and standard out
-> - streamable HTTP
->
-> 这里不过多赘述
+**什么是MCP，它解决什么问题？** MCP是由Anthropic发起并面向社区开源的客户端-服务端标准协议，用于统一大模型应用与外部数据源、工具之间的接入方式。服务端通过标准接口对外暴露三类原语——可执行动作的`Tools`、可读上下文的`Resources`以及复用模板的`Prompts`，客户端无需关心底层实现即可即插即用，从而避免多客户端与多服务之间的重复胶水开发。协议目前定义了两种标准传输方式：面向本地进程通信的标准输入输出（Standard Input/Output, stdio），以及面向网络服务的流式超文本传输协议（Streamable Hypertext Transfer Protocol, Streamable HTTP）。
 
-这个MCP来自微软[MCP beginning](https://github.com/microsoft/mcp-for-beginners?tab=readme-ov-file)中的一个链接到的[mcp python SDK](https://github.com/modelcontextprotocol/python-sdk)
+下面基于微软[MCP for Beginners](https://github.com/microsoft/mcp-for-beginners?tab=readme-ov-file)引用的官方[MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)，搭建一个最小可运行的本地MCP服务端示例。先用`uv`初始化一个名为`mcp-server-demo`的本地Python项目并安装`mcp[cli]`依赖，用来承载官方快速上手脚本`fastmcp_quickstart.py`（上游仓库路径为`examples/snippets/servers/fastmcp_quickstart.py`）。该脚本会在本地`http://127.0.0.1:8000/mcp`暴露一个仅接受整数参数的加法工具`add(a: int, b: int)`、一个动态问候资源`greeting://{name}`以及一个问候提示词模板`greet_user`。
 
-终端命令如下
+将下文代码保存为`mcp-server-demo/fastmcp_quickstart.py`后，按如下命令初始化并启动服务：
 
 ```shell
 uv init mcp-server-demo
 cd mcp-server-demo
 uv add "mcp[cli]"
-pip install "mcp[cli]"
-uv run --with mcp examples/snippets/servers/fastmcp_quickstart.py
+uv run fastmcp_quickstart.py
 ```
 
-`examples/snippets/servers/fastmcp_quickstart.py`文件内容如下：
+`fastmcp_quickstart.py`文件内容如下：
 
 ```python
 """
@@ -870,14 +720,16 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-在mcp服务启动时直接调用这份脚本即可调用add tool
+在MCP服务启动后直接运行这份脚本，即可通过Gemini调用`add`工具：
 
-> MCP tools: ['add']
-> add 工具只接受整数，无法计算 9.9 + 9.11。
+> [!note] 运行输出
+>
+> - `MCP tools: ['add']`
+> - `add 工具只接受整数，无法计算 9.9 + 9.11。`
 
-当然可以更改contents，改成整数就正确了。这里演示一个错的可以观察大模型如何处理。
+当然可以把`contents`里的数字改成整数来得到正常结果；这里特意传入浮点数，正是为了观察Schema校验与大模型如何配合处理非法参数。
 
-在**MCP Inspector**中查看tools Output schema可见
+在**MCP Inspector**中查看`add`工具的Output Schema可见：
 
 ```json
 {
@@ -895,25 +747,12 @@ if __name__ == "__main__":
 }
 ```
 
-输入a: 1, b: 1可见输出为
+在Inspector中手动测试不同输入时，返回对比非常直观：
 
-```json
-{
-  "result": 2
-}
-```
-
-当输出与大模型相同的参数，返回的是
-
-```json
-Error executing tool add: 2 validation errors for addArguments
-a
-  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=9.9, input_type=float]
-    For further information visit https://errors.pydantic.dev/2.12/v/int_from_float
-b
-  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=9.11, input_type=float]
-    For further information visit https://errors.pydantic.dev/2.12/v/int_from_float
-```
+> [!note] 运行输出（MCP Inspector实测）
+>
+> - **合法整数输入（`a=1, b=1`）**：返回`{"result": 2}`。
+> - **非法浮点输入（`a=9.9, b=9.11`）**：直接被服务端Pydantic参数校验拦截——`Error executing tool add: 2 validation errors for addArguments`（字段`a`与`b`均触发`int_from_float`错误：`Input should be a valid integer, got a number with a fractional part`）。
 
 可见大模型在其中的角色。而MCP不仅仅在于对大模型已有能力的精确重放，而且在于扩展大模型的智能边界。不过涉及到的MCP更为复杂。
 
@@ -926,6 +765,10 @@ b
 更多function call详见[cookbook/quickstarts/Function_calling.ipynb at 74f3def60c36464a6d7e6a6c039c882436831480 · google-gemini/cookbook](https://github.com/google-gemini/cookbook/blob/74f3def60c36464a6d7e6a6c039c882436831480/quickstarts/Function_calling.ipynb)
 
 ### Code execution
+
+在请求配置中启用`ToolCodeExecution`工具后，Gemini不再仅靠纯自回归预测直接“心算”答案，而是可以在Google托管的Python沙箱环境中自动编写并执行代码，再根据实际运行结果生成最终回复。这类能力特别适合解决大模型纯文本推理容易出错的精确计算、字符统计（例如经典问题：数出`strawberry`里有几个字母`r`）以及数据处理与绘图任务。
+
+下面代码开启代码执行工具后，按顺序遍历响应中的各个`part`，分别渲染四种不同类型的返回片段：`part.text`（模型的说明与最终结论）、`part.executable_code`（模型生成的Python脚本源码）、`part.code_execution_result`（沙箱实际执行的标准输出）以及`part.inline_data`（脚本生成的图表等内联二进制图像数据）：
 
 ```py
 from IPython.display import Image, Markdown, Code, HTML
@@ -951,28 +794,11 @@ for part in response.candidates[0].content.parts:
   display(Markdown("---"))
 ```
 
-以下是输出内容
-
-```shell
-word = "strawberry"
-count = word.lower().count('r')
-print(f"The word is: {word}")
-print(f"The number of 'r's is: {count}")
-
-The word is: strawberry
-The number of 'r's is: 3
-
-There are 3 letter "r"s in the word "strawberry".
-Here is the script used to verify this:
-word = "strawberry"
-count = word.lower().count('r')
-print(f"The word is: {word}")
-print(f"The number of 'r's is: {count}")
-Output:
-
-The word is: strawberry
-The number of 'r's is: 3
-```
+> [!note] 运行输出
+>
+> - **沙箱生成并执行的脚本（`executable_code`）**：定义`word = "strawberry"`，调用`count = word.lower().count('r')`并打印单词与计数结果。
+> - **沙箱标准输出（`code_execution_result`）**：`The word is: strawberry` / `The number of 'r's is: 3`。
+> - **模型最终回答（`text`）**：*There are 3 letter "r"s in the word "strawberry".*（并附上用于验证的脚本与上述输出）。
 
 ![Gemini Code Execution 返回脚本执行结果的界面截图](https://files.seeusercontent.com/2026/03/14/7gFr/20260314162006.png)
 
@@ -1203,41 +1029,36 @@ A: **计算机的大多数问题都可以通过加一个中间层解决。**这�
 
 ---
 
-这里由引入了一个问题：模型怎么“知道”什么时候该调用工具？
+这里又引入了一个核心问题：**模型到底是怎么“知道”什么时候该直接回答、什么时候该调用工具的？工程上除了“多写提示词”，到底有没有硬约束？**
 
-在 function calling 场景下，它会受到非常强的约束，主要来自四种东西：
+答案需要拆成**软引导**与**硬约束**两层来看：
 
-1. 系统提示词 / 开发者提示词
-2. 工具描述（tool schema）
-3. 输出格式约束
-4. 多轮闭环
+**1. 软引导：后训练工具调用能力 + 四类上下文信号**
 
-但实际上这里有对大模型做限制吗，或者说我们有实际给出硬性条件，让它在回答与调用Skill之间二选一吗？
+现代大模型在后训练阶段已经专门针对工具调用做过大量指令微调与强化学习，使其学会把“自身知识不足或需要外部动作”的意图映射为结构化工具调用；在此基础上，请求上下文中的四类信号共同引导它做决策：
 
-并不行。
+1. **系统提示词 / 开发者提示词**：明确任务边界与触发规则（例如“涉及实时天气或地点核验时，必须先调用对应工具，不得凭空猜测”）；
+2. **工具描述（Tool Schema）**：每个工具的名称、用途说明、参数名与字段描述都会拼接进上下文，模型据此判断“当前诉求与哪个工具的语义最匹配”以及该如何填参；
+3. **结构化输出协议**：接口约定工具调用专用的结构化消息格式，将“自然语言回复”与“发起函数调用”在表示形式上清晰区分开；
+4. **多轮闭环反馈**：工具执行结果（或参数报错信息）会持续回填进历史上下文，使模型能基于已获取的外部事实决定继续调用下一个工具，还是收敛为最终自然语言回答。
 
-实际上这里没有给定大模型任何限制，无论是人还是程序与大模型交互的方式都只有一种，至少目前只有一种——增加上下文。
+**2. 硬约束：解码期受限解码 + 运行时外层拦截**
 
-我们所做的所有操作都只是不断填补大模型的上下文，期望大模型做出正确的选择
+认为“与模型交互只能靠拼上下文、不存在任何硬限制”其实并不准确。在真实API工程体系中，至少存在两道硬边界（再配合采样参数收敛随机性）：
 
-为了一个合法的Function call所做的事情包括
-
-1. 及其明确的RULEs，涉及某类诉求，例如查询气温，必须调用天气API
-2. 用 schema 验证参数，并且往大模型的上下文填充要求，或干脆拒绝执行
-3. 强制 tool choice。与第三个类似，但此时大模型所作的回应进一步被Schema / Policy拒绝
-4. 直接降低temperature& top-p
+1. **推理层受限解码（Constrained Decoding）**：服务端在Token采样阶段可直接屏蔽不合法的候选Token，从输出空间上强制合规——例如通过`response_schema`强制输出符合指定JSON Schema，或通过`tool_config`配置强制工具选择模式（如Gemini的`FunctionCallingConfig(mode="ANY")`），强迫模型本轮必须从允许列表中发起工具调用而不能输出普通文本；
+2. **运行时外层校验与重试（Orchestrator / Policy）**：模型输出工具调用后，宿主程序仍需在执行前做确定性的Schema与权限校验；若参数缺失、类型非法或越权，编排层可直接拒绝执行并把结构化报错回填上下文触发重试或终止；
+3. **降低采样随机性**：在工具调度与结构化输出场景下调低`temperature`（如设为`0`或`0.2`）与`top_p`，进一步压缩尾部随机采样导致的格式偏移或误调用。
 
 ---
 
-Q： 抛开剂量谈毒性是无稽之谈，这样的架构似乎可能会导致大模型永远被Schema/Policy堵死。毕竟这些中间层并没有大模型的智慧。大模型对于Structured Output有多少指令遵循？当大模型对输出产生幻觉时应该怎么规范？
+Q：靠外层Schema / Policy层层把关，会不会反而把大模型“卡死”在反复报错与重试里？实际工程中，大模型对Structured Output的指令遵循度到底有多高？当输出依然出现结构漂移或语义幻觉时，又该如何拆解与评估？
 
-A: **格式遵从** ≠ **schema 遵从** ≠ **语义正确**
+A：要回答“会不会被校验层卡死”，首先要拆清三个不同层次的正确性：**格式合法** ≠ **Schema合规** ≠ **语义正确**。
 
-例如模型输出了合法 JSON，但缺字段；或者字段齐全但值语义上错了；又或者工具参数结构对了，但调用了不该调用的工具。这几类失败在工程上对应完全不同的解决方案。
+在真实生产环境中，这三类失败往往彼此独立、对应的工程解法也完全不同：模型可能输出了语法合法的JSON却缺少必填字段；也可能字段与类型完全通过Schema校验，但填进去的值本身存在事实幻觉；甚至参数结构完全合规，却选错了不该调用的工具。因此主流厂商都在显式区分“提示词层软约定”与“受限解码层强保证”——例如OpenAI已把`json_object`归为较旧方式，推荐优先使用绑定JSON Schema的`json_schema`（Structured Outputs）；Anthropic也将普通提示词技巧与保证Schema的Structured Outputs / Strict Tool Use明确区分。
 
-OpenAI 现在把 `json_object` 明确归为“较旧的 JSON 输出方式”，推荐优先用 `json_schema`；其 Structured Outputs 目标是让结果遵从给定 JSON Schema。Anthropic 也把“普通一致性技巧”和“保证 schema 的 structured outputs / strict tool use”明确区分开来。
-
-对于这个问题，我们通常观察**四个指标**：
+评估模型在结构化输出与工具调用中的真实可靠性时，通常将上述问题拆解为**四个核心指标**：
 
 **语法合法率**
  输出能否被解析为目标格式。
@@ -1257,7 +1078,7 @@ OpenAI 现在把 `json_object` 明确归为“较旧的 JSON 输出方式”，�
 
 如果想要测试现在AI的这四个指标，可以让AI vibe coding一个实验，也可以直接通过Gemini API运行下面的实验：
 
-[Deepcity/gemini_structured_output_benchmark: Structured Output envoluation with Gemini](https://github.com/Deepcity/gemini_structured_output_benchmark)
+[Deepcity/gemini_structured_output_benchmark: Structured Output evaluation with Gemini](https://github.com/Deepcity/gemini_structured_output_benchmark)
 
 对于Gemini-2.5-flash这个Schema、First-Pass、Final成功率结果大概是
 
@@ -1267,7 +1088,25 @@ OpenAI 现在把 `json_object` 明确归为“较旧的 JSON 输出方式”，�
 
 ![Gemini 3.1 Pro Preview 在结构化输出评测中的合规率图表](https://files.seeusercontent.com/2026/03/15/Cq8l/20260315151958.png)
 
-有些难以理解为什么通过后面几种方式的成功率反而比2.5要更低，可能是由于缓存、上下文导致的？这里就不仔细看原因了，我查看了一下这次运行的结果，有部分error_type为none，不知道输出中如何被Policy判断为错了，有些则确实存在很明显的错误。
+最初看到这组对比图时，很难理解为什么更强的`gemini-3.1-pro-preview`在后三种策略上的成功率反而远低于`gemini-2.5-flash`，甚至曾怀疑是缓存或上下文污染所致，且翻看运行日志时还会见到若干看似失败、但`error_type`为`null`的记录。后续对仓库中已提交的全部**264条原始日志**（`runs/demo`的132条`gemini-2.5-flash`记录与`runs/demo-3.1`的132条`gemini-3.1-pro-preview`记录）进行逐条复盘，并结合受控消融实验后，可以明确排除缓存与上下文干扰，根因集中在以下三个机制：
+
+1. **主因：思考token与最终输出共享`max_output_tokens=512`配额。** 该基准的命令行界面（Command-Line Interface, CLI）入口`cli.py`默认设置了`--max-output-tokens 512`，且未传入`thinking_config`。在Gemini API中，`max_output_tokens`同时约束内部思考token（`thoughts_token_count`）与最终可见输出token（`candidates_token_count`）之和。核查全部264条原始记录可知，真正的Schema校验失败（`schema_error`）与语义错误（`semantic_ok=False`）均为**0次**；`gemini-3.1-pro-preview`在`prompt_json`（18/18）、`structured_output`（15/15）与`repair_once`（15/15）上的全部失败均源自`finish_reason="MAX_TOKENS"`截断导致的`parse_error`（例如输出在`{"invoice_id":"INV-10`处被中途截断）。这是因为`gemini-3.1-pro-preview`默认思考更深，中位思考token高达**440–474**（最高**490**），在512配额下仅剩**7–48**个token留给JSON正文；而`gemini-2.5-flash`中位思考token仅**119–186**，只有最长的`action_plan`任务会撞上限。`repair_once`在17次修复中仍有15次失败（最终仅从48.5%微升至54.5%），也是因为二次修复请求沿用了同样的512上限，再次被思考token耗尽。
+2. **为何`function_call_any`反而达到90.9%（30/33）？** 一方面，工具调用路径下模型的思考开销显著更低：`gemini-3.1-pro-preview`在`function_call_any`上的中位思考token为**348**（文本JSON路径为440–474），在2026年12月的4096额度实测中，`gemini-4-neon`（146 vs 398/430）与`gemini-helium`（146 vs 519/467）同样呈现约**3倍**差距；另一方面，2026年3月日志显示，`mode="ANY"`下有**9条**触顶`MAX_TOKENS`的请求由服务端触发了内部续写补偿（`prompt_token_count`精准增加**487–490**、累计思考token升至**542–852**），最终仍返回了完整合法的函数调用，仅输出最长的`action_plan`（`plan_002`）触发`MALFORMED_FUNCTION_CALL`（记为`missing_function_call`）。
+3. **为何日志中会出现`error_type: null`却像失败样本？** 全部264条原始记录中，**0条**存在`final_ok=False`且`error_type=null`（所有最终失败均明确记录了`parse_error`或`missing_function_call`）。造成误解的是两处日志记录细节：其一，`experiment.py`的`_result_payload`在`repair_once`首轮截断失败、次轮修复成功时（如`weather_003`与`feedback_001`），保留了`first_pass_ok: false`与残缺的`first_raw_text`，却直接用最终轮的`final_eval["error_type"]`（`null`）覆盖了首轮的`parse_error`；其二，`action_plan`任务未配置`gold`标准答案，`evaluator.py`因而记录`semantic_ok: null`（且`demo-3.1`中3条通过的`plan_001`记录同时带有`finish_reason: "MAX_TOKENS"`）。
+
+**受控消融验证（2026年12月，`google-genai` 3.12.0，11任务×3策略）**：由于`gemini-3.1-pro-preview`已下线，在同属默认思考模型的`gemini-4-neon`与`gemini-helium`上复现上述实验（下表6组配置共198次调用，连同`gemini-2.5-flash`与`gemini-3.1-flash-lite`对照共363次调用，全程0次`schema_error`、0次接口异常、含`gold`样本100%语义正确），结果完整验证了上述因果链：
+
+| 模型与配置 | `function_call_any` | `prompt_json` | `structured_output` | 中位思考token（工具 / 提示词 / 结构化） |
+| --- | :---: | :---: | :---: | :---: |
+| `gemini-4-neon`（`512`，默认思考） | 81.8%（9/11） | 54.5%（6/11） | 45.5%（5/11） | 148 / 476 / 478 |
+| `gemini-4-neon`（`4096`，默认思考） | **100%**（11/11） | **100%**（11/11） | **100%**（11/11） | 146 / 398 / 430 |
+| `gemini-4-neon`（`512`，`thinking_level="low"`） | **100%**（11/11） | 90.9%（10/11） | 81.8%（9/11） | 143 / 200 / 257 |
+| `gemini-helium`（`512`，默认思考） | 81.8%（9/11） | 63.6%（7/11） | 63.6%（7/11） | 167 / 413 / 390 |
+| `gemini-helium`（`4096`，默认思考） | **100%**（11/11） | **100%**（11/11） | **100%**（11/11） | 146 / 519 / 467 |
+| `gemini-helium`（`512`，`thinking_level="minimal"`） | **100%**（11/11） | **100%**（11/11） | **100%**（11/11） | 未返回思考token |
+
+> [!note] 工程启示
+> 在评测思考模型的结构化输出能力时，必须将`max_output_tokens`与思考预算一并纳入显式控制变量（为思考过程与结构化正文预留充足上限，或按需下调思考档位），否则测到的只是思考耗尽引发的截断率，而非模型真实的Schema遵循能力。
 
 ## REFs
 

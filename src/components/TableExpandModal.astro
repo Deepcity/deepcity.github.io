@@ -1,0 +1,604 @@
+---
+
+---
+
+<div
+  id="table-expand-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="table-expand-modal-title"
+  data-pagefind-ignore
+  hidden
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 backdrop-blur-sm sm:p-6 dark:bg-black/75"
+>
+  <div
+    class="table-expand-dialog flex max-h-[88vh] w-fit max-w-[94vw] min-w-[min(94vw,46rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl"
+  >
+    <div
+      class="flex flex-none items-center justify-between gap-3 border-b border-border bg-muted/35 px-4 py-2.5 sm:px-5 dark:bg-muted/55"
+    >
+      <div class="flex min-w-0 items-center">
+        <p
+          id="table-expand-modal-title"
+          class="m-0 truncate text-sm font-semibold text-foreground sm:text-base"
+        >
+          表格放大预览
+        </p>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <div
+          class="inline-flex items-center rounded-full border border-border bg-background/90 p-0.5 text-xs font-medium text-foreground shadow-sm"
+        >
+          <button
+            id="table-expand-zoom-out"
+            type="button"
+            data-table-zoom-out
+            aria-label="缩小表格"
+            class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
+          >
+            <svg
+              class="size-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+            </svg>
+          </button>
+
+          <span
+            id="table-expand-zoom-label"
+            data-table-zoom-scale
+            aria-live="polite"
+            class="min-w-[3.25rem] px-1.5 text-center font-mono text-xs text-foreground tabular-nums select-none"
+          >
+            100%
+          </span>
+
+          <button
+            id="table-expand-zoom-in"
+            type="button"
+            data-table-zoom-in
+            aria-label="放大表格"
+            class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
+          >
+            <svg
+              class="size-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button
+          id="table-expand-zoom-reset"
+          type="button"
+          data-table-zoom-reset
+          disabled
+          aria-label="复位表格缩放"
+          class="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-background/90 disabled:hover:text-foreground"
+        >
+          <svg
+            class="size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>复位</span>
+        </button>
+
+        <button
+          id="table-expand-close"
+          type="button"
+          aria-label="关闭表格预览"
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background/90 text-xl leading-none font-normal text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent sm:size-9"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="table-expand-body"
+      style="--table-modal-zoom: 1;"
+      class="table-expand-body app-prose min-h-0 max-w-none flex-1 overflow-auto overscroll-contain select-text"
+    >
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  #table-expand-modal .table-expand-dialog[data-table-kind="kv"],
+  #table-expand-modal .table-expand-dialog[data-table-kind="single"] {
+    max-width: min(94vw, 70rem);
+  }
+
+  #table-expand-modal .table-expand-dialog[data-table-kind="two-col"] {
+    max-width: min(94vw, 78rem);
+  }
+
+  #table-expand-modal .table-expand-body {
+    max-width: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  #table-expand-modal .table-expand-body table {
+    margin-block: 0;
+    width: 100%;
+    font-size: calc(0.95rem * var(--table-modal-zoom, 1));
+    line-height: 1.72;
+  }
+
+  #table-expand-modal .table-expand-body table th,
+  #table-expand-modal .table-expand-body table td {
+    padding: 0.85em 1.15em;
+  }
+
+  #table-expand-modal .table-expand-body table th:first-child,
+  #table-expand-modal .table-expand-body table td:first-child {
+    padding-inline-start: 1.35em;
+  }
+
+  #table-expand-modal .table-expand-body table th:last-child,
+  #table-expand-modal .table-expand-body table td:last-child {
+    padding-inline-end: 1.35em;
+  }
+
+  #table-expand-modal .table-expand-body table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--muted) 45%, var(--background));
+    box-shadow: inset 0 -1px 0 var(--border);
+    color: var(--foreground);
+  }
+
+  html[data-theme="dark"]
+    #table-expand-modal
+    .table-expand-body
+    table
+    thead
+    th {
+    background: color-mix(in srgb, var(--muted) 78%, var(--background));
+  }
+
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="kv"]
+    th:first-child,
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="kv"]
+    td:first-child {
+    min-width: 8em;
+  }
+
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="two-col"]
+    th:first-child,
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="two-col"]
+    td:first-child {
+    width: 28%;
+    min-width: 12em;
+  }
+
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="grid"]
+    th:first-child,
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="grid"]
+    td:first-child {
+    min-width: 8.5em;
+  }
+
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="grid"]
+    th:not(:first-child),
+  #table-expand-modal
+    .table-expand-body
+    table[data-table-kind="grid"]
+    td:not(:first-child) {
+    min-width: 7em;
+  }
+
+  @media (max-width: 639px) {
+    #table-expand-modal .table-expand-body table th,
+    #table-expand-modal .table-expand-body table td {
+      padding: 0.7em 0.9em;
+    }
+
+    #table-expand-modal .table-expand-body table th:first-child,
+    #table-expand-modal .table-expand-body table td:first-child {
+      padding-inline-start: 1em;
+    }
+
+    #table-expand-modal .table-expand-body table th:last-child,
+    #table-expand-modal .table-expand-body table td:last-child {
+      padding-inline-end: 1em;
+    }
+  }
+</style>
+
+<script is:inline data-astro-rerun>
+  (() => {
+    const CLEANUP_KEY = "__tableExpandModalCleanup";
+    const MIN_SCALE = 0.8;
+    const MAX_SCALE = 2.0;
+    const STEP_SCALE = 0.1;
+
+    function initTableExpandModal() {
+      if (typeof window[CLEANUP_KEY] === "function") {
+        window[CLEANUP_KEY]();
+      }
+
+      const modal = document.getElementById("table-expand-modal");
+      const dialog = modal?.querySelector(".table-expand-dialog");
+      const bodyEl = document.getElementById("table-expand-body");
+      const closeBtn = document.getElementById("table-expand-close");
+      const zoomOutBtn = document.getElementById("table-expand-zoom-out");
+      const zoomInBtn = document.getElementById("table-expand-zoom-in");
+      const zoomResetBtn = document.getElementById("table-expand-zoom-reset");
+      const zoomLabelEl = document.getElementById("table-expand-zoom-label");
+      const article = document.getElementById("article");
+
+      if (!modal || !dialog || !bodyEl || !closeBtn || !article) {
+        window[CLEANUP_KEY] = null;
+        return;
+      }
+
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      let isOpen = false;
+      let currentScale = 1;
+      let previousBodyOverflow = "";
+      let lastFocusedElement = null;
+      let pointerDownOnBackdrop = false;
+
+      function clampScale(value) {
+        return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+      }
+
+      function createExpandIcon() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 16 16");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.75");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+
+        const paths = [
+          "M10 2.5H13.5V6",
+          "M13.5 2.5L9.25 6.75",
+          "M6 13.5H2.5V10",
+          "M2.5 13.5L6.75 9.25",
+        ];
+        for (const d of paths) {
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", d);
+          svg.appendChild(path);
+        }
+        return svg;
+      }
+
+      function enhanceTables() {
+        const wrappers = article.querySelectorAll(".table-wrapper");
+        for (const wrapper of wrappers) {
+          if (wrapper.dataset.tableExpandBound === "true") continue;
+          const table = wrapper.querySelector(":scope > table");
+          if (!table) continue;
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "table-expand-btn";
+          button.dataset.tableExpandTrigger = "true";
+          button.setAttribute("aria-label", "放大查看表格");
+          button.appendChild(createExpandIcon());
+
+          const label = document.createElement("span");
+          label.textContent = "放大表格";
+          button.appendChild(label);
+
+          const scrollContainer = document.createElement("div");
+          scrollContainer.className = "table-scroll";
+
+          wrapper.insertBefore(button, table);
+          wrapper.insertBefore(scrollContainer, table);
+          scrollContainer.appendChild(table);
+          wrapper.dataset.tableExpandBound = "true";
+        }
+      }
+
+      function updateZoomUI() {
+        const pct = Math.round(currentScale * 100);
+        if (zoomLabelEl) {
+          zoomLabelEl.textContent = `${pct}%`;
+        }
+        if (zoomOutBtn) {
+          zoomOutBtn.disabled = currentScale <= MIN_SCALE + 0.001;
+        }
+        if (zoomInBtn) {
+          zoomInBtn.disabled = currentScale >= MAX_SCALE - 0.001;
+        }
+        if (zoomResetBtn) {
+          zoomResetBtn.disabled = Math.abs(currentScale - 1) < 0.005;
+        }
+      }
+
+      function applyScale(nextScale, anchor) {
+        const clamped = clampScale(nextScale);
+        const rounded = Math.round(clamped * 1000) / 1000;
+        const prevScrollWidth = bodyEl.scrollWidth;
+        const prevScrollHeight = bodyEl.scrollHeight;
+        const hasAnchor = Boolean(
+          anchor && prevScrollWidth > 0 && prevScrollHeight > 0
+        );
+        const ratioX = hasAnchor
+          ? (bodyEl.scrollLeft + anchor.x) / prevScrollWidth
+          : 0;
+        const ratioY = hasAnchor
+          ? (bodyEl.scrollTop + anchor.y) / prevScrollHeight
+          : 0;
+
+        currentScale = rounded;
+        bodyEl.style.setProperty("--table-modal-zoom", String(currentScale));
+        bodyEl.dataset.tableZoom = String(Math.round(currentScale * 100));
+        updateZoomUI();
+
+        if (hasAnchor) {
+          const nextScrollWidth = bodyEl.scrollWidth;
+          const nextScrollHeight = bodyEl.scrollHeight;
+          if (nextScrollWidth > bodyEl.clientWidth) {
+            bodyEl.scrollLeft = Math.max(
+              0,
+              ratioX * nextScrollWidth - anchor.x
+            );
+          }
+          if (nextScrollHeight > bodyEl.clientHeight) {
+            bodyEl.scrollTop = Math.max(
+              0,
+              ratioY * nextScrollHeight - anchor.y
+            );
+          }
+        }
+      }
+
+      function stepScale(direction) {
+        const snapped =
+          Math.round((currentScale + direction * STEP_SCALE) * 10) / 10;
+        applyScale(snapped);
+      }
+
+      function openModal(table, trigger) {
+        const clonedTable = table.cloneNode(true);
+        clonedTable.removeAttribute("id");
+        clonedTable.querySelectorAll("[id]").forEach(el => {
+          el.removeAttribute("id");
+        });
+
+        const tableKind = table.dataset.tableKind ?? "";
+        if (tableKind) {
+          dialog.dataset.tableKind = tableKind;
+        } else {
+          delete dialog.dataset.tableKind;
+        }
+
+        bodyEl.replaceChildren(clonedTable);
+        bodyEl.scrollTop = 0;
+        bodyEl.scrollLeft = 0;
+        applyScale(1);
+
+        if (!isOpen) {
+          previousBodyOverflow = document.body.style.overflow;
+          document.body.style.overflow = "hidden";
+          lastFocusedElement =
+            trigger instanceof HTMLElement
+              ? trigger
+              : document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+          isOpen = true;
+        }
+
+        modal.hidden = false;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        closeBtn.focus({ preventScroll: true });
+      }
+
+      function closeModal(restoreFocus = true) {
+        if (!isOpen) return;
+        isOpen = false;
+        pointerDownOnBackdrop = false;
+
+        modal.hidden = true;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        bodyEl.replaceChildren();
+        document.body.style.overflow = previousBodyOverflow;
+        previousBodyOverflow = "";
+
+        if (
+          restoreFocus &&
+          lastFocusedElement instanceof HTMLElement &&
+          lastFocusedElement.isConnected
+        ) {
+          lastFocusedElement.focus({ preventScroll: true });
+        }
+        lastFocusedElement = null;
+      }
+
+      function cleanup() {
+        closeModal(false);
+        controller.abort();
+        if (window[CLEANUP_KEY] === cleanup) {
+          window[CLEANUP_KEY] = null;
+        }
+      }
+
+      enhanceTables();
+
+      article.addEventListener(
+        "click",
+        event => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const trigger = target.closest("[data-table-expand-trigger]");
+          if (!trigger) return;
+          const wrapper = trigger.closest(".table-wrapper");
+          const table = wrapper?.querySelector("table");
+          if (table) {
+            openModal(table, trigger);
+          }
+        },
+        { signal }
+      );
+
+      closeBtn.addEventListener("click", () => closeModal(), { signal });
+
+      zoomOutBtn?.addEventListener("click", () => stepScale(-1), { signal });
+      zoomInBtn?.addEventListener("click", () => stepScale(1), { signal });
+      zoomResetBtn?.addEventListener(
+        "click",
+        () => {
+          applyScale(1);
+          bodyEl.scrollTop = 0;
+          bodyEl.scrollLeft = 0;
+        },
+        { signal }
+      );
+
+      modal.addEventListener(
+        "wheel",
+        event => {
+          if (!isOpen) return;
+
+          // Allow Shift+wheel and primarily horizontal trackpad/wheel gestures to scroll natively.
+          if (
+            event.shiftKey ||
+            (!event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY))
+          ) {
+            return;
+          }
+
+          if (event.deltaY === 0) return;
+
+          event.preventDefault();
+
+          const unitFactor =
+            event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 240 : 1;
+          const deltaPx = Math.max(
+            -180,
+            Math.min(180, event.deltaY * unitFactor)
+          );
+          const sensitivity = event.ctrlKey ? 0.008 : 0.0012;
+          const nextScale = currentScale * Math.exp(-deltaPx * sensitivity);
+
+          const bodyRect = bodyEl.getBoundingClientRect();
+          const inBody =
+            event.clientX >= bodyRect.left &&
+            event.clientX <= bodyRect.right &&
+            event.clientY >= bodyRect.top &&
+            event.clientY <= bodyRect.bottom;
+          const anchor = inBody
+            ? {
+                x: event.clientX - bodyRect.left,
+                y: event.clientY - bodyRect.top,
+              }
+            : null;
+
+          applyScale(nextScale, anchor);
+        },
+        { passive: false, signal }
+      );
+
+      modal.addEventListener(
+        "pointerdown",
+        event => {
+          pointerDownOnBackdrop = event.target === modal;
+        },
+        { signal }
+      );
+
+      modal.addEventListener(
+        "click",
+        event => {
+          if (event.target === modal && pointerDownOnBackdrop) {
+            closeModal();
+          }
+          pointerDownOnBackdrop = false;
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        "keydown",
+        event => {
+          if (!isOpen) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeModal();
+            return;
+          }
+          if (event.metaKey || event.ctrlKey || event.altKey) return;
+          if (event.key === "+" || event.key === "=") {
+            event.preventDefault();
+            stepScale(1);
+          } else if (event.key === "-" || event.key === "_") {
+            event.preventDefault();
+            stepScale(-1);
+          } else if (event.key === "0") {
+            event.preventDefault();
+            applyScale(1);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener("astro:before-swap", cleanup, { signal });
+
+      window[CLEANUP_KEY] = cleanup;
+    }
+
+    if (
+      !document.getElementById("article") &&
+      document.readyState === "loading"
+    ) {
+      document.addEventListener("DOMContentLoaded", initTableExpandModal, {
+        once: true,
+      });
+    } else {
+      initTableExpandModal();
+    }
+  })();
+</script>

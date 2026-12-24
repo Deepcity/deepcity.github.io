@@ -2,13 +2,13 @@
   "page_id": "index",
   "title": "研究导览",
   "route_path": "/",
-  "generated_at": "2026-12-23T12:10:37.235Z",
+  "generated_at": "2026-12-23T17:17:31.182Z",
   "run_mode": "build-home-panel",
   "provider": "gemini",
   "model": "gemini-helium",
-  "summary": "聚焦LLM系统与分布式架构、GPU性能仿真、前沿推理模型及Agent工程，长期记录顶会论文精读、系统机制剖析与复现实测。行文注重建模假设、验证方法与工程边界，呈现克制、高密度的研究笔记风格。",
-  "agent_role": "面向科研同行与系统工程读者的学术导览，用于快速梳理研究主线、定位代表文献并规划阅读路径。",
-  "site_overview": "当前公开收录15篇文章，围绕LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent/MCP/Embedding工程展开，涵盖仿真器对比、分布式训练容错、大模型推理服务与自适应多模态架构等议题。",
+  "summary": "本站聚焦LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent工程，以顶会论文精读、系统机制剖析与前沿模型实测为主，呈现克制、深入的技术笔记与研究脉络。",
+  "agent_role": "面向科研同行与系统工程读者的学术导览，提供作者研究主线梳理与核心阅读路线。",
+  "site_overview": "公开收录15篇文章，围绕LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent / MCP / Embedding工程展开，涵盖仿真器对比、推理服务、前沿模型评测与并发思考。",
   "focus_topics": [
     "LLM系统与分布式架构",
     "多模态推理与前沿模型",
@@ -16,30 +16,30 @@
     "Agent / MCP / Embedding工程"
   ],
   "highlights": [
-    "GPU与LLM性能仿真形成清晰脉络：从《ISCA20 - Accel-Sim》的硬件验证建模，延伸至《EuroSys26 - Maya》的运行时API拦截仿真与《MLSys26 - Charon》的万卡级细粒度仿真。",
-    "前沿模型方向聚焦低成本、低延迟结构化模型与真实体验观察，涵盖《Jev: cheapest and fastest structural Model in 2026》社区评测质疑梳理及OpenAI Daybreak实测记录。",
-    "LLM系统与分布式架构占公开文章主体（9篇），并向并发编程反思《Intra-ai: 重新思考并发》与《API Agent: Embedding, MCP, Skills》等工程议题延伸。"
+    "GPU与LLM性能仿真形成清晰脉络，串联ISCA 2020的Accel-Sim、EuroSys 2026的Maya与MLSys 2026的Charon，剖析从追踪驱动建模到算子图与通信重叠仿真的演进。",
+    "LLM系统与分布式架构为核心主线（9篇），代表作《MLSys26 - Charon: a unified and fine-grained simulator for large-scale LLM training and inference》探讨万卡集群性能预测与推理配置。",
+    "前沿模型与工程实践并重（多模态推理与前沿模型5篇），近期涵盖System One模型Jev的社区评测梳理、OpenAI Daybreak实测观察与并发编程反思。"
   ],
   "recommended_paths": [
     {
-      "label": "核心研读：MLSys26 - Charon",
+      "label": "LLM与GPU性能仿真：Charon",
       "href": "/posts/mlsys26-charon",
-      "description": "剖析大规模LLM训练与推理细粒度仿真器Charon，梳理算子图级建模、拓扑感知通信与计算重叠减速处理等核心设计。"
+      "description": "解析面向大规模LLM训练与推理的细粒度仿真框架Charon，梳理算子图级建模、拓扑感知通信与计算重叠减速处理设计。"
     },
     {
-      "label": "前沿模型：System One模型Jev",
+      "label": "多模态与前沿模型：Jev",
       "href": "/posts/system-one-model-jev",
-      "description": "梳理TypeSafe AI发布的System One模型Jev的特性宣传，以及围绕其低成本、低延迟与无幻觉主张的社区评测与质疑。"
+      "description": "梳理TypeSafe AI发布的System One模型Jev在低成本低延迟与无幻觉宣传下的社区评测及质疑。"
     },
     {
-      "label": "工程实践：API Agent、MCP与Embedding",
+      "label": "Agent / MCP / Embedding工程",
       "href": "/posts/api-agent-embedding-mcp-skills",
-      "description": "从《API Agent: Embedding, MCP, Skills》切入，追踪站点在Agent/MCP/Embedding工程方向的近期记录。"
+      "description": "阅读代表文章《API Agent: Embedding, MCP, Skills》，切入Agent、MCP与Embedding工程议题。"
     },
     {
       "label": "全部公开文章",
       "href": "/posts/",
-      "description": "按时间线浏览公开收录的15篇论文精读与系统剖析，串联Accel-Sim、Maya与Charon等仿真研究脉络。"
+      "description": "按时间线浏览公开收录的15篇论文精读、系统剖析与前沿思考。"
     }
   ],
   "content_stats": {
@@ -53,10 +53,10 @@
       "Agent / MCP / Embedding工程"
     ]
   },
-  "confidence": 0.94,
+  "confidence": 0.92,
   "notes": [
     "Home research profile generated from public blog posts at build time.",
     "Homepage guide was refined by Gemini from committed site data."
   ],
-  "posts_hash": "85bf4ecc1004235211f770ebcc5241e6f79f42c67f16595dc4c4a7a282fc876a"
+  "posts_hash": "2bca23ecacac4da0c6f19d75369866e37e788d32d46e5c33d4c20adb9b754cd3"
 }

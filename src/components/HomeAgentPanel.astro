@@ -8,9 +8,10 @@ type HomeAgentSidecar = Partial<HomeSidecar>;
 
 interface Props {
   sidecar?: HomeAgentSidecar | null;
+  class?: string;
 }
 
-const { sidecar = null } = Astro.props;
+const { sidecar = null, class: className = "" } = Astro.props;
 
 const hasData = Boolean(sidecar);
 const modelMeta = inferAgentModelMeta(sidecar?.provider, sidecar?.model);
@@ -28,18 +29,14 @@ const recommendedPaths = Array.isArray(sidecar?.recommended_paths)
   ? sidecar.recommended_paths
   : [];
 const generatedAt = sidecar?.generated_at
-  ? new Date(sidecar.generated_at).toLocaleDateString("zh-CN", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
+  ? new Date(sidecar.generated_at).toISOString().slice(0, 10)
   : null;
 ---
 
 <section
   id="home-agent-panel"
   aria-labelledby="home-agent-panel-title"
-  class="rounded-2xl border border-border bg-muted/30 p-5"
+  class:list={["rounded-2xl border border-border bg-muted/30 p-5", className]}
 >
   <div>
     <p
@@ -80,7 +77,9 @@ const generatedAt = sidecar?.generated_at
               )}
               {typeof sidecar?.content_stats?.total_posts === "number" &&
                 generatedAt && <span> · </span>}
-              {generatedAt && <span>{generatedAt}</span>}
+              {generatedAt && (
+                <span class="whitespace-nowrap">{generatedAt}</span>
+              )}
             </p>
           </div>
         </div>

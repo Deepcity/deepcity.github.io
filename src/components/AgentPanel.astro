@@ -15,11 +15,7 @@ const { sidecar = null, class: className = "" } = Astro.props;
 
 const hasData = Boolean(sidecar);
 const generatedAt = sidecar?.generated_at
-  ? new Date(sidecar.generated_at).toLocaleDateString("zh-CN", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
+  ? new Date(sidecar.generated_at).toISOString().slice(0, 10)
   : null;
 const keyTakeaway =
   typeof sidecar?.key_takeaway === "string" && sidecar.key_takeaway.trim()
@@ -109,11 +105,11 @@ function renderLimitedMarkdown(value: string) {
   id="agent-panel"
   aria-labelledby="agent-panel-title"
   class:list={[
-    "rounded-2xl border border-border bg-muted/30 p-5 lg:flex lg:flex-col",
+    "rounded-2xl border border-border bg-muted/30 p-5 min-[1340px]:flex min-[1340px]:flex-col",
     className,
   ]}
 >
-  <div class="lg:flex-none">
+  <div class="min-[1340px]:flex-none">
     <p
       class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
     >
@@ -129,7 +125,7 @@ function renderLimitedMarkdown(value: string) {
 
   {
     hasData ? (
-      <div class="mt-4 space-y-4 text-sm leading-6 text-foreground/84 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+      <div class="mt-4 no-scrollbar space-y-4 text-sm leading-6 text-foreground/84 min-[1340px]:min-h-0 min-[1340px]:flex-1 min-[1340px]:overflow-y-auto">
         <div class="flex items-center gap-3 rounded-xl border border-border bg-background/70 px-3.5 py-2.5">
           <AgentModelMark
             brand={modelMeta.brand}
@@ -147,8 +143,15 @@ function renderLimitedMarkdown(value: string) {
               )}
             </div>
             <p class="mt-0.5 text-[0.72rem] leading-4 text-foreground/52">
-              {sidecar?.degraded ? "本地规则保底生成" : "构建期生成"}
-              {generatedAt ? ` · ${generatedAt}` : ""}
+              <span>
+                {sidecar?.degraded ? "本地规则保底生成" : "构建期生成"}
+              </span>
+              {generatedAt && (
+                <>
+                  <span> · </span>
+                  <span class="whitespace-nowrap">{generatedAt}</span>
+                </>
+              )}
             </p>
           </div>
         </div>

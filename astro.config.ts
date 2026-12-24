@@ -9,6 +9,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import rehypeAlerts from "./src/utils/rehype/rehype-alerts.mjs";
 import rehypeImageAttributes from "./src/utils/rehype/rehype-image-attributes.mjs";
+import rehypeTableWrapper from "./src/utils/rehype/rehype-table-wrapper.mjs";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
@@ -33,7 +34,12 @@ export default defineConfig({
       remarkToc,
       [remarkCollapse, { test: "Table of contents" }],
     ],
-    rehypePlugins: [rehypeKatex, rehypeAlerts, rehypeImageAttributes],
+    rehypePlugins: [
+      rehypeKatex,
+      rehypeAlerts,
+      rehypeImageAttributes,
+      rehypeTableWrapper,
+    ],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },
