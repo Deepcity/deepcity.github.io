@@ -1,16 +1,27 @@
 ---
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
+
 interface Props {
   containerSelector?: string;
   minLines?: number;
+  locale?: Locale;
 }
 
-const { containerSelector = "#article", minLines = 4 } = Astro.props;
+const {
+  containerSelector = "#article",
+  minLines = 4,
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
+const codeI18n = useTranslations(locale).widgets.codeCollapse;
 ---
 
 <div
   id="code-collapse-config"
   data-container-selector={containerSelector}
   data-min-lines={String(minLines)}
+  data-i18n={JSON.stringify(codeI18n)}
   data-pagefind-ignore
   hidden
   aria-hidden="true"
@@ -386,6 +397,31 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
         ? parsedMinLines
         : 4;
 
+    const defaultI18n = {
+      collapse: "Collapse",
+      expand: "Expand",
+      linesTemplate: "{count} lines",
+      ariaTemplate: "{action} {lang} code block ({count} lines)",
+      ariaNoCountTemplate: "{action} {lang} code block",
+    };
+    let i18n = defaultI18n;
+    try {
+      const parsed = JSON.parse(
+        (configEl && configEl.getAttribute("data-i18n")) || "{}"
+      );
+      if (parsed && typeof parsed === "object") {
+        i18n = { ...defaultI18n, ...parsed };
+      }
+    } catch {
+      // Keep default labels if JSON parsing fails.
+    }
+
+    function formatTemplate(template, vars) {
+      return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
+        Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : ""
+      );
+    }
+
     const activeAnimations = new Map();
     const copiedTimers = new Map();
     const animationTokens = new WeakMap();
@@ -464,12 +500,12 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
     }
 
     function getAriaLabel(wrapper, collapsed) {
-      const action = collapsed ? "展开" : "折叠";
+      const action = collapsed ? i18n.expand : i18n.collapse;
       const lang = wrapper.getAttribute("data-code-collapse-lang") || "code";
       const lineCount = wrapper.getAttribute("data-code-collapse-lines") || "";
       return lineCount
-        ? `${action} ${lang} 代码块（${lineCount} 行）`
-        : `${action} ${lang} 代码块`;
+        ? formatTemplate(i18n.ariaTemplate, { action, lang, count: lineCount })
+        : formatTemplate(i18n.ariaNoCountTemplate, { action, lang });
     }
 
     function clearPendingAnimation(wrapper) {
@@ -534,7 +570,7 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
       toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
       toggleBtn.setAttribute("aria-label", getAriaLabel(wrapper, collapsed));
       if (labelEl) {
-        labelEl.textContent = collapsed ? "展开" : "折叠";
+        labelEl.textContent = collapsed ? i18n.expand : i18n.collapse;
       }
 
       if (collapsed) {
@@ -678,7 +714,11 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
       bar.setAttribute("tabindex", "0");
       bar.setAttribute(
         "aria-label",
-        `展开 ${lang} 代码块（${lines.length} 行）`
+        formatTemplate(i18n.ariaTemplate, {
+          action: i18n.expand,
+          lang,
+          count: String(lines.length),
+        })
       );
 
       const langEl = document.createElement("span");
@@ -695,7 +735,9 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
 
       const linesEl = document.createElement("span");
       linesEl.className = "code-collapse-lines";
-      linesEl.textContent = `${lines.length} 行`;
+      linesEl.textContent = formatTemplate(i18n.linesTemplate, {
+        count: String(lines.length),
+      });
       bar.appendChild(linesEl);
 
       if (previewText) {
@@ -716,12 +758,16 @@ const { containerSelector = "#article", minLines = 4 } = Astro.props;
       toggleBtn.setAttribute("aria-controls", bodyId);
       toggleBtn.setAttribute(
         "aria-label",
-        `折叠 ${lang} 代码块（${lines.length} 行）`
+        formatTemplate(i18n.ariaTemplate, {
+          action: i18n.collapse,
+          lang,
+          count: String(lines.length),
+        })
       );
 
       const labelSpan = document.createElement("span");
       labelSpan.setAttribute("data-code-collapse-label", "");
-      labelSpan.textContent = "折叠";
+      labelSpan.textContent = i18n.collapse;
 
       toggleBtn.appendChild(createChevronSvg());
       toggleBtn.appendChild(labelSpan);

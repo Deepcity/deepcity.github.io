@@ -21,9 +21,31 @@ import { SITE } from "./src/config";
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
+  i18n: {
+    locales: ["zh", "en"],
+    defaultLocale: "zh",
+    routing: {
+      prefixDefaultLocale: true,
+      redirectToDefaultLocale: false,
+    },
+  },
   integrations: [
     sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
+      filter: page => {
+        const pathname = new URL(page).pathname;
+        const isLocalized =
+          pathname === "/zh" ||
+          pathname.startsWith("/zh/") ||
+          pathname === "/en" ||
+          pathname.startsWith("/en/");
+        if (!isLocalized) {
+          return false;
+        }
+        if (!SITE.showArchives && /^\/(zh|en)\/archives\/?$/.test(pathname)) {
+          return false;
+        }
+        return true;
+      },
     }),
     react(),
   ],

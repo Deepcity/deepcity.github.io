@@ -1,0 +1,33 @@
+---
+import PostDetails from "@/layouts/PostDetails.astro";
+import { SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { getLocalizedPosts, type LocalizedPost } from "@/utils/i18nPosts";
+
+type Props = {
+  post: LocalizedPost;
+  posts: LocalizedPost[];
+};
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    SUPPORTED_LOCALES.map(async lang => {
+      const [allVisiblePosts, sortedPosts] = await Promise.all([
+        getLocalizedPosts(lang, { includeDraftsInDev: true }),
+        getLocalizedPosts(lang),
+      ]);
+
+      return allVisiblePosts.map(post => ({
+        params: { lang, slug: post.slug },
+        props: { post, posts: sortedPosts },
+      }));
+    })
+  );
+
+  return paths.flat();
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const { post, posts } = Astro.props;
+---
+
+<PostDetails post={post} posts={posts} locale={lang} />

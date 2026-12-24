@@ -1,11 +1,20 @@
 ---
-import { SOCIALS } from "@/constants";
+import { getSocials } from "@/constants";
+import type { Locale } from "@/i18n/config";
+import { getLocaleFromPathname } from "@/i18n/utils";
 import LinkButton from "./LinkButton.astro";
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = getLocaleFromPathname(Astro.url.pathname) } = Astro.props;
+const socials = getSocials(locale);
 ---
 
 <div class="flex flex-wrap items-center gap-1">
   {
-    SOCIALS.map(social => (
+    socials.map(social => (
       <LinkButton
         href={social.href}
         class="p-2 hover:rotate-6 sm:p-1"

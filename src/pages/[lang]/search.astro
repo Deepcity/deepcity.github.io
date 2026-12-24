@@ -1,0 +1,261 @@
+---
+import "@pagefind/default-ui/css/ui.css";
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocalePath } from "@/i18n/utils";
+import { SITE } from "@/config";
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const t = useTranslations(lang);
+const meta = LOCALE_META[lang];
+const backUrl = SITE.showBackButton
+  ? `${Astro.url.pathname}`
+  : getLocalePath(lang, "/");
+
+const pagefindI18n = {
+  placeholder: t.search.placeholder,
+  clear_search: t.search.clearSearch,
+  load_more: t.search.loadMore,
+  zero_results: t.search.zeroResults,
+  many_results: t.search.manyResults,
+  one_result: t.search.oneResult,
+};
+
+const devWarning = {
+  title: t.search.devWarningTitle,
+  body: t.search.devWarningBody,
+};
+---
+
+<Layout title={`${t.search.pageTitle} | ${meta.siteTitle}`} locale={lang}>
+  <Header locale={lang} />
+  <Main
+    pageTitle={t.search.pageTitle}
+    pageDesc={t.search.pageDesc}
+    locale={lang}
+  >
+    <div
+      id="pagefind-search"
+      transition:persist={`pagefind-search-${lang}`}
+      data-backurl={backUrl}
+      data-locale={lang}
+      data-i18n={JSON.stringify(pagefindI18n)}
+      data-dev-warning={JSON.stringify(devWarning)}
+    >
+    </div>
+  </Main>
+  <Footer locale={lang} />
+</Layout>
+
+<script>
+  type PagefindInstance = {
+    triggerSearch: (term: string) => void;
+    destroy: () => void;
+  };
+
+  let activeSearch: PagefindInstance | null = null;
+  let activeLocale: string | null = null;
+
+  function initSearch() {
+    const pageFindSearch =
+      document.querySelector<HTMLElement>("#pagefind-search");
+
+    if (!pageFindSearch) return;
+
+    const nextLocale = pageFindSearch.dataset.locale ?? "";
+
+    // Destroy any previous PagefindUI instance when switching locales so
+    // Pagefind's internal singleton reloads against the active <html lang>.
+    if (
+      activeSearch &&
+      (activeLocale !== nextLocale || !pageFindSearch.querySelector("form"))
+    ) {
+      activeSearch.destroy();
+      activeSearch = null;
+      activeLocale = null;
+    }
+
+    // If this locale's search form already exists (persisted), keep it intact.
+    if (pageFindSearch.querySelector("form") && activeLocale === nextLocale) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
+
+    onIdle(async () => {
+      const currentContainer =
+        document.querySelector<HTMLElement>("#pagefind-search");
+      if (
+        !currentContainer ||
+        currentContainer !== pageFindSearch ||
+        currentContainer.querySelector("form")
+      ) {
+        return;
+      }
+
+      // @ts-expect-error — Missing types for @pagefind/default-ui package.
+      const { PagefindUI } = await import("@pagefind/default-ui");
+
+      if (
+        !document.contains(pageFindSearch) ||
+        pageFindSearch.querySelector("form")
+      ) {
+        return;
+      }
+
+      // Display warning in dev mode
+      if (import.meta.env.DEV) {
+        let devWarning = {
+          title: "DEV mode Warning!",
+          body: "You need to build the project at least once to see the search results during development.",
+        };
+        try {
+          if (pageFindSearch.dataset.devWarning) {
+            devWarning = JSON.parse(pageFindSearch.dataset.devWarning);
+          }
+        } catch {
+          // Keep default warning message.
+        }
+
+        pageFindSearch.textContent = "";
+        const warningBox = document.createElement("div");
+        warningBox.className = "bg-muted/75 rounded p-4 space-y-4 mb-4";
+
+        const warningText = document.createElement("p");
+        const warningStrong = document.createElement("strong");
+        warningStrong.textContent = `${devWarning.title} `;
+        warningText.appendChild(warningStrong);
+        warningText.appendChild(document.createTextNode(devWarning.body));
+
+        const warningCmd = document.createElement("code");
+        warningCmd.className = "block bg-black text-white px-2 py-1 rounded";
+        warningCmd.textContent = "pnpm run build";
+
+        warningBox.appendChild(warningText);
+        warningBox.appendChild(warningCmd);
+        pageFindSearch.appendChild(warningBox);
+      }
+
+      let translations: Record<string, string> = {};
+      try {
+        if (pageFindSearch.dataset.i18n) {
+          translations = JSON.parse(pageFindSearch.dataset.i18n);
+        }
+      } catch {
+        translations = {};
+      }
+
+      // Init Pagefind UI
+      const search: PagefindInstance = new PagefindUI({
+        element: "#pagefind-search",
+        showImages: false,
+        showSubResults: true,
+        translations,
+        processTerm: function (term: string) {
+          params.set("q", term); // Update the `q` parameter in the URL
+          history.replaceState(history.state, "", "?" + params.toString()); // Push the new URL without reloading
+
+          const backUrl = pageFindSearch.dataset.backurl;
+          if (backUrl) {
+            sessionStorage.setItem(
+              "backUrl",
+              backUrl + "?" + params.toString()
+            );
+          }
+
+          return term;
+        },
+      });
+
+      activeSearch = search;
+      activeLocale = nextLocale;
+
+      // If search param exists (eg: search?q=astro), trigger search
+      const query = params.get("q");
+      if (query) {
+        search.triggerSearch(query);
+      }
+
+      // Reset search param if search input is cleared
+      const searchInput = pageFindSearch.querySelector(
+        ".pagefind-ui__search-input"
+      );
+      const clearButton = pageFindSearch.querySelector(
+        ".pagefind-ui__search-clear"
+      );
+      searchInput?.addEventListener("input", resetSearchParam);
+      clearButton?.addEventListener("click", () => {
+        history.replaceState(history.state, "", window.location.pathname);
+      });
+
+      function resetSearchParam(e: Event) {
+        if ((e.target as HTMLInputElement)?.value.trim() === "") {
+          history.replaceState(history.state, "", window.location.pathname);
+        }
+      }
+    });
+  }
+
+  document.addEventListener("astro:after-swap", initSearch);
+  initSearch();
+</script>
+
+<style is:global>
+  #pagefind-search {
+    --pagefind-ui-font: var(--font-app);
+    --pagefind-ui-text: var(--foreground);
+    --pagefind-ui-background: var(--background);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-tag: var(--background);
+    --pagefind-ui-border-radius: 0.375rem;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-image-border-radius: 8px;
+    --pagefind-ui-image-box-ratio: 3 / 2;
+
+    form::before {
+      background-color: var(--foreground);
+    }
+
+    input {
+      font-weight: 400;
+      border: 1px solid var(--border);
+    }
+
+    input:focus-visible {
+      outline: 1px solid var(--accent);
+    }
+
+    .pagefind-ui__result-title a {
+      color: var(--accent);
+      outline-offset: 1px;
+      outline-color: var(--accent);
+      text-decoration-style: dashed;
+      text-underline-offset: 4px;
+    }
+
+    .pagefind-ui__result-title a:focus-visible,
+    .pagefind-ui__search-clear:focus-visible {
+      text-decoration-line: none;
+      outline-width: 2px;
+      outline-style: dashed;
+    }
+
+    .pagefind-ui__result:last-of-type {
+      border-bottom: 0;
+    }
+
+    .pagefind-ui__result-nested .pagefind-ui__result-link:before {
+      font-family: system-ui;
+    }
+  }
+</style>

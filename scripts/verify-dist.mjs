@@ -21,6 +21,25 @@ const REQUIRED_FILES = [
   "pagefind/pagefind-entry.json",
 ];
 
+const BILINGUAL_REQUIRED_FILES = [
+  "zh/index.html",
+  "en/index.html",
+  "zh/about/index.html",
+  "en/about/index.html",
+  "zh/posts/index.html",
+  "en/posts/index.html",
+  "zh/tags/index.html",
+  "en/tags/index.html",
+  "zh/archives/index.html",
+  "en/archives/index.html",
+  "zh/search/index.html",
+  "en/search/index.html",
+  "zh/rss.xml",
+  "en/rss.xml",
+  "zh/og.png",
+  "en/og.png",
+];
+
 const URI_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 function writeStdout(message = "") {
@@ -279,12 +298,36 @@ function targetExistsInDist(resolvedRelPath, fileSet) {
   );
 }
 
-function isPostPage(relPath) {
-  if (!relPath.startsWith("posts/") || !relPath.endsWith("/index.html")) {
+function isPostPage(relPath, isBilingual = false) {
+  if (!relPath.endsWith("/index.html")) {
     return false;
   }
-  const slugPart = relPath.slice("posts/".length, -"/index.html".length);
+
+  let slugPart = null;
+  if (isBilingual) {
+    const match = relPath.match(/^(?:zh|en)\/posts\/(.+)\/index\.html$/);
+    if (!match) return false;
+    slugPart = match[1];
+  } else {
+    if (!relPath.startsWith("posts/")) {
+      return false;
+    }
+    slugPart = relPath.slice("posts/".length, -"/index.html".length);
+  }
+
   return slugPart.length > 0 && !/^\d+$/.test(slugPart);
+}
+
+async function validateRssFile(absDistDir, relPath, errors) {
+  const rss = await fs.readFile(path.join(absDistDir, relPath), "utf8");
+  if (!/<rss\b/i.test(rss) || !/<channel\b/i.test(rss)) {
+    errors.push(`${relPath} is missing required <rss>/<channel> elements.`);
+  }
+  const items = (rss.match(/<item\b/gi) ?? []).length;
+  if (items === 0) {
+    errors.push(`${relPath} contains 0 <item> entries.`);
+  }
+  return items;
 }
 
 export async function verifyDist({
@@ -326,13 +369,19 @@ export async function verifyDist({
 
   const allFiles = await walkFiles(absDistDir);
   const fileSet = new Set(allFiles.map(file => file.relPath));
+  const isBilingual =
+    fileSet.has("zh/index.html") || fileSet.has("en/index.html");
   const totalBytes = allFiles.reduce((sum, file) => sum + file.size, 0);
   const largestFiles = [...allFiles]
     .sort((a, b) => b.size - a.size)
     .slice(0, 5)
     .map(file => ({ path: file.relPath, bytes: file.size }));
 
-  for (const requiredRel of REQUIRED_FILES) {
+  const requiredFiles = isBilingual
+    ? [...REQUIRED_FILES, ...BILINGUAL_REQUIRED_FILES]
+    : REQUIRED_FILES;
+
+  for (const requiredRel of requiredFiles) {
     if (!fileSet.has(requiredRel)) {
       errors.push(`Missing required build artifact: ${requiredRel}`);
     } else {
@@ -354,16 +403,16 @@ export async function verifyDist({
     }
   }
 
-  // Validate RSS feed
+  // Validate RSS feed(s)
   let rssItems = 0;
   if (fileSet.has("rss.xml")) {
-    const rss = await fs.readFile(path.join(absDistDir, "rss.xml"), "utf8");
-    if (!/<rss\b/i.test(rss) || !/<channel\b/i.test(rss)) {
-      errors.push("rss.xml is missing required <rss>/<channel> elements.");
-    }
-    rssItems = (rss.match(/<item\b/gi) ?? []).length;
-    if (rssItems === 0) {
-      errors.push("rss.xml contains 0 <item> entries.");
+    rssItems = await validateRssFile(absDistDir, "rss.xml", errors);
+  }
+  if (isBilingual) {
+    for (const localeRss of ["zh/rss.xml", "en/rss.xml"]) {
+      if (fileSet.has(localeRss)) {
+        await validateRssFile(absDistDir, localeRss, errors);
+      }
     }
   }
 
@@ -411,13 +460,33 @@ export async function verifyDist({
       );
       const entry = JSON.parse(entryRaw);
       const languages = entry?.languages ?? {};
-      for (const langMeta of Object.values(languages)) {
-        if (typeof langMeta?.page_count === "number") {
-          pagefindPages += langMeta.page_count;
+      let zhPageCount = 0;
+      let enPageCount = 0;
+      for (const [langCode, langMeta] of Object.entries(languages)) {
+        const count =
+          typeof langMeta?.page_count === "number" ? langMeta.page_count : 0;
+        pagefindPages += count;
+        const normalized = langCode.toLowerCase();
+        if (normalized === "zh" || normalized.startsWith("zh-")) {
+          zhPageCount += count;
+        } else if (normalized === "en" || normalized.startsWith("en-")) {
+          enPageCount += count;
         }
       }
       if (pagefindPages === 0) {
         errors.push("Pagefind index reports 0 indexed pages.");
+      }
+      if (isBilingual) {
+        if (zhPageCount === 0) {
+          errors.push(
+            "Pagefind index is missing Chinese (zh/zh-cn) indexed pages in bilingual build."
+          );
+        }
+        if (enPageCount === 0) {
+          errors.push(
+            "Pagefind index is missing English (en) indexed pages in bilingual build."
+          );
+        }
       }
     } catch (error) {
       errors.push(
@@ -428,7 +497,9 @@ export async function verifyDist({
 
   // Crawl all HTML pages
   const htmlFiles = allFiles.filter(file => file.relPath.endsWith(".html"));
-  const postPages = htmlFiles.filter(file => isPostPage(file.relPath)).length;
+  const postPages = htmlFiles.filter(file =>
+    isPostPage(file.relPath, isBilingual)
+  ).length;
   let internalRefsChecked = 0;
   let brokenInternalRefs = 0;
   let allowlistedBrokenRefs = 0;

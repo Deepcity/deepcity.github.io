@@ -1,0 +1,440 @@
+---
+import {
+  LOCALE_META,
+  PREFERRED_LANG_STORAGE_KEY,
+  getOtherLocale,
+  type Locale,
+} from "@/i18n/config";
+import {
+  getAlternateLocalePath,
+  getLocaleFromPathname,
+  getLocalePath,
+  stripLocalePrefix,
+} from "@/i18n/utils";
+
+interface Props {
+  locale?: Locale;
+  alternateHref?: string;
+  class?: string;
+}
+
+const {
+  locale = getLocaleFromPathname(Astro.url.pathname),
+  alternateHref,
+  class: className = "",
+} = Astro.props;
+
+const targetLocale = getOtherLocale(locale);
+const strippedPath = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, "");
+const isNotFoundPage = strippedPath === "/404" || strippedPath === "/404.html";
+
+const fallbackTargetHref = isNotFoundPage
+  ? getLocalePath(targetLocale, "/")
+  : getAlternateLocalePath(Astro.url.pathname, targetLocale);
+const targetHref = alternateHref ?? fallbackTargetHref;
+
+const currentHref = isNotFoundPage
+  ? getLocalePath(locale, "/")
+  : Astro.url.pathname;
+
+const zhHref = locale === "zh" ? currentHref : targetHref;
+const enHref = locale === "en" ? currentHref : targetHref;
+
+const menuLabel = locale === "zh" ? "切换语言" : "Language";
+
+const languageOptions: Array<{
+  code: Locale;
+  label: string;
+  href: string;
+  htmlLang: string;
+  isActive: boolean;
+}> = [
+  {
+    code: "zh",
+    label: "简体中文",
+    href: zhHref,
+    htmlLang: LOCALE_META.zh.htmlLang,
+    isActive: locale === "zh",
+  },
+  {
+    code: "en",
+    label: "English",
+    href: enHref,
+    htmlLang: LOCALE_META.en.htmlLang,
+    isActive: locale === "en",
+  },
+];
+
+const menuId = "language-switcher-menu";
+---
+
+<div
+  class:list={[
+    "group/lang w-full sm:relative sm:inline-flex sm:w-auto sm:items-center",
+    className,
+  ]}
+  data-lang-switcher
+  data-open="false"
+  data-lang-storage-key={PREFERRED_LANG_STORAGE_KEY}
+>
+  <!-- Desktop: borderless icon trigger + floating dropdown menu -->
+  <div class="relative hidden sm:inline-flex sm:items-center">
+    <button
+      type="button"
+      data-lang-trigger
+      aria-haspopup="menu"
+      aria-expanded="false"
+      aria-controls={menuId}
+      aria-label={menuLabel}
+      title={menuLabel}
+      class="focus-outline inline-flex h-8 items-center justify-center gap-1 rounded-md px-1.5 text-foreground transition-colors hover:bg-muted/50 hover:text-accent"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-5 shrink-0"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3.6 9h16.8"></path>
+        <path d="M3.6 15h16.8"></path>
+        <path d="M11.5 3a17 17 0 0 0 0 18"></path>
+        <path d="M12.5 3a17 17 0 0 1 0 18"></path>
+      </svg>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-3.5 shrink-0 opacity-65 transition-transform duration-150 group-data-[open=true]/lang:rotate-180 motion-reduce:transition-none"
+        aria-hidden="true"
+      >
+        <path d="M6 9l6 6l6 -6"></path>
+      </svg>
+    </button>
+
+    <div
+      id={menuId}
+      role="menu"
+      aria-label={menuLabel}
+      aria-hidden="true"
+      inert
+      data-lang-menu
+      class="pointer-events-none invisible absolute end-0 top-full z-50 mt-2 min-w-[9.5rem] translate-y-1 rounded-xl border border-border bg-background/95 p-1.5 opacity-0 shadow-lg backdrop-blur-md transition-all duration-150 ease-out group-data-[open=true]/lang:pointer-events-auto group-data-[open=true]/lang:visible group-data-[open=true]/lang:translate-y-0 group-data-[open=true]/lang:opacity-100 motion-reduce:transition-none"
+    >
+      <ul class="space-y-0.5" role="none">
+        {
+          languageOptions.map(option => (
+            <li role="none">
+              <a
+                href={option.href}
+                hreflang={option.htmlLang}
+                role="menuitemradio"
+                aria-checked={option.isActive ? "true" : "false"}
+                aria-current={option.isActive ? "page" : undefined}
+                data-lang-switch={option.code}
+                data-lang-active={option.isActive ? "true" : "false"}
+                class:list={[
+                  "flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors",
+                  option.isActive
+                    ? "bg-accent/10 font-medium text-accent"
+                    : "text-foreground/85 hover:bg-muted/70 hover:text-foreground",
+                ]}
+              >
+                <span>{option.label}</span>
+                {option.isActive && (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="size-4 shrink-0 text-accent"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12l5 5l10 -10" />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Mobile: clean segmented control inside mobile menu drawer -->
+  <div
+    class="grid w-full grid-cols-2 gap-1 rounded-lg border border-border/80 bg-muted/40 p-1 sm:hidden"
+    role="group"
+    aria-label={menuLabel}
+  >
+    {
+      languageOptions.map(option => (
+        <a
+          href={option.href}
+          hreflang={option.htmlLang}
+          aria-current={option.isActive ? "page" : undefined}
+          data-lang-switch={option.code}
+          data-lang-active={option.isActive ? "true" : "false"}
+          class:list={[
+            "flex items-center justify-center rounded-md px-2 py-1.5 text-xs whitespace-nowrap transition-colors",
+            option.isActive
+              ? "bg-background font-semibold text-accent shadow-xs"
+              : "font-medium text-foreground/75 hover:text-foreground",
+          ]}
+        >
+          {option.label}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+
+  const CLEANUP_KEY = "__languageSwitcherCleanup";
+
+  type CleanupWindow = Window & {
+    [CLEANUP_KEY]?: (() => void) | null;
+  };
+
+  function persistLocale(targetLocale: string | undefined) {
+    if (targetLocale === "zh" || targetLocale === "en") {
+      try {
+        localStorage.setItem(PREFERRED_LANG_STORAGE_KEY, targetLocale);
+      } catch {
+        // Ignore storage access errors in restricted environments.
+      }
+    }
+  }
+
+  function initLanguageSwitchers() {
+    const win = window as CleanupWindow;
+    if (typeof win[CLEANUP_KEY] === "function") {
+      win[CLEANUP_KEY]();
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    // Persist preferred locale for any [data-lang-switch] link on the page
+    // (header dropdown, mobile segmented toggle, and post translation links).
+    document.addEventListener(
+      "click",
+      event => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const link = target.closest<HTMLAnchorElement>("a[data-lang-switch]");
+        if (!link) return;
+        persistLocale(link.dataset.langSwitch);
+      },
+      { signal }
+    );
+
+    const switchers = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-lang-switcher]")
+    );
+
+    const closeAll = (except?: HTMLElement) => {
+      for (const root of switchers) {
+        if (root === except) continue;
+        setOpen(root, false);
+      }
+    };
+
+    function setOpen(root: HTMLElement, open: boolean, restoreFocus = false) {
+      const trigger = root.querySelector<HTMLButtonElement>(
+        "[data-lang-trigger]"
+      );
+      const menu = root.querySelector<HTMLElement>("[data-lang-menu]");
+      if (!trigger || !menu) return;
+
+      const wasOpen = root.dataset.open === "true";
+      root.dataset.open = open ? "true" : "false";
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      menu.setAttribute("aria-hidden", open ? "false" : "true");
+
+      if (open) {
+        menu.removeAttribute("inert");
+      } else {
+        menu.setAttribute("inert", "");
+        if (wasOpen && restoreFocus) {
+          trigger.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    for (const root of switchers) {
+      const trigger = root.querySelector<HTMLButtonElement>(
+        "[data-lang-trigger]"
+      );
+      const menu = root.querySelector<HTMLElement>("[data-lang-menu]");
+      if (!trigger || !menu) continue;
+
+      const getMenuItems = () =>
+        Array.from(
+          menu.querySelectorAll<HTMLAnchorElement>("a[role='menuitemradio']")
+        );
+
+      trigger.addEventListener(
+        "click",
+        event => {
+          event.stopPropagation();
+          const isOpen = root.dataset.open === "true";
+          closeAll(root);
+          setOpen(root, !isOpen);
+        },
+        { signal }
+      );
+
+      trigger.addEventListener(
+        "keydown",
+        event => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            closeAll(root);
+            setOpen(root, true);
+            const items = getMenuItems();
+            const targetItem =
+              event.key === "ArrowUp" ? items[items.length - 1] : items[0];
+            targetItem?.focus({ preventScroll: true });
+          } else if (event.key === "Escape") {
+            if (root.dataset.open === "true") {
+              event.preventDefault();
+              setOpen(root, false, true);
+            }
+          }
+        },
+        { signal }
+      );
+
+      menu.addEventListener(
+        "keydown",
+        event => {
+          const items = getMenuItems();
+          if (!items.length) return;
+          const activeIndex = items.indexOf(
+            document.activeElement as HTMLAnchorElement
+          );
+
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setOpen(root, false, true);
+          } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            items[(activeIndex + 1) % items.length]?.focus({
+              preventScroll: true,
+            });
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            items[(activeIndex - 1 + items.length) % items.length]?.focus({
+              preventScroll: true,
+            });
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            items[0]?.focus({ preventScroll: true });
+          } else if (event.key === "End") {
+            event.preventDefault();
+            items[items.length - 1]?.focus({ preventScroll: true });
+          }
+        },
+        { signal }
+      );
+
+      root.addEventListener(
+        "click",
+        event => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const link = target.closest<HTMLAnchorElement>("a[data-lang-switch]");
+          if (!link) return;
+
+          const isPlainLeftClick =
+            event.button === 0 &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.shiftKey &&
+            !event.altKey;
+
+          if (link.dataset.langActive === "true" && isPlainLeftClick) {
+            event.preventDefault();
+            if (menu.contains(link)) {
+              setOpen(root, false, true);
+            }
+          } else if (menu.contains(link)) {
+            setOpen(root, false);
+          }
+        },
+        { signal }
+      );
+
+      root.addEventListener(
+        "focusout",
+        event => {
+          if (root.dataset.open !== "true") return;
+          const nextTarget = event.relatedTarget;
+          if (nextTarget instanceof Node && root.contains(nextTarget)) return;
+          setOpen(root, false);
+        },
+        { signal }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      event => {
+        const target = event.target;
+        if (!(target instanceof Node)) {
+          closeAll();
+          return;
+        }
+        for (const root of switchers) {
+          if (!root.contains(target)) {
+            setOpen(root, false);
+          }
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      "keydown",
+      event => {
+        if (event.key === "Escape") {
+          for (const root of switchers) {
+            if (root.dataset.open === "true") {
+              setOpen(root, false, true);
+            }
+          }
+        }
+      },
+      { signal }
+    );
+
+    const cleanup = () => {
+      closeAll();
+      controller.abort();
+      if (win[CLEANUP_KEY] === cleanup) {
+        win[CLEANUP_KEY] = null;
+      }
+    };
+
+    document.addEventListener("astro:before-swap", cleanup, { signal });
+    win[CLEANUP_KEY] = cleanup;
+  }
+
+  initLanguageSwitchers();
+  document.addEventListener("astro:after-swap", initLanguageSwitchers);
+</script>

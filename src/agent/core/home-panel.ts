@@ -24,6 +24,7 @@ import type {
   HomePanelResult,
   HomeSidecar,
   HomeTrackRule,
+  LocalizedHomeGuide,
   PostSnapshot,
   RawJson,
   RecommendedPath,
@@ -164,7 +165,248 @@ function buildTracks(
     });
 }
 
-const HOME_PANEL_PROMPT_VERSION = "2026-12-23.1";
+const HOME_PANEL_PROMPT_VERSION = "2026-12-24.1";
+
+const EN_TRACK_LABELS_BY_ID: Record<string, string> = {
+  "llm-simulation": "LLM & GPU Performance Simulation",
+  "llm-systems": "LLM Systems & Distributed Architecture",
+  "mllm-frontier": "Multimodal Inference & Frontier Models",
+  "agent-engineering": "Agent / MCP / Embedding Engineering",
+};
+
+const EN_TRACK_LABELS_BY_ZH: Record<string, string> = {
+  LLM与GPU性能仿真: "LLM & GPU Performance Simulation",
+  LLM系统与分布式架构: "LLM Systems & Distributed Architecture",
+  多模态推理与前沿模型: "Multimodal Inference & Frontier Models",
+  "Agent / MCP / Embedding工程": "Agent / MCP / Embedding Engineering",
+};
+
+const RECOMMENDED_PATH_SCHEMA = {
+  type: "object",
+  properties: {
+    label: { type: "string" },
+    href: { type: "string" },
+    description: { type: "string" },
+  },
+  required: ["label", "href", "description"],
+};
+
+const HOME_PANEL_RESPONSE_SCHEMA = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    agent_role: { type: "string" },
+    site_overview: { type: "string" },
+    focus_topics: { type: "array", items: { type: "string" } },
+    highlights: { type: "array", items: { type: "string" } },
+    recommended_paths: { type: "array", items: RECOMMENDED_PATH_SCHEMA },
+    confidence: { type: "number" },
+    i18n: {
+      type: "object",
+      properties: {
+        en: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            summary: { type: "string" },
+            agent_role: { type: "string" },
+            site_overview: { type: "string" },
+            focus_topics: { type: "array", items: { type: "string" } },
+            highlights: { type: "array", items: { type: "string" } },
+            recommended_paths: {
+              type: "array",
+              items: RECOMMENDED_PATH_SCHEMA,
+            },
+          },
+          required: [
+            "title",
+            "summary",
+            "agent_role",
+            "site_overview",
+            "focus_topics",
+            "highlights",
+            "recommended_paths",
+          ],
+        },
+      },
+      required: ["en"],
+    },
+  },
+  required: [
+    "summary",
+    "agent_role",
+    "site_overview",
+    "focus_topics",
+    "highlights",
+    "recommended_paths",
+    "confidence",
+    "i18n",
+  ],
+};
+
+function hasCjk(value: string): boolean {
+  return /[\u3400-\u9FFF]/u.test(value);
+}
+
+function toEnglishTrackLabel(track: Pick<Track, "id" | "label">): string {
+  return (
+    EN_TRACK_LABELS_BY_ID[track.id] ??
+    EN_TRACK_LABELS_BY_ZH[track.label] ??
+    track.label
+  );
+}
+
+function summarizeEnglishTrackLabels(tracks: Track[]): string {
+  const labels = tracks.slice(0, 4).map(toEnglishTrackLabel);
+
+  if (labels.length === 0) {
+    return "systems software and AI infrastructure research";
+  }
+
+  if (labels.length === 1) {
+    return labels[0];
+  }
+
+  if (labels.length === 2) {
+    return `${labels[0]} and ${labels[1]}`;
+  }
+
+  return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
+}
+
+function buildEnglishSummary(_stats: HomeStats, tracks: Track[]): string {
+  const topics = summarizeEnglishTrackLabels(tracks);
+
+  return truncateText(
+    `Focuses on ${topics}, documenting top-venue paper analyses, system mechanism breakdowns, and open-source empirical evaluations for peers.`,
+    260
+  );
+}
+
+function buildEnglishAgentRole(): string {
+  return "A build-time research profile and reading roadmap highlighting core research tracks and representative entry points for visiting researchers.";
+}
+
+function buildEnglishSiteOverview(stats: HomeStats, tracks: Track[]): string {
+  const topics = summarizeEnglishTrackLabels(tracks);
+  const latestNote = stats.latest_post_title
+    ? ` Recent updates include "${stats.latest_post_title}".`
+    : "";
+  const postNoun = stats.total_posts === 1 ? "post" : "posts";
+
+  return `Currently features ${stats.total_posts} public research and engineering ${postNoun} spanning ${topics}, covering performance simulators, distributed fault-tolerant training, LLM serving, and adaptive multimodal architectures.${latestNote}`.trim();
+}
+
+function buildEnglishHighlights(stats: HomeStats, tracks: Track[]): string[] {
+  const highlights: string[] = [];
+
+  for (const track of tracks.slice(0, 3)) {
+    const label = toEnglishTrackLabel(track);
+    const postNoun = track.count === 1 ? "post" : "posts";
+    highlights.push(
+      `${label} (${track.count} ${postNoun}): recent highlight "${track.latest_post_title}".`
+    );
+  }
+
+  if (stats.featured_posts > 0 && stats.featured_post) {
+    const entryNoun = stats.featured_posts === 1 ? "entry" : "entries";
+    highlights.push(
+      `${stats.featured_posts} featured ${entryNoun} curated; start with "${stats.featured_post.title}" for a representative overview.`
+    );
+  } else if (stats.latest_post_title) {
+    highlights.push(
+      `Latest research note "${stats.latest_post_title}" is available as a recent entry point.`
+    );
+  }
+
+  return dedupeStrings(highlights).slice(0, 4);
+}
+
+function buildEnglishRecommendedPaths(
+  stats: HomeStats,
+  tracks: Track[]
+): RecommendedPath[] {
+  const paths: RecommendedPath[] = [];
+
+  if (stats.featured_post) {
+    const rawDesc =
+      stats.featured_post.description || stats.featured_post.excerpt || "";
+    paths.push({
+      label: `Featured: ${stats.featured_post.title}`,
+      href: stats.featured_post.route_path,
+      description: truncateText(
+        rawDesc && !hasCjk(rawDesc)
+          ? rawDesc
+          : "Start from a curated representative note on core research questions.",
+        160
+      ),
+    });
+  } else if (stats.latest_post) {
+    const rawDesc =
+      stats.latest_post.description || stats.latest_post.excerpt || "";
+    paths.push({
+      label: `Latest: ${stats.latest_post.title}`,
+      href: stats.latest_post.route_path,
+      description: truncateText(
+        rawDesc && !hasCjk(rawDesc)
+          ? rawDesc
+          : "Start from the most recent research note on current focus areas.",
+        160
+      ),
+    });
+  }
+
+  for (const trackId of [
+    "llm-simulation",
+    "llm-systems",
+    "mllm-frontier",
+    "agent-engineering",
+  ]) {
+    const track = tracks.find(item => item.id === trackId);
+
+    if (!track) {
+      continue;
+    }
+
+    paths.push({
+      label: toEnglishTrackLabel(track),
+      href: track.latest_route_path,
+      description: `Recent highlight: "${track.latest_post_title}".`,
+    });
+  }
+
+  paths.push({
+    label: "All Public Posts",
+    href: "/posts/",
+    description: `Browse all ${stats.total_posts} public paper notes and system analyses chronologically.`,
+  });
+  paths.push({
+    label: "About the Author",
+    href: "/about",
+    description:
+      "Learn about research interests, background, and contact channels.",
+  });
+
+  return dedupeStrings(paths.map(path => path.href))
+    .map(href => paths.find(path => path.href === href))
+    .filter((path): path is RecommendedPath => Boolean(path))
+    .slice(0, 4);
+}
+
+function buildEnglishHomeGuide(
+  stats: HomeStats,
+  tracks: Track[]
+): LocalizedHomeGuide {
+  return {
+    title: "Research Guide",
+    summary: buildEnglishSummary(stats, tracks),
+    agent_role: buildEnglishAgentRole(),
+    site_overview: buildEnglishSiteOverview(stats, tracks),
+    focus_topics: tracks.slice(0, 4).map(toEnglishTrackLabel),
+    highlights: buildEnglishHighlights(stats, tracks),
+    recommended_paths: buildEnglishRecommendedPaths(stats, tracks),
+  };
+}
 
 function summarizeTrackLabels(tracks: Track[]): string {
   const labels = tracks.slice(0, 4).map(track => track.label);
@@ -340,6 +582,50 @@ function buildAllowedRecommendedPaths(
     .slice(0, 6);
 }
 
+function buildAllowedEnglishRecommendedPaths(
+  baseSidecar: Pick<HomeSidecar, "recommended_paths" | "i18n">,
+  allowedPaths: RecommendedPath[]
+): RecommendedPath[] {
+  const enPaths = baseSidecar.i18n?.en?.recommended_paths ?? [];
+
+  return allowedPaths.map(allowed => {
+    const existingEn = enPaths.find(path => path.href === allowed.href);
+
+    if (existingEn) {
+      return existingEn;
+    }
+
+    if (allowed.href === "/posts/") {
+      return {
+        label: "All Public Posts",
+        href: allowed.href,
+        description: "Browse all public posts chronologically.",
+      };
+    }
+
+    if (allowed.href === "/about") {
+      return {
+        label: "About the Author",
+        href: allowed.href,
+        description:
+          "Learn about research interests, background, and contact channels.",
+      };
+    }
+
+    return allowed;
+  });
+}
+
+function toCleanStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return dedupeStrings(value.map(item => String(item ?? "").trim())).filter(
+    Boolean
+  );
+}
+
 function isPublicSnapshot(snapshot: PostSnapshot): boolean {
   return isPublicPostSnapshot(snapshot);
 }
@@ -353,24 +639,26 @@ function buildGeminiHomePanelPrompt(
 
   return [
     "你是Gang Sun个人学术主页的研究导览助手（Research Profile）。",
-    "目标是面向科研同行与系统工程读者，生成一份克制、简洁、高信息密度的研究画像与阅读路线图。",
-    "严禁提及“在线客服”“sidecar JSON”“静态生成机制”“精选数”“置信度”或课程作业等非学术元信息。",
+    "目标是面向科研同行与系统工程读者，生成一份克制、简洁、高信息密度的中英双语研究画像与阅读路线图。",
+    "严禁在中英文任何字段中提及“在线客服”“sidecar JSON”“静态生成机制”“精选数”“置信度”或课程作业等非学术元信息。",
     "中文排版要求：中文与相邻英文字母或数字之间不留空格（英文短语内部保留正常空格），使用中文全角标点。",
     "请只输出一个JSON对象，不要输出Markdown。",
-    "必须包含字段：summary、agent_role、site_overview、focus_topics、highlights、recommended_paths、confidence。",
+    "必须包含顶层中文字段：summary、agent_role、site_overview、focus_topics、highlights、recommended_paths、confidence，以及英文对象 i18n.en。",
     "summary用中文，控制在110字以内，用1-2句话提炼作者当前核心研究主线与文章风格。",
     "site_overview用中文，控制在120字以内，概括公开收录的研究议题分布。",
     "agent_role用中文，1句话说明该导览的学术定位。",
-    "focus_topics是3到4个精炼的研究主题短语。",
-    "highlights是3条高信息量亮点，每条1句，聚焦代表论文脉络或近期关注焦点。",
+    "focus_topics是3到4个精炼的中文研究主题短语。",
+    "highlights是3条高信息量中文亮点，每条1句，聚焦代表论文脉络或近期关注焦点。",
     "recommended_paths是3到4个对象，每个对象都必须包含label、href、description，引导同行直达代表文章或关键页面。",
-    "只能使用允许的href，不要虚构文章、路径、数量或主题；所有href必须保持站内canonical route形式（全小写kebab-case）。",
+    'i18n.en必须包含自然、克制、高信息密度的学术英文版本：title（简短标题如 "Research Guide"）、summary（1-2句，45词以内）、agent_role（1句）、site_overview（1-2句，55词以内）、focus_topics（3-4个精炼英文主题短语）、highlights（3条高信息量英文亮点，每条1句）、recommended_paths（3-4个对象，包含英文label、canonical href、英文description）。',
+    "中英文的recommended_paths都只能使用允许的href，不要虚构文章、路径、数量或主题；所有href必须保持站内canonical route形式（全小写kebab-case，不加/zh或/en前缀）。",
     "",
     `站点统计: ${JSON.stringify(baseSidecar.content_stats)}`,
     `启发式 summary: ${baseSidecar.summary}`,
     `启发式 site_overview: ${baseSidecar.site_overview}`,
     `启发式 focus_topics: ${JSON.stringify(baseSidecar.focus_topics)}`,
     `启发式 highlights: ${JSON.stringify(baseSidecar.highlights)}`,
+    `启发式英文 i18n.en: ${JSON.stringify(baseSidecar.i18n?.en ?? null)}`,
     `允许的推荐路径: ${JSON.stringify(allowedPaths)}`,
     `最近公开文章: ${JSON.stringify(latestPosts)}`,
   ].join("\n");
@@ -379,7 +667,8 @@ function buildGeminiHomePanelPrompt(
 function sanitizeRecommendedPaths(
   rawPaths: unknown,
   fallbackPaths: RecommendedPath[],
-  allowedPaths: RecommendedPath[]
+  allowedPaths: RecommendedPath[],
+  maxDescriptionLength = 88
 ): RecommendedPath[] {
   const allowedByHref = new Map(allowedPaths.map(item => [item.href, item]));
   const sanitized: RecommendedPath[] = [];
@@ -402,7 +691,7 @@ function sanitizeRecommendedPaths(
       description: truncateText(
         String(item.description ?? fallback.description).trim() ||
           fallback.description,
-        88
+        maxDescriptionLength
       ),
     });
   }
@@ -415,12 +704,64 @@ function sanitizeRecommendedPaths(
   return deduped.length > 0 ? deduped : fallbackPaths;
 }
 
+function sanitizeEnglishHomeGuide(
+  rawEn: RawJson,
+  baseSidecar: HomeSidecar,
+  allowedPaths: RecommendedPath[]
+): LocalizedHomeGuide | undefined {
+  const baseEn = baseSidecar.i18n?.en;
+
+  if (!rawEn || typeof rawEn !== "object") {
+    return baseEn;
+  }
+
+  const allowedEnPaths = buildAllowedEnglishRecommendedPaths(
+    baseSidecar,
+    allowedPaths
+  );
+  const fallbackPaths = baseEn?.recommended_paths ?? allowedEnPaths.slice(0, 4);
+  const focusTopics = toCleanStringList(rawEn.focus_topics).slice(0, 4);
+  const highlights = toCleanStringList(rawEn.highlights).slice(0, 4);
+
+  return {
+    title:
+      String(rawEn.title ?? baseEn?.title ?? "Research Guide").trim() ||
+      baseEn?.title ||
+      "Research Guide",
+    summary:
+      String(rawEn.summary ?? baseEn?.summary ?? "").trim() ||
+      baseEn?.summary ||
+      "",
+    agent_role:
+      String(rawEn.agent_role ?? baseEn?.agent_role ?? "").trim() ||
+      baseEn?.agent_role ||
+      "",
+    site_overview:
+      String(rawEn.site_overview ?? baseEn?.site_overview ?? "").trim() ||
+      baseEn?.site_overview ||
+      "",
+    focus_topics:
+      focusTopics.length > 0 ? focusTopics : (baseEn?.focus_topics ?? []),
+    highlights: highlights.length > 0 ? highlights : (baseEn?.highlights ?? []),
+    recommended_paths: sanitizeRecommendedPaths(
+      rawEn.recommended_paths,
+      fallbackPaths,
+      allowedEnPaths,
+      180
+    ),
+  };
+}
+
 export function applyHomePanelGuide(
   baseSidecar: HomeSidecar,
   rawGuide: RawJson,
   options: { provider?: string; model?: string; notes?: string[] } = {}
 ): HomeSidecar {
   const allowedPaths = buildAllowedRecommendedPaths(baseSidecar);
+  const focusTopics = toCleanStringList(rawGuide?.focus_topics).slice(0, 4);
+  const highlights = toCleanStringList(rawGuide?.highlights).slice(0, 4);
+  const rawEn = rawGuide?.i18n?.en ?? rawGuide?.en ?? null;
+  const enGuide = sanitizeEnglishHomeGuide(rawEn, baseSidecar, allowedPaths);
 
   return {
     ...baseSidecar,
@@ -436,20 +777,14 @@ export function applyHomePanelGuide(
       String(rawGuide?.site_overview ?? baseSidecar.site_overview).trim() ||
       baseSidecar.site_overview,
     focus_topics:
-      dedupeStrings((rawGuide?.focus_topics ?? []).map(String)).slice(0, 4)
-        .length > 0
-        ? dedupeStrings((rawGuide?.focus_topics ?? []).map(String)).slice(0, 4)
-        : baseSidecar.focus_topics,
-    highlights:
-      dedupeStrings((rawGuide?.highlights ?? []).map(String)).slice(0, 4)
-        .length > 0
-        ? dedupeStrings((rawGuide?.highlights ?? []).map(String)).slice(0, 4)
-        : baseSidecar.highlights,
+      focusTopics.length > 0 ? focusTopics : baseSidecar.focus_topics,
+    highlights: highlights.length > 0 ? highlights : baseSidecar.highlights,
     recommended_paths: sanitizeRecommendedPaths(
       rawGuide?.recommended_paths,
       baseSidecar.recommended_paths,
       allowedPaths
     ),
+    ...(enGuide ? { i18n: { en: enGuide } } : {}),
     confidence: roundConfidence(
       Number(rawGuide?.confidence ?? baseSidecar.confidence ?? 0.82)
     ),
@@ -512,6 +847,9 @@ export function buildHomePanelData(
     focus_topics: tracks.slice(0, 4).map(track => track.label),
     highlights: buildHighlights(stats, tracks),
     recommended_paths: buildRecommendedPaths(stats, tracks),
+    i18n: {
+      en: buildEnglishHomeGuide(stats, tracks),
+    },
     content_stats: {
       total_posts: stats.total_posts,
       featured_posts: stats.featured_posts,
@@ -614,6 +952,9 @@ export async function buildHomePanel(
           apiKey: gemini.apiKey,
           model: gemini.model,
           prompt: buildGeminiHomePanelPrompt(baseSidecar, publicSnapshots),
+          generationConfig: {
+            responseSchema: HOME_PANEL_RESPONSE_SCHEMA,
+          },
         });
 
         sidecar = applyHomePanelGuide(baseSidecar, guide, {

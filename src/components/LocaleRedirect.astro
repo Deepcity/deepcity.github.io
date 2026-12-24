@@ -1,0 +1,174 @@
+---
+import { SITE } from "@/config";
+import { LOCALE_META, PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+import { getLocalePath, stripLocalePrefix } from "@/i18n/utils";
+
+interface Props {
+  targetPath: string;
+  title?: string;
+}
+
+const { targetPath, title = SITE.title } = Astro.props;
+
+const rawTargetPath =
+  !targetPath || targetPath === "/"
+    ? "/"
+    : targetPath.startsWith("/")
+      ? targetPath
+      : `/${targetPath}`;
+const normalizedTargetPath = stripLocalePrefix(rawTargetPath);
+
+const zhPath = getLocalePath("zh", normalizedTargetPath);
+const enPath = getLocalePath("en", normalizedTargetPath);
+
+const siteBase = Astro.site ?? Astro.url;
+const zhAbsoluteUrl = new URL(zhPath, siteBase).href;
+const enAbsoluteUrl = new URL(enPath, siteBase).href;
+---
+
+<!doctype html>
+<html lang={LOCALE_META.zh.htmlLang} dir={SITE.dir} data-pagefind-ignore>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <link rel="canonical" href={zhAbsoluteUrl} />
+    <link
+      rel="alternate"
+      hreflang={LOCALE_META.zh.htmlLang}
+      href={zhAbsoluteUrl}
+    />
+    <link
+      rel="alternate"
+      hreflang={LOCALE_META.en.htmlLang}
+      href={enAbsoluteUrl}
+    />
+    <link rel="alternate" hreflang="x-default" href={enAbsoluteUrl} />
+    <script
+      is:inline
+      define:vars={{
+        normalizedTargetPath,
+        storageKey: PREFERRED_LANG_STORAGE_KEY,
+      }}
+    >
+      (function () {
+        let locale = null;
+        try {
+          const saved = window.localStorage.getItem(storageKey);
+          if (saved === "zh" || saved === "en") {
+            locale = saved;
+          }
+        } catch {
+          // Ignore storage access errors in private browsing.
+        }
+
+        if (!locale) {
+          const langs =
+            Array.isArray(navigator.languages) && navigator.languages.length > 0
+              ? navigator.languages
+              : [navigator.language || ""];
+          for (let i = 0; i < langs.length; i++) {
+            const lang = String(langs[i] || "").toLowerCase();
+            if (lang.startsWith("zh")) {
+              locale = "zh";
+              break;
+            }
+            if (lang.startsWith("en")) {
+              locale = "en";
+              break;
+            }
+          }
+        }
+
+        if (!locale) {
+          locale = "en";
+        }
+
+        window.location.replace(
+          "/" +
+            locale +
+            normalizedTargetPath +
+            window.location.search +
+            window.location.hash
+        );
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content={`0;url=${zhPath}`} />
+    </noscript>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: #fdfdfd;
+        color: #282728;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #18181b;
+          color: #f4f4f5;
+        }
+        a {
+          border-color: #3f3f46;
+          color: #67e8f9;
+        }
+      }
+      main {
+        max-width: 28rem;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 1.25rem;
+        font-size: 0.9rem;
+        opacity: 0.75;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #ece9e9;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        color: #006cac;
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-pagefind-ignore>
+    <main>
+      <h1>{title}</h1>
+      <p>正在跳转 · Redirecting…</p>
+      <div class="links">
+        <a href={zhPath} hreflang={LOCALE_META.zh.htmlLang}>进入中文版</a>
+        <a href={enPath} hreflang={LOCALE_META.en.htmlLang}>
+          Continue in English
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

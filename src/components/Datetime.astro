@@ -1,12 +1,9 @@
 ---
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
 import IconCalendar from "@/assets/icons/IconCalendar.svg";
 import { SITE } from "@/config";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import { LOCALE_META, type Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { formatLocalizedDate, getLocaleFromPathname } from "@/i18n/utils";
 
 type Props = {
   class?: string;
@@ -14,6 +11,7 @@ type Props = {
   pubDatetime: string | Date;
   timezone?: string;
   modDatetime?: string | Date | null;
+  locale?: Locale;
 };
 
 const {
@@ -22,16 +20,23 @@ const {
   size = "sm",
   class: className = "",
   timezone: postTimezone,
+  locale = getLocaleFromPathname(Astro.url.pathname),
 } = Astro.props;
 
-/* ========== Formatted Datetime ========== */
-const isModified = modDatetime && modDatetime > pubDatetime;
+const t = useTranslations(locale);
 
-const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
-  postTimezone || SITE.timezone
+/* ========== Formatted Datetime ========== */
+const pubTime = new Date(pubDatetime).getTime();
+const modTime = modDatetime ? new Date(modDatetime).getTime() : NaN;
+const isModified = Boolean(
+  modDatetime && Number.isFinite(modTime) && modTime > pubTime
 );
 
-const date = datetime.format("D MMM, YYYY"); // e.g., '22 Mar, 2025'
+const activeDatetime = isModified && modDatetime ? modDatetime : pubDatetime;
+const resolvedTimezone =
+  postTimezone || LOCALE_META[locale].timezone || SITE.timezone;
+const date = formatLocalizedDate(activeDatetime, locale, resolvedTimezone);
+const isoString = new Date(activeDatetime).toISOString();
 ---
 
 <div class:list={["flex items-center gap-x-2 opacity-80", className]}>
@@ -44,12 +49,12 @@ const date = datetime.format("D MMM, YYYY"); // e.g., '22 Mar, 2025'
   {
     isModified && (
       <span class:list={["text-sm", { "sm:text-base": size === "lg" }]}>
-        Updated:
+        {t.posts.updated}
       </span>
     )
   }
   <time
     class:list={["text-sm", { "sm:text-base": size === "lg" }]}
-    datetime={datetime.toISOString()}>{date}</time
+    datetime={isoString}>{date}</time
   >
 </div>

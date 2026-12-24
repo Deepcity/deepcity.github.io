@@ -2,6 +2,12 @@
 import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import { SITE } from "@/config";
+import { LOCALE_META, getOtherLocale, type Locale } from "@/i18n/config";
+import {
+  getAlternateLocalePath,
+  getLocaleFromPathname,
+  stripLocalePrefix,
+} from "@/i18n/utils";
 import "katex/dist/katex.min.css";
 import "@/styles/global.css";
 
@@ -15,28 +21,50 @@ type Props = {
   pubDatetime?: Date;
   modDatetime?: Date | null;
   scrollSmooth?: boolean;
+  locale?: Locale;
+  omitHreflang?: boolean;
 };
 
+const locale = Astro.props.locale ?? getLocaleFromPathname(Astro.url.pathname);
+const localeMeta = LOCALE_META[locale];
+const otherLocale = getOtherLocale(locale);
+const otherLocaleMeta = LOCALE_META[otherLocale];
+
 const {
-  title = SITE.title,
+  title = localeMeta.siteTitle,
   author = SITE.author,
   profile = SITE.profile,
-  description = SITE.desc,
-  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
+  description = localeMeta.siteDesc,
+  ogImage = `/${locale}/og.png`,
   canonicalURL = new URL(Astro.url.pathname, Astro.url),
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
+  omitHreflang = false,
 } = Astro.props;
 
+const siteBase = Astro.site ?? Astro.url;
 const socialImageURL = new URL(ogImage, Astro.url);
+const strippedPath = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, "");
+const shouldEmitHreflang =
+  !omitHreflang && strippedPath !== "/404" && strippedPath !== "/404.html";
+const zhUrl = new URL(
+  getAlternateLocalePath(Astro.url.pathname, "zh"),
+  siteBase
+);
+const enUrl = new URL(
+  getAlternateLocalePath(Astro.url.pathname, "en"),
+  siteBase
+);
+const rssUrl = new URL(`${locale}/rss.xml`, siteBase);
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: `${title}`,
   image: `${socialImageURL}`,
-  datePublished: `${pubDatetime?.toISOString()}`,
+  inLanguage: localeMeta.htmlLang,
+  ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
   author: [
     {
@@ -51,7 +79,7 @@ const structuredData = {
 <!doctype html>
 <html
   dir={SITE.dir}
-  lang=`${SITE.lang ?? "en"}`
+  lang={localeMeta.htmlLang}
   class={`${scrollSmooth && "scroll-smooth"}`}
 >
   <head>
@@ -59,6 +87,23 @@ const structuredData = {
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
+    {
+      shouldEmitHreflang && (
+        <>
+          <link
+            rel="alternate"
+            hreflang={LOCALE_META.zh.htmlLang}
+            href={zhUrl}
+          />
+          <link
+            rel="alternate"
+            hreflang={LOCALE_META.en.htmlLang}
+            href={enUrl}
+          />
+          <link rel="alternate" hreflang="x-default" href={enUrl} />
+        </>
+      )
+    }
     <meta name="generator" content={Astro.generator} />
 
     <!-- General Meta Tags -->
@@ -73,6 +118,8 @@ const structuredData = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    <meta property="og:locale:alternate" content={otherLocaleMeta.ogLocale} />
 
     <!-- Article Published/Modified time -->
     {
@@ -111,8 +158,8 @@ const structuredData = {
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={SITE.title}
-      href={new URL("rss.xml", Astro.site)}
+      title={localeMeta.rssTitle}
+      href={rssUrl}
     />
 
     <meta name="theme-color" content="" />

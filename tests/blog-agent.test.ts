@@ -42,6 +42,13 @@ import {
   sanitizeReview,
   withRetry,
 } from "../src/agent/providers/gemini.js";
+import { createHeuristicProvider } from "../src/agent/providers/heuristic.js";
+import {
+  loadAgentSidecar,
+  loadHomeAgentSidecar,
+  loadPostAgentSidecar,
+  localizeHomeSidecar,
+} from "../src/agent/site.js";
 import {
   getHomeSidecarPath,
   getRoutePathFromFile,
@@ -1538,5 +1545,440 @@ Body.
   } finally {
     await fs.rm(filePath, { force: true });
     await fs.rm(sidecarPath, { force: true });
+  }
+});
+
+test("gemini sanitizeReview populates and cleans i18n.en companion fields", () => {
+  const review = sanitizeReview(
+    {
+      key_takeaway: "中文核心洞见。",
+      research_context: "中文研究脉络。",
+      discussion_prompts: ["中文问题一？"],
+      public_commentary: "中文公开导读。",
+      en_key_takeaway: "## Core insight on **Charon** simulator.",
+      en_research_context:
+        "Builds on [Maya](https://example.com) in the LLM simulation lineage.",
+      en_discussion_prompts: [
+        "How does overlap calibration generalize across GPU generations?",
+        "How does overlap calibration generalize across GPU generations?",
+        "What is the maintenance cost of explicit FX passes?",
+      ],
+      en_public_commentary:
+        "Charon models LLM training and inference at operator-graph granularity.\n\nIts empirical validation highlights key error sources.",
+      summary: "ok",
+      severity: "info",
+      confidence: 0.9,
+      related_post_ids: ["EuroSys26-MAYA"],
+    },
+    {
+      knowledge: {
+        position_summary: "位于论文阅读脉络中。",
+        related_posts: [{ post_id: "EuroSys26-MAYA" }],
+      },
+    }
+  );
+
+  assert.equal(
+    review.i18n?.en?.key_takeaway,
+    "Core insight on **Charon** simulator."
+  );
+  assert.equal(
+    review.i18n?.en?.research_context,
+    "Builds on Maya in the LLM simulation lineage."
+  );
+  assert.deepEqual(review.i18n?.en?.discussion_prompts, [
+    "How does overlap calibration generalize across GPU generations?",
+    "What is the maintenance cost of explicit FX passes?",
+  ]);
+  assert.match(
+    review.i18n?.en?.public_commentary ?? "",
+    /operator-graph granularity/u
+  );
+
+  const legacyReview = sanitizeReview(
+    {
+      key_takeaway: "旧格式洞见。",
+      research_context: "旧格式脉络。",
+      discussion_prompts: ["旧问题？"],
+      public_commentary: "旧导读。",
+      summary: "ok",
+      severity: "info",
+      confidence: 0.8,
+      related_post_ids: [],
+    },
+    { knowledge: null }
+  );
+
+  assert.equal(legacyReview.i18n, undefined);
+});
+
+test("heuristic provider generates English i18n.en companion fields", async () => {
+  const provider = createHeuristicProvider();
+  const review = await provider.generateReview(
+    {
+      post: {
+        id: "MLSys26-Charon",
+        title: "MLSys26 - Charon",
+        description: "解析大规模LLM仿真框架Charon。",
+        tags: ["论文阅读", "LLM", "大模型推理"],
+        excerpt: "Charon 仿真框架解读。",
+        body: "## Intro\n\nBody.",
+        agentExperiment: false,
+        agentExperimentNote: "",
+      },
+      analysis: {
+        headings: [{ depth: 2, text: "Intro", line: 1 }],
+        codeFences: [],
+        images: [],
+        bareUrls: [],
+        paragraphCount: 1,
+        firstParagraphs: ["Body."],
+        wordCount: 5,
+        linkCount: 0,
+      },
+      issues: [],
+      actionItems: [],
+      suggestions: {
+        normalized_tags: ["论文阅读", "LLM", "大模型推理"],
+        tag_replacements: [],
+        inferred_tags: [],
+        description_suggestion: null,
+        slug_suggestion: null,
+      },
+      knowledge: {
+        series_id: "paper-reading",
+        series_label: "论文阅读",
+        role: "论文阅读",
+        previous_posts: [],
+        next_posts: [],
+        topic_neighbors: [],
+        position_summary: "位于论文阅读系列。",
+        related_posts: [],
+      },
+    },
+    { series: null, topics: [], patterns: [], refs: [] }
+  );
+
+  assert.ok(review.i18n?.en);
+  assert.match(review.i18n.en.key_takeaway, /MLSys26 - Charon/u);
+  assert.match(review.i18n.en.research_context, /Paper Reading/u);
+  assert.ok(review.i18n.en.discussion_prompts.length >= 2);
+  assert.ok(review.i18n.en.public_commentary.length > 0);
+});
+
+test("home panel builder and applyHomePanelGuide populate and sanitize i18n.en", () => {
+  const baseSidecar = buildHomePanelData([
+    {
+      post_id: "MLSys26-Charon",
+      title: "MLSys26 - Charon",
+      description: "解析面向大规模大语言模型训练与推理的细粒度仿真框架Charon。",
+      excerpt: "Charon仿真框架解读。",
+      file_path: "src/data/blog/MLSys26-Charon.md",
+      route_path: "/posts/mlsys26-charon",
+      pubDatetime: "2026-09-23T00:00:00Z",
+      tags: ["论文阅读", "LLM", "大模型推理"],
+      document: { data: { featured: true } },
+    },
+    {
+      post_id: "API-Agent-Embedding-MCP-Skills",
+      title: "API Agent: Embedding, MCP, Skills",
+      description: "梳理Agent、MCP与Embedding的关系。",
+      excerpt: "Agent工程综述。",
+      file_path: "src/data/blog/API-Agent-Embedding-MCP-Skills.md",
+      route_path: "/posts/api-agent-embedding-mcp-skills",
+      pubDatetime: "2026-03-10T00:00:00Z",
+      tags: ["Agent", "MCP", "LLM"],
+      document: { data: { featured: false } },
+    },
+  ]);
+
+  assert.equal(baseSidecar.i18n?.en?.title, "Research Guide");
+  assert.ok(
+    baseSidecar.i18n?.en?.focus_topics.includes(
+      "LLM Systems & Distributed Architecture"
+    )
+  );
+  assert.ok(
+    baseSidecar.i18n?.en?.recommended_paths.every(
+      item => !item.href.startsWith("/en/")
+    )
+  );
+  assert.equal(
+    baseSidecar.i18n?.en?.recommended_paths[0].href,
+    "/posts/mlsys26-charon"
+  );
+
+  const merged = applyHomePanelGuide(
+    baseSidecar,
+    {
+      summary: "中文摘要。",
+      i18n: {
+        en: {
+          title: "Research Guide",
+          summary: "Academic English summary of core research tracks.",
+          agent_role: "Build-time research profile for visiting peers.",
+          site_overview: "Features 2 public notes on LLM systems and agents.",
+          focus_topics: [
+            "LLM Systems & Distributed Architecture",
+            "Agent Engineering",
+          ],
+          highlights: ["Charon covers large-scale LLM simulation."],
+          recommended_paths: [
+            {
+              label: "Featured: Charon",
+              href: "/posts/mlsys26-charon",
+              description:
+                "Fine-grained simulator for LLM training and inference.",
+            },
+            {
+              label: "About",
+              href: "/about",
+              description: "Research interests and contact details.",
+            },
+            {
+              label: "Disallowed",
+              href: "/en/posts/mlsys26-charon",
+              description: "Must be dropped by canonical allow-list.",
+            },
+          ],
+        },
+      },
+      confidence: 0.93,
+    },
+    { provider: "gemini", model: "gemini-helium" }
+  );
+
+  assert.equal(
+    merged.i18n?.en?.summary,
+    "Academic English summary of core research tracks."
+  );
+  assert.deepEqual(
+    merged.i18n?.en?.recommended_paths.map(item => item.href),
+    ["/posts/mlsys26-charon", "/about"]
+  );
+});
+
+test("site sidecar loaders project i18n.en, translate relations, map blog-en, and localize routes", async () => {
+  const timestamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const postId = `agent-bilingual-site-${timestamp}`;
+  const blogFilePath = `src/data/blog/${postId}.md`;
+  const blogEnFilePath = `src/data/blog-en/${postId}.md`;
+  const sidecarPath = getSidecarPathForPost(
+    path.join(process.cwd(), blogFilePath)
+  );
+
+  const fixtureSidecar = {
+    post_id: postId,
+    title: "Fixture Post",
+    source_path: blogFilePath,
+    route_path: `/posts/${postId}`,
+    source_hash: "hash",
+    generated_at: "2026-12-24T00:00:00.000Z",
+    run_mode: "cli",
+    provider: "gemini",
+    model: "gemini-helium",
+    degraded: false,
+    key_takeaway: "中文核心洞见。",
+    research_context: "中文研究脉络。",
+    discussion_prompts: ["中文问题？"],
+    public_commentary: "中文导读。",
+    i18n: {
+      en: {
+        key_takeaway: "English key takeaway.",
+        research_context: "English research context.",
+        discussion_prompts: ["English prompt 1?", "English prompt 2?"],
+        public_commentary: "English public commentary.",
+      },
+    },
+    related_posts: [
+      {
+        post_id: "p1",
+        title: "Post 1",
+        route_path: "/posts/post-1",
+        relation: "前置阅读",
+      },
+      {
+        post_id: "p2",
+        title: "Post 2",
+        route_path: "/posts/post-2",
+        relation: "后续阅读",
+      },
+      {
+        post_id: "p3",
+        title: "Post 3",
+        route_path: "/posts/post-3",
+        relation: "相邻主题",
+      },
+      {
+        post_id: "p4",
+        title: "Post 4",
+        route_path: "/posts/post-4",
+        relation: "相关阅读",
+      },
+    ],
+    summary: "summary",
+    structural_review: "",
+    technical_review: "",
+    strengths: [],
+    concerns: [],
+    action_items: [],
+    severity: "info",
+    confidence: 0.9,
+    memory_refs: [],
+    series_key: null,
+    series_label: null,
+    published_at: null,
+    tags_snapshot: [],
+    hard_checks: [],
+    fixes_applied: [],
+    safe_fix_codes: [],
+    suggestions: {
+      normalized_tags: [],
+      tag_replacements: [],
+      inferred_tags: [],
+      description_suggestion: null,
+      slug_suggestion: null,
+    },
+    notes: [],
+  };
+
+  await fs.writeFile(
+    sidecarPath,
+    JSON.stringify(fixtureSidecar, null, 2),
+    "utf8"
+  );
+
+  try {
+    // Omitting locale preserves canonical routes and Chinese fields.
+    const defaultLoaded = await loadPostAgentSidecar(blogFilePath);
+    assert.equal(defaultLoaded.route_path, `/posts/${postId}`);
+    assert.equal(defaultLoaded.key_takeaway, "中文核心洞见。");
+    assert.equal(defaultLoaded.related_posts[0].route_path, "/posts/post-1");
+    assert.equal(defaultLoaded.related_posts[0].relation, "前置阅读");
+
+    // locale="zh" prefixes routes with /zh and keeps Chinese fields.
+    const zhLoaded = await loadAgentSidecar(blogFilePath, "zh");
+    assert.equal(zhLoaded.route_path, `/zh/posts/${postId}`);
+    assert.equal(zhLoaded.key_takeaway, "中文核心洞见。");
+    assert.equal(zhLoaded.related_posts[0].route_path, "/zh/posts/post-1");
+    assert.equal(zhLoaded.related_posts[0].relation, "前置阅读");
+
+    // locale="en" projects i18n.en, translates relation labels, prefixes /en,
+    // and resolves blog-en paths to the canonical sidecar.
+    const enLoaded = await loadPostAgentSidecar(blogEnFilePath, "en");
+    assert.equal(enLoaded.route_path, `/en/posts/${postId}`);
+    assert.equal(enLoaded.key_takeaway, "English key takeaway.");
+    assert.equal(enLoaded.research_context, "English research context.");
+    assert.deepEqual(enLoaded.discussion_prompts, [
+      "English prompt 1?",
+      "English prompt 2?",
+    ]);
+    assert.equal(enLoaded.public_commentary, "English public commentary.");
+    assert.deepEqual(
+      enLoaded.related_posts.map(item => [item.route_path, item.relation]),
+      [
+        ["/en/posts/post-1", "Prerequisite"],
+        ["/en/posts/post-2", "Follow-up"],
+        ["/en/posts/post-3", "Related Topic"],
+        ["/en/posts/post-4", "Related"],
+      ]
+    );
+  } finally {
+    await fs.rm(sidecarPath, { force: true });
+  }
+
+  // Home sidecar localization (both pure helper and committed index.json loader).
+  const fixtureHome = {
+    page_id: "index",
+    title: "研究导览",
+    route_path: "/",
+    generated_at: "2026-12-24T00:00:00.000Z",
+    run_mode: "build-home-panel",
+    provider: "gemini",
+    model: "gemini-helium",
+    summary: "中文首页摘要。",
+    agent_role: "中文角色。",
+    site_overview: "中文概览。",
+    focus_topics: ["LLM系统与分布式架构"],
+    highlights: ["中文亮点。"],
+    recommended_paths: [
+      { label: "Charon", href: "/posts/mlsys26-charon", description: "中文" },
+      { label: "全部文章", href: "/posts/", description: "中文" },
+      { label: "关于作者", href: "/about", description: "中文" },
+    ],
+    i18n: {
+      en: {
+        title: "Research Guide",
+        summary: "English home summary.",
+        agent_role: "English role.",
+        site_overview: "English overview.",
+        focus_topics: ["LLM Systems & Distributed Architecture"],
+        highlights: ["English highlight."],
+        recommended_paths: [
+          {
+            label: "Charon",
+            href: "/posts/mlsys26-charon",
+            description: "English desc",
+          },
+          {
+            label: "All Posts",
+            href: "/posts/",
+            description: "Browse posts",
+          },
+          {
+            label: "About",
+            href: "/about",
+            description: "About the author",
+          },
+        ],
+      },
+    },
+    content_stats: {
+      total_posts: 15,
+      featured_posts: 5,
+      latest_post_title: "MLSys26 - Charon",
+      primary_topics: ["LLM系统与分布式架构"],
+    },
+    confidence: 0.92,
+    notes: [],
+  };
+
+  const defaultHome = localizeHomeSidecar(fixtureHome);
+  assert.equal(defaultHome.route_path, "/");
+  assert.equal(defaultHome.title, "研究导览");
+  assert.deepEqual(
+    defaultHome.recommended_paths.map(item => item.href),
+    ["/posts/mlsys26-charon", "/posts/", "/about"]
+  );
+
+  const zhHome = localizeHomeSidecar(fixtureHome, "zh");
+  assert.equal(zhHome.route_path, "/zh/");
+  assert.equal(zhHome.title, "研究导览");
+  assert.deepEqual(
+    zhHome.recommended_paths.map(item => item.href),
+    ["/zh/posts/mlsys26-charon", "/zh/posts/", "/zh/about/"]
+  );
+
+  const enHome = localizeHomeSidecar(fixtureHome, "en");
+  assert.equal(enHome.route_path, "/en/");
+  assert.equal(enHome.title, "Research Guide");
+  assert.equal(enHome.summary, "English home summary.");
+  assert.equal(enHome.agent_role, "English role.");
+  assert.equal(enHome.site_overview, "English overview.");
+  assert.deepEqual(enHome.focus_topics, [
+    "LLM Systems & Distributed Architecture",
+  ]);
+  assert.deepEqual(enHome.highlights, ["English highlight."]);
+  assert.deepEqual(
+    enHome.recommended_paths.map(item => item.href),
+    ["/en/posts/mlsys26-charon", "/en/posts/", "/en/about/"]
+  );
+
+  const loadedEnHome = await loadHomeAgentSidecar("en");
+  if (loadedEnHome) {
+    assert.equal(loadedEnHome.route_path, "/en/");
+    assert.ok(
+      loadedEnHome.recommended_paths.every(item => item.href.startsWith("/en/"))
+    );
   }
 });

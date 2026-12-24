@@ -1,16 +1,27 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocalizedPostPath } from "@/i18n/utils";
+import type { LocalizedPost } from "@/utils/i18nPosts";
 import { slugifyStr } from "@/utils/slugify";
-import { getPath } from "@/utils/getPath";
 import Datetime from "./Datetime.astro";
 
 type Props = {
   variant?: "h2" | "h3";
-} & CollectionEntry<"blog">;
+  post: LocalizedPost;
+  locale: Locale;
+};
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { variant: Heading = "h2", post, locale } = Astro.props;
+const t = useTranslations(locale);
 
-const { title, description, localOnly, ...props } = data;
+const { title, description, localOnly, pubDatetime, modDatetime, timezone } =
+  post.entry.data;
+
+const fallbackBadge =
+  post.contentLang === "zh"
+    ? t.posts.chineseOnlyBadge
+    : t.posts.englishOnlyBadge;
 
 function stripInlineMarkdown(value: string) {
   return value
@@ -23,29 +34,36 @@ function stripInlineMarkdown(value: string) {
 ---
 
 <li class="my-6">
-  <div class="flex flex-wrap items-center gap-2">
-    <a
-      href={getPath(id, filePath)}
-      class:list={[
-        "inline-block text-lg font-medium text-accent",
-        "decoration-dashed underline-offset-4 hover:underline",
-        "focus-visible:no-underline focus-visible:underline-offset-0",
-      ]}
+  <a
+    href={getLocalizedPostPath(locale, post.slug)}
+    class:list={[
+      "inline-block text-lg font-medium text-accent",
+      "decoration-dashed underline-offset-4 hover:underline",
+      "focus-visible:no-underline focus-visible:underline-offset-0",
+    ]}
+  >
+    <Heading
+      style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
     >
-      <Heading
-        style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
-      >
-        {title}
-      </Heading>
-    </a>
+      {title}
+    </Heading>
+  </a>
+  <div class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    <Datetime {pubDatetime} {modDatetime} {timezone} locale={locale} />
+    {
+      post.isFallback && (
+        <span class="inline-flex items-center rounded-full border border-border/80 bg-muted/50 px-2 py-0.5 text-[0.7rem] leading-none font-medium text-foreground/65">
+          {fallbackBadge}
+        </span>
+      )
+    }
     {
       localOnly && (
-        <span class="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[0.7rem] font-medium text-foreground/65">
-          仅本地可见
+        <span class="inline-flex items-center rounded-full border border-border/80 bg-muted/50 px-2 py-0.5 text-[0.7rem] leading-none font-medium text-foreground/65">
+          {t.posts.localOnlyBadge}
         </span>
       )
     }
   </div>
-  <Datetime {...props} />
-  <p>{stripInlineMarkdown(description)}</p>
+  <p class="mt-1">{stripInlineMarkdown(description)}</p>
 </li>

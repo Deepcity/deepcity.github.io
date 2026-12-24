@@ -2,13 +2,22 @@
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import LinkButton from "./LinkButton.astro";
 import { SITE } from "@/config";
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname, getLocalePath } from "@/i18n/utils";
 
 interface Props {
   layoutWidth?: "default" | "wide";
+  locale?: Locale;
 }
 
-const { layoutWidth = "default" } = Astro.props;
+const {
+  layoutWidth = "default",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
 const layoutClass = layoutWidth === "wide" ? "app-layout-wide" : "app-layout";
+const t = useTranslations(locale);
+const defaultHref = getLocalePath(locale, "/");
 ---
 
 {
@@ -16,26 +25,38 @@ const layoutClass = layoutWidth === "wide" ? "app-layout-wide" : "app-layout";
     <div class:list={[layoutClass, "flex items-center justify-start"]}>
       <LinkButton
         id="back-button"
-        href="/"
+        href={defaultHref}
+        data-locale-prefix={`/${locale}/`}
+        data-default-href={defaultHref}
         class="focus-outline -ms-2 mt-8 mb-2 hover:text-foreground/75"
       >
         <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
-        <span>Go back</span>
+        <span>{t.posts.goBack}</span>
       </LinkButton>
     </div>
   )
 }
 
 <script>
-  /* Update Search Praam */
+  /* Update back button URL only when saved path matches current locale */
   function updateGoBackUrl() {
     const backButton: HTMLAnchorElement | null =
       document.querySelector("#back-button");
 
+    if (!backButton) return;
+
+    const localePrefix = backButton.dataset.localePrefix || "/";
+    const defaultHref = backButton.dataset.defaultHref || localePrefix;
     const backUrl = sessionStorage.getItem("backUrl");
 
-    if (backUrl && backButton) {
+    if (
+      backUrl &&
+      (backUrl === localePrefix.slice(0, -1) ||
+        backUrl.startsWith(localePrefix))
+    ) {
       backButton.href = backUrl;
+    } else {
+      backButton.href = defaultHref;
     }
   }
 

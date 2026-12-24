@@ -59,7 +59,7 @@ interface TransportError extends Error {
 
 // Bump whenever the review prompt / schema changes in a way that should
 // invalidate existing sidecars. Included in the analyzer's review_key.
-export const REVIEW_PROMPT_VERSION = "2026-12-23.1";
+export const REVIEW_PROMPT_VERSION = "2026-12-24.1";
 
 const DEFAULT_MAX_BODY_CHARS = 24000;
 const DEFAULT_RETRY_ATTEMPTS = 3;
@@ -73,6 +73,10 @@ const REVIEW_RESPONSE_SCHEMA = {
     research_context: { type: "string" },
     discussion_prompts: { type: "array", items: { type: "string" } },
     public_commentary: { type: "string" },
+    en_key_takeaway: { type: "string" },
+    en_research_context: { type: "string" },
+    en_discussion_prompts: { type: "array", items: { type: "string" } },
+    en_public_commentary: { type: "string" },
     related_post_ids: { type: "array", items: { type: "string" } },
     summary: { type: "string" },
     structural_review: { type: "string" },
@@ -89,6 +93,10 @@ const REVIEW_RESPONSE_SCHEMA = {
     "research_context",
     "discussion_prompts",
     "public_commentary",
+    "en_key_takeaway",
+    "en_research_context",
+    "en_discussion_prompts",
+    "en_public_commentary",
     "related_post_ids",
     "summary",
     "structural_review",
@@ -181,7 +189,7 @@ function sanitizePublicText(value: unknown, maxLength: number): string {
     .slice(0, maxLength);
 }
 
-function sanitizePublicCommentary(value: unknown): string {
+function sanitizePublicCommentary(value: unknown, maxLength = 900): string {
   return String(value ?? "")
     .replace(/```[\s\S]*?```/gu, "")
     .replace(/^#{1,6}\s+/gmu, "")
@@ -189,13 +197,13 @@ function sanitizePublicCommentary(value: unknown): string {
     .replace(/\[([^\]]+)\]\([^)]*\)/gu, "$1")
     .replace(/<[^>]*>/gu, "")
     .trim()
-    .slice(0, 900);
+    .slice(0, maxLength);
 }
 
-function sanitizeDiscussionPrompts(value: unknown): string[] {
+function sanitizeDiscussionPrompts(value: unknown, maxLength = 180): string[] {
   return dedupeStrings(
     toStringArray(value)
-      .map(item => sanitizePublicText(item, 180))
+      .map(item => sanitizePublicText(item, maxLength))
       .filter(Boolean)
   ).slice(0, 3);
 }
@@ -254,6 +262,44 @@ export function sanitizeReview(
     sanitizePublicCommentary(rawReview.public_commentary) ||
     sanitizePublicCommentary(keyTakeaway || summary);
 
+  const enKeyTakeaway = sanitizePublicText(
+    rawReview.en_key_takeaway ?? rawReview.i18n?.en?.key_takeaway,
+    420
+  );
+  const enResearchContext = sanitizePublicText(
+    rawReview.en_research_context ?? rawReview.i18n?.en?.research_context,
+    480
+  );
+  const enDiscussionPrompts = sanitizeDiscussionPrompts(
+    rawReview.en_discussion_prompts ?? rawReview.i18n?.en?.discussion_prompts,
+    280
+  );
+  const enPublicCommentary = sanitizePublicCommentary(
+    rawReview.en_public_commentary ?? rawReview.i18n?.en?.public_commentary,
+    1500
+  );
+  const hasEnCompanion = Boolean(
+    enKeyTakeaway ||
+    enResearchContext ||
+    enDiscussionPrompts.length > 0 ||
+    enPublicCommentary
+  );
+  const i18n = hasEnCompanion
+    ? {
+        en: {
+          key_takeaway: enKeyTakeaway,
+          research_context: enResearchContext,
+          discussion_prompts: enDiscussionPrompts,
+          public_commentary:
+            enPublicCommentary ||
+            sanitizePublicCommentary(
+              [enKeyTakeaway, enResearchContext].filter(Boolean).join("\n\n"),
+              1500
+            ),
+        },
+      }
+    : undefined;
+
   if (!String(rawReview.public_commentary ?? "").trim()) {
     notes.push("Gemini returned an empty public_commentary; summary was used.");
   }
@@ -280,6 +326,7 @@ export function sanitizeReview(
     research_context: researchContext,
     discussion_prompts: discussionPrompts,
     public_commentary: publicCommentary,
+    ...(i18n ? { i18n } : {}),
     related_post_ids: sanitizeRelatedPostIds(rawReview, input, notes),
     summary,
     structural_review: String(rawReview.structural_review ?? "").trim(),
@@ -361,6 +408,10 @@ function buildSystemInstruction(): string {
     "- research_context：中文，1-2句（80-180字），说明本文在该研究方向技术谱系与本站既有文章脉络中的定位（可自然衔接allowed_related_posts中的姊妹工作）。",
     "- discussion_prompts：2-3个中文字符串数组，每条1句（30-90字），提出值得与同行深入探讨的开放性技术问题（如核心假设边界、跨硬件/大规模扩展时的瓶颈、方法迁移可能或替代设计权衡）。",
     "- public_commentary：中文，2段（180-360字），作为公开学术导读摘要，自然整合核心洞见与技术评注；同样不得包含任何格式纠错、错别字吐槽或审稿元信息。只允许纯文本与行内加粗/代码，不要写标题、列表、表格、代码块、图片、HTML或链接。",
+    "- en_key_takeaway：英文，1-2句（约25-55词，不超过360字符），与key_takeaway对应的自然、克制、简洁的学术英文版，严格立足正文内容。",
+    "- en_research_context：英文，1-2句（约25-65词，不超过420字符），与research_context对应的学术英文版，清晰交代技术谱系定位与本站姊妹文章脉络。",
+    "- en_discussion_prompts：2-3个英文字符串数组，每条1句（不超过220字符），与discussion_prompts对应的高质量同行技术讨论问题。",
+    "- en_public_commentary：英文，1-2段（约90-180词），与public_commentary对应的自然学术英文导读摘要；同样保持克制学术语气，严禁提及错别字、Markdown排版、frontmatter、图片alt、文件名规范、草稿完成度或构建机制。只允许纯文本与行内加粗/代码，不要写标题、列表、表格、代码块、图片、HTML或链接。",
     "- related_post_ids：只能从allowed_related_posts里的post_id选择，最多3个；不要虚构。",
     "",
     "【内部审稿字段（仅写入JSON供作者本地CLI自查，绝不展示给读者）】",

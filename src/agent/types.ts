@@ -300,12 +300,34 @@ export interface KnowledgePosition {
   position_summary: string | null;
 }
 
+export type SidecarLocale = "zh" | "en";
+
+export interface LocalizedPostCompanion {
+  key_takeaway: string;
+  research_context: string;
+  discussion_prompts: string[];
+  public_commentary: string;
+}
+
+export interface LocalizedHomeGuide {
+  title: string;
+  summary: string;
+  agent_role: string;
+  site_overview: string;
+  focus_topics: string[];
+  highlights: string[];
+  recommended_paths: RecommendedPath[];
+}
+
 /** Normalized output of a review provider (Gemini or heuristic). */
 export interface Review {
   key_takeaway: string;
   research_context: string;
   discussion_prompts: string[];
   public_commentary: string;
+  i18n?: {
+    en?: LocalizedPostCompanion;
+  };
   related_post_ids: string[];
   summary: string;
   structural_review: string;
@@ -352,6 +374,9 @@ export interface PostSidecar {
   research_context?: string;
   discussion_prompts?: string[];
   public_commentary?: string;
+  i18n?: {
+    en?: LocalizedPostCompanion;
+  };
   related_post_ids?: string[];
   related_posts?: RelatedPost[];
   summary: string;
@@ -399,6 +424,9 @@ export interface HomeSidecar {
   focus_topics: string[];
   highlights: string[];
   recommended_paths: RecommendedPath[];
+  i18n?: {
+    en?: LocalizedHomeGuide;
+  };
   content_stats: {
     total_posts: number;
     featured_posts: number;

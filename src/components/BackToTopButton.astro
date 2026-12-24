@@ -1,6 +1,16 @@
 ---
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = getLocaleFromPathname(Astro.url.pathname) } = Astro.props;
+const t = useTranslations(locale);
 ---
 
 <div
@@ -27,7 +37,7 @@ import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
     <IconChevronLeft class="inline-block rotate-90 md:hidden" />
     <span class="sr-only text-sm group-hover:text-accent md:not-sr-only">
       <IconArrowNarrowUp class="inline-block size-4" />
-      Back To Top
+      {t.posts.backToTop}
     </span>
   </button>
 </div>

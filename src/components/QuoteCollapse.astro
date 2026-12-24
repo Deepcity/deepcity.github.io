@@ -1,14 +1,24 @@
 ---
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
+
 interface Props {
   containerSelector?: string;
+  locale?: Locale;
 }
 
-const { containerSelector = "#article" } = Astro.props;
+const {
+  containerSelector = "#article",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
+const quoteI18n = useTranslations(locale).widgets.quoteCollapse;
 ---
 
 <div
   id="quote-fold-config"
   data-container-selector={containerSelector}
+  data-i18n={JSON.stringify(quoteI18n)}
   data-pagefind-ignore
   hidden
   aria-hidden="true"
@@ -372,6 +382,39 @@ const { containerSelector = "#article" } = Astro.props;
     const article = document.querySelector(containerSelector);
     if (!(article instanceof HTMLElement)) return;
 
+    const defaultI18n = {
+      collapse: "Collapse",
+      expand: "Expand",
+      quoteTag: "Quote",
+      alertTag: "Note",
+      alertAriaTemplate: "{action} {title} callout",
+      quoteAriaTemplate: "{action} quote",
+      imagePreview: "Quoted image",
+      imageAlertPreview: "Contains image",
+      codePreview: "Quoted code",
+      codeAlertPreview: "Contains code block",
+      tablePreview: "Quoted table",
+      tableAlertPreview: "Contains table",
+      collapsedQuoteFallback: "Collapsed quote",
+    };
+    let i18n = defaultI18n;
+    try {
+      const parsed = JSON.parse(
+        (configEl && configEl.getAttribute("data-i18n")) || "{}"
+      );
+      if (parsed && typeof parsed === "object") {
+        i18n = { ...defaultI18n, ...parsed };
+      }
+    } catch {
+      // Keep default labels if JSON parsing fails.
+    }
+
+    function formatTemplate(template, vars) {
+      return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
+        Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : ""
+      );
+    }
+
     const activeAnimations = new Map();
     const animationTokens = new WeakMap();
     const reducedMotionQuery = window.matchMedia
@@ -544,15 +587,15 @@ const { containerSelector = "#article" } = Astro.props;
       }
 
       if (bodyInner.querySelector("img")) {
-        return isAlert ? "包含图片内容" : "图片引用";
+        return isAlert ? i18n.imageAlertPreview : i18n.imagePreview;
       }
       if (bodyInner.querySelector("pre")) {
-        return isAlert ? "包含代码块" : "代码引用";
+        return isAlert ? i18n.codeAlertPreview : i18n.codePreview;
       }
       if (bodyInner.querySelector("table, .markdown-alert-ascii-table")) {
-        return isAlert ? "包含表格内容" : "表格引用";
+        return isAlert ? i18n.tableAlertPreview : i18n.tablePreview;
       }
-      return isAlert ? "" : "已折叠引用";
+      return isAlert ? "" : i18n.collapsedQuoteFallback;
     }
 
     function createChevronSvg() {
@@ -575,12 +618,15 @@ const { containerSelector = "#article" } = Astro.props;
     }
 
     function getAriaLabel(block, collapsed) {
-      const action = collapsed ? "展开" : "折叠";
+      const action = collapsed ? i18n.expand : i18n.collapse;
       const alertTitle = block.getAttribute("data-quote-fold-title");
       if (alertTitle) {
-        return `${action} ${alertTitle} 提示块`;
+        return formatTemplate(i18n.alertAriaTemplate, {
+          action,
+          title: alertTitle,
+        });
       }
-      return `${action}引用`;
+      return formatTemplate(i18n.quoteAriaTemplate, { action });
     }
 
     function clearPendingAnimation(block) {
@@ -633,7 +679,7 @@ const { containerSelector = "#article" } = Astro.props;
       toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
       toggleBtn.setAttribute("aria-label", getAriaLabel(block, collapsed));
       if (labelEl) {
-        labelEl.textContent = collapsed ? "展开" : "折叠";
+        labelEl.textContent = collapsed ? i18n.expand : i18n.collapse;
       }
 
       if (collapsed) {
@@ -713,7 +759,7 @@ const { containerSelector = "#article" } = Astro.props;
         const tag = document.createElement("span");
         tag.className = "quote-fold-tag";
         tag.setAttribute("aria-hidden", "true");
-        tag.textContent = isAlert ? "提示" : "引用";
+        tag.textContent = isAlert ? i18n.alertTag : i18n.quoteTag;
         bar.appendChild(tag);
       }
 
@@ -736,7 +782,7 @@ const { containerSelector = "#article" } = Astro.props;
       const labelSpan = document.createElement("span");
       labelSpan.className = "quote-fold-toggle-label";
       labelSpan.setAttribute("data-quote-fold-label", "");
-      labelSpan.textContent = "折叠";
+      labelSpan.textContent = i18n.collapse;
 
       toggleBtn.appendChild(createChevronSvg());
       toggleBtn.appendChild(labelSpan);

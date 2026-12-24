@@ -35,5 +35,6 @@
 # formulas, GFM alerts, and post source_hash values stay untouched.
 # Use `pnpm run format:check:content` for ad-hoc Markdown inspection.
 /src/data/blog
-/src/pages/about.md
+/src/data/blog-en
+/src/data/about
 /.github/agents/blog-memory.md

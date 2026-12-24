@@ -4,21 +4,47 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Layout from "./Layout.astro";
-import { SITE } from "@/config";
+import { LOCALE_META, type Locale } from "@/i18n/config";
+import { getLocaleFromPathname } from "@/i18n/utils";
 
-type Props = MarkdownLayoutProps<{ title: string }>;
+type DirectProps = {
+  title: string;
+  description?: string;
+  locale?: Locale;
+};
 
-const { frontmatter } = Astro.props;
+type MarkdownProps = MarkdownLayoutProps<{
+  title: string;
+  description?: string;
+}> & {
+  locale?: Locale;
+};
+
+type Props = DirectProps | MarkdownProps;
+
+const isMarkdownProps = "frontmatter" in Astro.props;
+const title = isMarkdownProps
+  ? Astro.props.frontmatter.title
+  : Astro.props.title;
+const description = isMarkdownProps
+  ? Astro.props.frontmatter.description
+  : Astro.props.description;
+const locale = Astro.props.locale ?? getLocaleFromPathname(Astro.url.pathname);
+const localeMeta = LOCALE_META[locale];
 ---
 
-<Layout title={`${frontmatter.title} | ${SITE.title}`}>
-  <Header />
-  <Breadcrumb />
+<Layout
+  title={`${title} | ${localeMeta.siteTitle}`}
+  description={description}
+  locale={locale}
+>
+  <Header locale={locale} />
+  <Breadcrumb locale={locale} />
   <main id="main-content" class="app-layout">
     <section id="about" class="app-prose mb-28 max-w-app prose-img:border-0">
-      <h1 class="text-2xl tracking-wider sm:text-3xl">{frontmatter.title}</h1>
+      <h1 class="text-2xl tracking-wider sm:text-3xl">{title}</h1>
       <slot />
     </section>
   </main>
-  <Footer />
+  <Footer locale={locale} />
 </Layout>

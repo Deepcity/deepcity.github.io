@@ -155,8 +155,127 @@ function buildDiscussionPrompts(input: ReviewInput): string[] {
   ];
 }
 
+const EN_TAG_LABELS: Record<string, string> = {
+  论文阅读: "Paper Reading",
+  大模型推理: "LLM Inference",
+  分布式系统: "Distributed Systems",
+  GPU仿真: "GPU Simulation",
+  机器学习: "Machine Learning",
+  人工智能: "AI",
+  异构内存: "Heterogeneous Memory",
+  内存延迟: "Memory Latency",
+  大模型应用: "LLM Applications",
+  数据中心: "Datacenter",
+  软件: "Software",
+  前沿热点: "Frontiers",
+  算法: "Algorithms",
+  数论: "Number Theory",
+  数学: "Mathematics",
+  汇编: "Assembly",
+  反编译: "Reverse Engineering",
+  指令集: "ISA",
+  流水线处理器: "Pipelined Processor",
+  群体人工智能: "Swarm Intelligence",
+  进化算法: "Evolutionary Algorithms",
+  遗传算法: "Genetic Algorithms",
+  算子: "Operators",
+  算子开发: "Operator Development",
+  云服务: "Cloud Services",
+};
+
+const EN_SERIES_LABELS: Record<string, string> = {
+  论文阅读: "Paper Reading",
+  "Ascend C 算子开发": "Ascend C Operator Development",
+  "CMU 15-213 Labs": "CMU 15-213 Labs",
+};
+
+function hasCjk(value: string): boolean {
+  return /[\u3400-\u9FFF]/u.test(value);
+}
+
+function toEnglishTags(tags: string[]): string[] {
+  return dedupeStrings(
+    tags
+      .slice(0, 3)
+      .map(tag => EN_TAG_LABELS[tag] ?? tag)
+      .filter(tag => tag && !hasCjk(tag))
+  );
+}
+
 function buildPublicCommentary(input: ReviewInput): string {
   return [buildKeyTakeaway(input), buildResearchContext(input)]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function buildEnglishKeyTakeaway(input: ReviewInput): string {
+  const description = input.post.description?.trim() ?? "";
+
+  if (description && !hasCjk(description)) {
+    return truncateText(description, 280);
+  }
+
+  const enTags = toEnglishTags(input.post.tags);
+  const title = input.post.title.trim() || input.post.id;
+
+  if (enTags.length > 0) {
+    return truncateText(
+      `Technical note on "${title}", examining core mechanisms, system trade-offs, and empirical insights in ${enTags.join(", ")}.`,
+      280
+    );
+  }
+
+  return truncateText(
+    `Technical note on "${title}", examining core system mechanisms, implementation details, and design trade-offs.`,
+    280
+  );
+}
+
+function buildEnglishResearchContext(input: ReviewInput): string {
+  const knowledge = input.knowledge;
+  const enTags = toEnglishTags(input.post.tags);
+
+  if (knowledge?.series_label) {
+    const seriesLabel =
+      EN_SERIES_LABELS[knowledge.series_label] ??
+      (hasCjk(knowledge.series_label)
+        ? "research notes"
+        : knowledge.series_label);
+
+    return truncateText(
+      `Part of the ${seriesLabel} series on this site, connecting with neighboring systems and architecture notes for comparative reading.`,
+      320
+    );
+  }
+
+  if (enTags.length > 0) {
+    return truncateText(
+      `Focuses on system design and empirical analysis across ${enTags.join(", ")}, and pairs well with related notes on this site.`,
+      320
+    );
+  }
+
+  return "Focuses on system design and mechanism analysis, and pairs well with related research notes on this site.";
+}
+
+function buildEnglishDiscussionPrompts(input: ReviewInput): string[] {
+  const tags = new Set(input.post.tags);
+
+  if (tags.has("论文阅读") || tags.has("OSDI") || tags.has("SOSP")) {
+    return [
+      "Do the core system assumptions hold at larger cluster scales or across heterogeneous hardware generations?",
+      "Compared with contemporaneous approaches, do the main gains stem from mechanism design or workload-specific specialization?",
+    ];
+  }
+
+  return [
+    "What boundary effects emerge when the core design trade-offs are stressed under different workloads or larger scales?",
+    "How might this approach compose with other distributed systems or inference optimization techniques covered on this site?",
+  ];
+}
+
+function buildEnglishPublicCommentary(input: ReviewInput): string {
+  return [buildEnglishKeyTakeaway(input), buildEnglishResearchContext(input)]
     .filter(Boolean)
     .join("\n\n");
 }
@@ -184,6 +303,14 @@ export function createHeuristicProvider(): ReviewProvider {
         research_context: buildResearchContext(input),
         discussion_prompts: buildDiscussionPrompts(input),
         public_commentary: buildPublicCommentary(input),
+        i18n: {
+          en: {
+            key_takeaway: buildEnglishKeyTakeaway(input),
+            research_context: buildEnglishResearchContext(input),
+            discussion_prompts: buildEnglishDiscussionPrompts(input),
+            public_commentary: buildEnglishPublicCommentary(input),
+          },
+        },
         related_post_ids: (input.knowledge?.related_posts ?? [])
           .slice(0, 3)
           .map(post => post.post_id),

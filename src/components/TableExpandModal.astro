@@ -1,5 +1,14 @@
 ---
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = getLocaleFromPathname(Astro.url.pathname) } = Astro.props;
+const tableI18n = useTranslations(locale).widgets.tableModal;
 ---
 
 <div
@@ -8,6 +17,7 @@
   aria-modal="true"
   aria-labelledby="table-expand-modal-title"
   data-pagefind-ignore
+  data-i18n={JSON.stringify(tableI18n)}
   hidden
   class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 backdrop-blur-sm sm:p-6 dark:bg-black/75"
 >
@@ -22,7 +32,7 @@
           id="table-expand-modal-title"
           class="m-0 truncate text-sm font-semibold text-foreground sm:text-base"
         >
-          表格放大预览
+          {tableI18n.modalTitle}
         </p>
       </div>
 
@@ -34,7 +44,7 @@
             id="table-expand-zoom-out"
             type="button"
             data-table-zoom-out
-            aria-label="缩小表格"
+            aria-label={tableI18n.zoomOutAriaLabel}
             class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
           >
             <svg
@@ -64,7 +74,7 @@
             id="table-expand-zoom-in"
             type="button"
             data-table-zoom-in
-            aria-label="放大表格"
+            aria-label={tableI18n.zoomInAriaLabel}
             class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
           >
             <svg
@@ -88,7 +98,7 @@
           type="button"
           data-table-zoom-reset
           disabled
-          aria-label="复位表格缩放"
+          aria-label={tableI18n.zoomResetAriaLabel}
           class="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-background/90 disabled:hover:text-foreground"
         >
           <svg
@@ -104,13 +114,13 @@
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
-          <span>复位</span>
+          <span>{tableI18n.resetLabel}</span>
         </button>
 
         <button
           id="table-expand-close"
           type="button"
-          aria-label="关闭表格预览"
+          aria-label={tableI18n.closeAriaLabel}
           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background/90 text-xl leading-none font-normal text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent sm:size-9"
         >
           <span aria-hidden="true">×</span>
@@ -273,6 +283,20 @@
         return;
       }
 
+      const defaultI18n = {
+        expandBtnLabel: "Expand table",
+        expandBtnAriaLabel: "Expand table view",
+      };
+      let i18n = defaultI18n;
+      try {
+        const parsed = JSON.parse(modal.getAttribute("data-i18n") || "{}");
+        if (parsed && typeof parsed === "object") {
+          i18n = { ...defaultI18n, ...parsed };
+        }
+      } catch {
+        // Keep default labels if JSON parsing fails.
+      }
+
       const controller = new AbortController();
       const { signal } = controller;
 
@@ -322,11 +346,11 @@
           button.type = "button";
           button.className = "table-expand-btn";
           button.dataset.tableExpandTrigger = "true";
-          button.setAttribute("aria-label", "放大查看表格");
+          button.setAttribute("aria-label", i18n.expandBtnAriaLabel);
           button.appendChild(createExpandIcon());
 
           const label = document.createElement("span");
-          label.textContent = "放大表格";
+          label.textContent = i18n.expandBtnLabel;
           button.appendChild(label);
 
           const scrollContainer = document.createElement("div");

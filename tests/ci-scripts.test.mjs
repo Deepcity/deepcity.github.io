@@ -72,6 +72,144 @@ test("verifyDist passes on a valid static site including encoded Chinese routes"
   }
 });
 
+async function createMinimalBilingualDist(rootDir) {
+  const rss = (title, link) =>
+    `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><item><title>Hello</title><link>${link}</link></item></channel></rss>`;
+
+  const files = {
+    "index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/">中文</a><a href="/en/">English</a></body></html>',
+    "404.html":
+      '<!doctype html><html><head><title>404</title></head><body><a href="/zh/">中文</a><a href="/en/">English</a></body></html>',
+    "og.png": "fake-png",
+    "robots.txt":
+      "User-agent: *\nAllow: /\nSitemap: https://deepcity.github.io/sitemap-index.xml\n",
+    "rss.xml": rss("Blog", "https://deepcity.github.io/zh/posts/hello-world"),
+    "sitemap-index.xml":
+      '<?xml version="1.0"?><sitemapindex><sitemap><loc>https://deepcity.github.io/sitemap-0.xml</loc></sitemap></sitemapindex>',
+    "sitemap-0.xml":
+      '<?xml version="1.0"?><urlset><url><loc>https://deepcity.github.io/zh/</loc></url><url><loc>https://deepcity.github.io/en/</loc></url></urlset>',
+    "about/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/about/">中文</a><a href="/en/about/">English</a></body></html>',
+    "posts/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/posts/">中文</a><a href="/en/posts/">English</a></body></html>',
+    "posts/hello-world/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/posts/hello-world/">中文</a><a href="/en/posts/hello-world/">English</a></body></html>',
+    "tags/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/tags/">中文</a><a href="/en/tags/">English</a></body></html>',
+    "archives/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/archives/">中文</a><a href="/en/archives/">English</a></body></html>',
+    "search/index.html":
+      '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/search/">中文</a><a href="/en/search/">English</a></body></html>',
+    "zh/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>首页</title><meta property="og:image" content="https://deepcity.github.io/zh/og.png"></head><body><a href="/zh/posts/hello-world">文章</a><a href="/zh/about/">关于</a><a href="/zh/rss.xml">RSS</a></body></html>',
+    "en/index.html":
+      '<!doctype html><html lang="en"><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/en/og.png"></head><body><a href="/en/posts/hello-world">Post</a><a href="/en/about/">About</a><a href="/en/rss.xml">RSS</a></body></html>',
+    "zh/about/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>关于我</title></head><body></body></html>',
+    "en/about/index.html":
+      '<!doctype html><html lang="en"><head><title>About</title></head><body></body></html>',
+    "zh/posts/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>文章</title></head><body></body></html>',
+    "en/posts/index.html":
+      '<!doctype html><html lang="en"><head><title>Posts</title></head><body></body></html>',
+    "zh/posts/hello-world/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>你好世界</title></head><body></body></html>',
+    "en/posts/hello-world/index.html":
+      '<!doctype html><html lang="en"><head><title>Hello World</title></head><body></body></html>',
+    "zh/tags/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>标签</title></head><body></body></html>',
+    "en/tags/index.html":
+      '<!doctype html><html lang="en"><head><title>Tags</title></head><body></body></html>',
+    "zh/archives/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>归档</title></head><body></body></html>',
+    "en/archives/index.html":
+      '<!doctype html><html lang="en"><head><title>Archives</title></head><body></body></html>',
+    "zh/search/index.html":
+      '<!doctype html><html lang="zh-CN"><head><title>搜索</title></head><body><script src="/pagefind/pagefind.js"></script></body></html>',
+    "en/search/index.html":
+      '<!doctype html><html lang="en"><head><title>Search</title></head><body><script src="/pagefind/pagefind.js"></script></body></html>',
+    "zh/rss.xml": rss(
+      "Blog",
+      "https://deepcity.github.io/zh/posts/hello-world"
+    ),
+    "en/rss.xml": rss(
+      "Blog (English)",
+      "https://deepcity.github.io/en/posts/hello-world"
+    ),
+    "zh/og.png": "fake-zh-png",
+    "en/og.png": "fake-en-png",
+    "pagefind/pagefind.js": "export const search = () => [];",
+    "pagefind/pagefind-entry.json": JSON.stringify({
+      version: "1.4.0",
+      languages: {
+        "zh-cn": { page_count: 1 },
+        en: { page_count: 1 },
+      },
+    }),
+  };
+
+  for (const [relPath, content] of Object.entries(files)) {
+    const fullPath = path.join(rootDir, relPath);
+    await fs.mkdir(path.dirname(fullPath), { recursive: true });
+    await fs.writeFile(fullPath, content, "utf8");
+  }
+}
+
+test("verifyDist validates bilingual /zh/ and /en/ builds including localized RSS and Pagefind indexes", async () => {
+  const tmpDir = await fs.mkdtemp(
+    path.join(os.tmpdir(), "verify-dist-bilingual-")
+  );
+  try {
+    await createMinimalBilingualDist(tmpDir);
+    const passReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+
+    assert.equal(passReport.ok, true, passReport.errors.join("\n"));
+    assert.equal(passReport.stats.post_pages, 2);
+    assert.equal(passReport.stats.rss_items, 1);
+    assert.equal(passReport.stats.sitemap_urls, 2);
+    assert.equal(passReport.stats.pagefind_pages, 2);
+    assert.equal(passReport.stats.broken_internal_refs, 0);
+
+    // Break English RSS, remove en/og.png, and drop English from Pagefind index
+    await fs.writeFile(
+      path.join(tmpDir, "en/rss.xml"),
+      '<?xml version="1.0"?><rss version="2.0"><channel><title>Empty</title></channel></rss>',
+      "utf8"
+    );
+    await fs.rm(path.join(tmpDir, "en/og.png"));
+    await fs.writeFile(
+      path.join(tmpDir, "pagefind/pagefind-entry.json"),
+      JSON.stringify({
+        version: "1.4.0",
+        languages: { "zh-cn": { page_count: 1 } },
+      }),
+      "utf8"
+    );
+
+    const failReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+
+    assert.equal(failReport.ok, false);
+    assert.ok(failReport.errors.some(err => err.includes("en/og.png")));
+    assert.ok(
+      failReport.errors.some(err =>
+        err.includes("en/rss.xml contains 0 <item>")
+      )
+    );
+    assert.ok(
+      failReport.errors.some(err => err.includes("missing English (en)"))
+    );
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("verifyDist flags broken internal links and rendered KaTeX errors", async () => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "verify-dist-fail-"));
   try {

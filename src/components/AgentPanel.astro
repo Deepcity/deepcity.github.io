@@ -2,6 +2,9 @@
 import AgentModelMark from "./AgentModelMark.astro";
 import { inferAgentModelMeta } from "@/agent/model-meta";
 import type { PostSidecar } from "@/agent/site";
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
 
 // Field-optional view of the committed sidecar (see src/agent/types.ts).
 type AgentSidecar = Partial<PostSidecar>;
@@ -9,9 +12,24 @@ type AgentSidecar = Partial<PostSidecar>;
 interface Props {
   sidecar?: AgentSidecar | null;
   class?: string;
+  locale?: Locale;
 }
 
-const { sidecar = null, class: className = "" } = Astro.props;
+const {
+  sidecar = null,
+  class: className = "",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
+
+const t = useTranslations(locale);
+const relationLabels: Record<string, string> = t.agent.relationLabels;
+
+function resolveRelationLabel(relation?: string) {
+  if (!relation) {
+    return relationLabels["相关阅读"] ?? t.agent.relatedReading;
+  }
+  return relationLabels[relation] ?? relation;
+}
 
 const hasData = Boolean(sidecar);
 const generatedAt = sidecar?.generated_at
@@ -113,13 +131,13 @@ function renderLimitedMarkdown(value: string) {
     <p
       class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
     >
-      Research Companion
+      {t.agent.companionEyebrow}
     </p>
     <h2
       id="agent-panel-title"
       class="mt-1.5 text-base font-semibold text-foreground"
     >
-      阅读导览
+      {t.agent.companionTitle}
     </h2>
   </div>
 
@@ -144,7 +162,9 @@ function renderLimitedMarkdown(value: string) {
             </div>
             <p class="mt-0.5 text-[0.72rem] leading-4 text-foreground/52">
               <span>
-                {sidecar?.degraded ? "本地规则保底生成" : "构建期生成"}
+                {sidecar?.degraded
+                  ? t.agent.heuristicFallback
+                  : t.agent.generatedAtBuild}
               </span>
               {generatedAt && (
                 <>
@@ -161,7 +181,7 @@ function renderLimitedMarkdown(value: string) {
             {keyTakeaway && (
               <div class="space-y-1.5">
                 <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-                  核心洞见
+                  {t.agent.keyTakeaway}
                 </p>
                 <p
                   class="m-0 text-[0.9rem] leading-6 text-foreground/88 [&_code]:text-[0.85em] [&_strong]:text-foreground"
@@ -173,7 +193,7 @@ function renderLimitedMarkdown(value: string) {
             {researchContext && (
               <div class="space-y-1.5 border-t border-border/70 pt-3.5">
                 <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-                  研究脉络
+                  {t.agent.researchContext}
                 </p>
                 <p
                   class="m-0 text-[0.88rem] leading-6 text-foreground/80 [&_code]:text-[0.85em] [&_strong]:text-foreground"
@@ -185,7 +205,7 @@ function renderLimitedMarkdown(value: string) {
             {discussionPrompts.length > 0 && (
               <div class="space-y-2 border-t border-border/70 pt-3.5">
                 <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-                  延伸讨论
+                  {t.agent.discussionPrompts}
                 </p>
                 <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/82">
                   {discussionPrompts.map(item => (
@@ -210,7 +230,7 @@ function renderLimitedMarkdown(value: string) {
         {relatedPosts.length > 0 && (
           <div class="space-y-2 border-t border-border/70 pt-3.5">
             <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-              关联阅读
+              {t.agent.relatedReading}
             </p>
             <div class="space-y-2">
               {relatedPosts.map(item => (
@@ -219,7 +239,7 @@ function renderLimitedMarkdown(value: string) {
                   class="block rounded-lg border border-border bg-background/65 px-3 py-2 transition hover:border-accent/35 hover:bg-background"
                 >
                   <span class="text-[0.68rem] font-semibold tracking-[0.12em] text-foreground/45">
-                    {item.relation ?? "相关阅读"}
+                    {resolveRelationLabel(item.relation)}
                   </span>
                   <p class="mt-0.5 text-sm leading-5 font-medium text-foreground">
                     {item.title}
@@ -232,7 +252,7 @@ function renderLimitedMarkdown(value: string) {
       </div>
     ) : (
       <p class="mt-3 text-xs leading-5 text-foreground/58">
-        当前文章暂未生成阅读导览。
+        {t.agent.emptyCompanion}
       </p>
     )
   }

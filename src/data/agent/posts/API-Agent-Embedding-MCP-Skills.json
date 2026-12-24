@@ -4,9 +4,9 @@
   "source_path": "src/data/blog/API-Agent-Embedding-MCP-Skills.md",
   "route_path": "/posts/api-agent-embedding-mcp-skills",
   "source_hash": "b08f67d0f860c8818fc07fc8b02b8574d0379d27567e26dc3e5c6352de479476",
-  "review_key": "717cf2b9162c4fc50959387d327ea158d26944df2667a91aa90d1b60535bc0a3",
-  "prompt_version": "2026-12-23.1",
-  "generated_at": "2026-12-23T16:47:28.122Z",
+  "review_key": "0d6d6f9e34e6f4fc1cbd4c539657faa8c289025d1e9494cb72d1983f0897e8be",
+  "prompt_version": "2026-12-24.1",
+  "generated_at": "2026-12-24T09:04:49.950Z",
   "run_mode": "cli",
   "provider": "gemini",
   "model": "gemini-helium",
@@ -14,14 +14,26 @@
   "degraded_reason": null,
   "agent_experiment": false,
   "agent_experiment_note": "",
-  "key_takeaway": "本文将Agent拆解为LLM、编排运行时与约束层构成的闭环状态机，结合两项工程实例与Gemini API实操阐明工具调用、状态持久化与受限解码机制。通过日志复盘与消融实验，揭示思考token与输出共享配额是导致结构化输出截断的关键诱因。",
-  "research_context": "在LLM应用工程演进谱系中，本文位于单轮提示工程向可控工具编排与评测闭环过渡的实践层，补齐了本站现有LLM主题下偏重实践体验（如Openai Daybreak使用经历）与底层推理系统（如Orca与Charon）之间的中间栈视角。文章将软引导、解码期硬约束与运行时重试置于统一框架下讨论，为理解思考模型在生产工作流中的可靠性边界提供了参照。",
+  "key_takeaway": "本文基于Gemini API实操，将Agent拆解为LLM决策、外部编排执行与Schema/Policy校验构成的状态机；并通过结构化输出264条日志复盘与消融实验指出，思考模型的思考token与输出共享`max_output_tokens`配额，预算不足引发的截断常被误判为指令遵循失败。",
+  "research_context": "在大模型从单轮问答转向工具增强工作流的演进中，本文立足API应用与编排层，与本站探讨实用经验的《Openai Daybreak使用经历》形成互补，并和聚焦底层推理调度与仿真的OSDI22 Orca、MLSys26 Charon共同构成从底层系统到上层Agent工程的观察脉络。",
   "discussion_prompts": [
-    "当思考token与结构化正文共享输出预算时，动态按任务复杂度分配思考档位与直接放宽输出上限在延迟和成本上应如何权衡？",
-    "面对多步工具循环中的服务端隐式续写或参数重试，编排层如何设计幂等性与成本熔断策略以防止异常放大的状态漂移？",
-    "从自由文本记忆迁移至结构化JSON与确定性校验后，哪些跨会话上下文仍必须保留语义摘要而非僵化Schema以兼顾泛化能力？"
+    "在多轮工具循环中，当外部编排层引入硬性Schema校验与置信度自反思重试时，如何平衡状态机的确定性收敛与延迟、Token成本之间的权衡？",
+    "本文消融显示`function_call_any`路径的思考token开销显著低于文本JSON输出，这一差异主要源于服务端协议优化、后训练分布还是受限解码约束？",
+    "面对具备动态思考深度的模型，生产环境应如何在统一`max_output_tokens`上限、思考预算分配与降级重试策略之间设计更稳健的容量模型？"
   ],
-  "public_commentary": "本文以务实的工程视角将Agent还原为系统设计问题：大模型本身不执行工具，而是作为上下文驱动的提议器，真正决定系统收敛边界的是外部编排层、工具运行时与Schema/Policy约束。无论是从规则原型演进为独立TypeScript系统，还是Gemini-Tuxun-Agent中的低置信度自反思与无工具兜底循环，都印证了“确定性校验下沉到代码、模糊推理留给模型”的分工原则。文末的结构化输出基准分析尤具启发意义：作者将可靠性拆解为语法、Schema、一次成功与语义四层，并通过复盘264条原始日志与受控消融定位出**思考token与正文共享`max_output_tokens`配额**这一关键诱因。这提醒工程实践者在评测思考模型时必须显式控制思考预算，避免把截断误判为指令遵循失败。",
+  "public_commentary": "文章围绕**Agent作为确定性状态机**这一核心视角展开，借助`google-genai` SDK从单轮思考模式、多轮会话持久化（Pydantic `TypeAdapter`）、流式输出与在线搜索接地，一路推进到两类工程原型：其一是从规则驱动配置演进为带确定性校验与JSON结构化记忆的独立TypeScript程序，其二是基于Google Maps工具循环、低置信度自反思与无工具兜底轮构建的`Gemini-Tuxun-Agent`。更具启发性的贡献落在后半部分的**软引导与硬约束**拆解及**结构化输出可靠性消融**：作者复盘264条原始日志并在`gemini-4-neon`与`gemini-helium`上验证，表明所谓`gemini-3.1-pro-preview`结构化输出失败实质源于思考token耗尽共享的`max_output_tokens=512`配额，而非真正的Schema错误或语义幻觉，而工具调用路径因更低的思考开销与服务端续写机制表现出更高韧性。",
+  "i18n": {
+    "en": {
+      "key_takeaway": "Grounded in Gemini API experiments, this note frames an Agent as a state machine pairing LLM reasoning with an external orchestrator and Schema/Policy validation. Log forensics and ablation tests reveal that shared `max_output_tokens` budgets between thinking and output tokens can mask true Schema adherence as truncation errors.",
+      "research_context": "Within the shift toward tool-augmented LLM workflows, this post targets the API and orchestration layer. It complements the site's practical notes in Openai Daybreak and connects upward from the serving and simulation foundations covered in OSDI 2022 Orca and MLSys26 Charon.",
+      "discussion_prompts": [
+        "When orchestrators enforce strict Schema validation and confidence-based self-reflection loops, how should engineers balance deterministic convergence against added latency and token costs?",
+        "Why does the `function_call_any` path consume roughly one-third as many thinking tokens as text JSON generation—post-training bias, protocol framing, or constrained decoding?",
+        "For reasoning models whose thinking tokens share `max_output_tokens` with final output, what adaptive budgeting and retry policies best prevent silent truncation in production?"
+      ],
+      "public_commentary": "This note frames an Agent not as an autonomous model executing actions directly, but as a **state machine** coordinating LLM decisions, an external orchestrator, and explicit Schema/Policy checks. Using the `google-genai` SDK, it progresses from thinking-mode configuration, Pydantic-backed chat persistence, structured output, streaming, and search grounding to two concrete implementations: an automated rule-and-memory system evolving into a standalone TypeScript service with deterministic validation and structured JSON memory, and `Gemini-Tuxun-Agent`, a multi-round Google Maps tool loop featuring confidence-gated self-reflection and a tool-free fallback round. The strongest engineering insight emerges from the **structured output reliability audit** over 264 raw logs and follow-up ablations on `gemini-4-neon` and `gemini-helium`. Apparent failures of `gemini-3.1-pro-preview` under `max_output_tokens=512` were entirely caused by internal thinking tokens exhausting the shared output budget, with zero real Schema violations or semantic errors, whereas the `function_call_any` path achieved higher resilience through lower thinking overhead and server-side continuation."
+    }
+  },
   "related_post_ids": [
     "openai-daybreak",
     "OSDI22-orca",
@@ -47,28 +59,30 @@
       "relation": "相邻主题"
     }
   ],
-  "summary": "基于Gemini API Cookbook的Agent实操笔记，通过Blog Agent演进与Gemini-Tuxun-Agent梳理编排状态机，拆解SDK核心能力与搜索接地，并以日志复盘和消融实验分析思考模型结构化输出截断成因。",
-  "structural_review": "文章按“环境与单轮思考→Agent架构与双实例→Gemini API能力拆解→原理与基准Q&As”展开，整体符合由浅入深的工程笔记脉络。但篇幅重心显著偏向首尾两端的Agent案例与文末结构化输出复盘，中间因截断未能核验MCP、Function Calling与Embedding等核心标题的实际详略；另外结构统计显示`words=685`（统计口径疑似仅计英文或空白分词），与4万余字符的实际体量存在差异。建议在`Q&As`内把“工具调用软引导与硬约束”及“结构化输出基准”拆为独立二级小节，减少长篇单问答块造成的阅读负担。",
-  "technical_review": "在“从单轮对话到最小Agent”中，对LLM只提议工具调用、由编排层执行并回填`FunctionResponse`的机制表述准确，`Gemini-Tuxun-Agent`的循环骨架展示了工具分发、低置信度自反思与无工具兜底轮，状态收敛逻辑完整。在“SDK Details”中，`TypeAdapter`序列化对话历史与`response_schema`示例用法正确，但`Online Search`与文末“受控消融验证”出现明显的时间线冲突：前言标注写于2026年3月7日，后文却出现“2026年12月实测”、`gemini-4-neon`/`gemini-helium`及`google-genai 3.12.0`等晚于发文日期的型号与版本记录，且未附修订说明。在“Q&As”基准分析中，对264条原始日志的根因拆解（`max_output_tokens=512`与思考token争用、`experiment.py`覆盖首轮`error_type`、`action_plan`缺少`gold`标签）论证扎实；不过关于`function_call_any`下9条请求“由服务端触发内部续写补偿”的判断源自`prompt_token_count`增量推断，建议标注为基于日志的经验假设而非已证实的官方文档机制。此外，受控消融正文中提及“连同`gemini-2.5-flash`与`gemini-3.1-flash-lite`对照共363次调用”，但表格仅列出了6组新模型配置，对照行未在表内呈现。",
+  "summary": "基于Gemini API与`google-genai` SDK梳理思考模式、Agent状态机、两类工程实例（Blog Agent演进与Gemini-Tuxun-Agent）、SDK基础能力、搜索接地，以及结构化输出264条日志复盘与思考预算消融实验。",
+  "structural_review": "全文按“环境与单轮思考—Agent概念与双实例—Gemini API能力拆解—深度Q&As”推进，工程案例与原理拆解衔接自然。案例一从历史Copilot快照演进至独立TypeScript架构，案例二提炼出核心状态机骨架，层次较清晰。但文中存在明显的跨时间线混排：前言标注2026年3月7日写作，后续运行输出与消融表格却掺入2026年12月的复现结果与`google-genai` 3.12.0数据，建议统一说明修订时间。此外，因篇幅截断，可见内容仅覆盖前半部分与结尾Q&As，中间大量核心API章节无法核验衔接度。",
+  "technical_review": "在`从单轮对话到最小Agent`章节中，作者准确区分了LLM提议、Tool Runtime执行与Schema/Policy约束三层职责，案例二`run_agent`通过`MAX_TOOL_ROUNDS`、`CONFIDENCE_THRESHOLD`及无工具兜底轮清晰展示了状态机收敛边界。`SDK Details`章节中以Pydantic `TypeAdapter`序列化对话历史、通过`response_schema`约束输出及流式/异步接口说明均契合`google-genai`设计。结尾`Q&As`对软引导与硬约束（受限解码与外层拦截）的划分扎实，尤其是对`gemini_structured_output_benchmark`全部264条原始日志的取证分析（定位`max_output_tokens=512`与思考token共享配额导致`MAX_TOKENS`截断，并指出`repair_once`覆盖`error_type`及`action_plan`缺失`gold`导致的日志误解），随后用`gemini-4-neon`/`gemini-helium`受控消融闭环验证，论证严谨。但需留意两点：其一，正文提及的`gemini-4-neon`、`gemini-helium`、`google-genai` 3.12.0及2026年12月实测属于后续补充内容，与前言声明的实验环境未同步更新；其二，可见部分未重复出现本站近期的`body-h1`与`bare-url`常见问题（正文标题从`##`起始且链接均使用Markdown格式），但大纲中`Multimodel embeddings`存在拼写笔误，且关于`function_call_any`服务端内部续写补偿的判断仅基于token增量反推，宜注明为观测推断。",
   "strengths": [
-    "用早期Copilot规则原型到独立TypeScript系统的两阶段演进与Gemini-Tuxun-Agent源码骨架具象化了编排层、约束层与持久记忆的工程分工。",
-    "文末将结构化输出可靠性拆解为语法合法、Schema遵从、一次成功与语义正确四层，并区分软引导与受限解码两类机制，概念清晰。",
-    "对264条原始运行日志进行逐条复盘并补充受控消融实验，精准定位出思考token共享`max_output_tokens`配额与日志字段覆盖缺陷。"
+    "案例一对比早期Copilot规则快照与独立TypeScript Blog Agent，具体揭示了自由文本记忆漂移与缺乏确定性校验的工程痛点。",
+    "案例二`Gemini-Tuxun-Agent`提炼出工具回填、低置信度自反思与无工具兜底轮三段式状态机代码，抽象层次清晰。",
+    "结尾`Q&As`对264条原始日志的根因排查与受控消融实验闭环扎实，有力区分了预算截断率与真实Schema遵循率。",
+    "软引导与硬约束两层拆解清晰覆盖了提示词、工具描述、受限解码、外层校验与采样参数，具备直接工程参考价值。"
   ],
   "concerns": [
-    "正文在`Grounding`的`Online Search`之后被截断（省略中间约16702字符），涵盖`Google Maps`、`URL Context`、`Function calling`、`MCP`、`Code execution`、`Context caching`、`Embeddings`及部分`Q&As`，本次审稿仅覆盖可见首尾。",
-    "本地硬校验提示文件名`API-Agent-Embedding-MCP-Skills.md`不符合站点小写kebab-case路径规范（已记为warn）。",
-    "前言标注写于2026年3月7日，但`Online Search`与文末消融表出现了“2026年12月实测”、`gemini-4-neon`、`gemini-helium`及`google-genai 3.12.0`等后续记录，存在时间线未标注修订的问题。",
-    "大纲中`Multimodel embeddings`存在拼写笔误（应为`Multimodal embeddings`），因位于截断区间无法核验正文内部是否存在同类拼写错误。",
-    "受控消融正文提及共363次调用（含`gemini-2.5-flash`与`gemini-3.1-flash-lite`对照），但对应表格仅展示6组配置共198次调用，对照数据未完整列出。",
-    "文末对`function_call_any`服务端“内部续写补偿”的机制解释主要依据`prompt_token_count`增量推断，缺少官方API文档佐证。"
+    "正文中间约16702个字符被截断（大致位于Grounding的Google Maps/URL Context至Q&As开篇之间，涵盖Function calling、MCP、Code execution、Context caching与Embeddings等核心章节），本次审稿仅基于可见首尾内容作答。",
+    "硬校验告警：文件名`API-Agent-Embedding-MCP-Skills.md`不符合站点小写kebab-case路径规范，建议重命名为`api-agent-embedding-mcp-skills.md`。",
+    "时间线与实验环境不一致：前言写于2026年3月7日且环境表未标明SDK 3.12.0及后续模型，但Online Search与Q&As消融已混入2026年12月实测结果（`gemini-4-neon`、`gemini-helium`与2026年11月赛事信息）。",
+    "正文大纲小节标题`Multimodel embeddings`存在英文拼写错误，应修正为`Multimodal embeddings`。",
+    "案例二中`README.md`输出示例仍保留“可按需将终端日志或图寻落点截图补充于此”占位提示，缺乏真实端到端运行日志支撑。",
+    "Q&As中将`mode=\"ANY\"`下`prompt_token_count`增加487–490归因于服务端内部续写补偿，该机制缺乏官方API文档引用，宜标注为日志现象推断。"
   ],
   "action_items": [
-    "将文件名`API-Agent-Embedding-MCP-Skills.md`及站内引用链接统一调整为小写kebab-case（`api-agent-embedding-mcp-skills.md`）。",
-    "在前言或文末增补修订日志，明确说明“2026年12月实测”与相关模型版本属于后续补测记录，并核实型号名称与SDK版本的准确性。",
-    "修正大纲与对应章节中的`Multimodel embeddings`拼写为`Multimodal embeddings`。",
-    "补全受控消融表中`gemini-2.5-flash`与`gemini-3.1-flash-lite`的对照结果行，并将“服务端内部续写补偿”标注为日志推断或补充官方文档链接。",
-    "将文末`Q&As`中关于工具调用机制与结构化输出基准的两大长块拆分为独立小节，提升长文导航效率。"
+    "统一文章文件名与站内文章链接为小写kebab-case（将`API-Agent-Embedding-MCP-Skills.md`重命名为`api-agent-embedding-mcp-skills.md`）。",
+    "在文首或`实验环境`表格中补充修订日志，明确区分2026年3月初稿实验与2026年12月补充消融所用SDK版本及模型列表。",
+    "将大纲及正文小节标题`Multimodel embeddings`修正为`Multimodal embeddings`。",
+    "为案例二`Gemini-Tuxun-Agent`补充一次真实街景截图的端到端运行日志或落点结果，移除示例占位提示。",
+    "对`function_call_any`路径下服务端内部续写补偿的论述补充官方文档依据，或明确改为基于日志观测的合理推断。",
+    "结合完整未截断正文进一步复核MCP、Embedding与Skills相关章节之间的概念衔接与引用完整性。"
   ],
   "severity": "warn",
   "confidence": 0.78,

@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from "astro";
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import Pagination from "@/components/Pagination.astro";
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocalizedPosts } from "@/utils/i18nPosts";
+import { SITE } from "@/config";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const paths = await Promise.all(
+    SUPPORTED_LOCALES.map(async lang => {
+      const posts = await getLocalizedPosts(lang);
+      return paginate(posts, {
+        params: { lang },
+        pageSize: SITE.postPerPage,
+      });
+    })
+  );
+
+  return paths.flat();
+}) satisfies GetStaticPaths;
+
+const { lang } = Astro.params as { lang: Locale };
+const { page } = Astro.props;
+const t = useTranslations(lang);
+const meta = LOCALE_META[lang];
+---
+
+<Layout title={`${t.posts.pageTitle} | ${meta.siteTitle}`} locale={lang}>
+  <Header locale={lang} />
+  <Main pageTitle={t.posts.pageTitle} pageDesc={t.posts.pageDesc} locale={lang}>
+    <ul>
+      {page.data.map(post => <Card post={post} locale={lang} />)}
+    </ul>
+  </Main>
+
+  <Pagination {page} locale={lang} />
+
+  <Footer noMarginTop={page.lastPage > 1} locale={lang} />
+</Layout>

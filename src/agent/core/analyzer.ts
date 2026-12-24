@@ -160,6 +160,7 @@ function buildSidecar(
     research_context: review.research_context ?? "",
     discussion_prompts: review.discussion_prompts ?? [],
     public_commentary: review.public_commentary ?? "",
+    ...(review.i18n ? { i18n: review.i18n } : {}),
     related_post_ids: review.related_post_ids ?? [],
     related_posts: resolveRelatedPosts(
       review.related_post_ids,

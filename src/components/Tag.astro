@@ -1,18 +1,26 @@
 ---
 import IconHash from "@/assets/icons/IconHash.svg";
+import type { Locale } from "@/i18n/config";
+import { getLocaleFromPathname, getLocalePath } from "@/i18n/utils";
 
 type Props = {
   tag: string;
   tagName: string;
   size?: "sm" | "lg";
+  locale?: Locale;
 };
 
-const { tag, tagName, size = "lg" } = Astro.props;
+const {
+  tag,
+  tagName,
+  size = "lg",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
 ---
 
 <li>
   <a
-    href={`/tags/${tag}/`}
+    href={getLocalePath(locale, `/tags/${tag}/`)}
     transition:name={tag}
     class:list={[
       "flex items-center gap-0.5",

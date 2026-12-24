@@ -1,8 +1,16 @@
 import satori from "satori";
 import { SITE } from "@/config";
+import { LOCALE_META } from "@/i18n/config";
 import loadGoogleFonts from "../loadGoogleFont";
 
-export default async () => {
+/**
+ * @param {"zh" | "en"} [locale]
+ */
+export default async (locale = "zh") => {
+  const meta = LOCALE_META[locale] ?? LOCALE_META.zh;
+  const siteTitle = meta.siteTitle;
+  const siteDesc = meta.siteDesc;
+
   return satori(
     {
       type: "div",
@@ -78,14 +86,14 @@ export default async () => {
                             type: "p",
                             props: {
                               style: { fontSize: 72, fontWeight: "bold" },
-                              children: SITE.title,
+                              children: siteTitle,
                             },
                           },
                           {
                             type: "p",
                             props: {
                               style: { fontSize: 28 },
-                              children: SITE.desc,
+                              children: siteDesc,
                             },
                           },
                         ],
@@ -122,7 +130,7 @@ export default async () => {
       width: 1200,
       height: 630,
       embedFont: true,
-      fonts: await loadGoogleFonts(SITE.title + SITE.desc + SITE.website),
+      fonts: await loadGoogleFonts(siteTitle + siteDesc + SITE.website),
     }
   );
 };

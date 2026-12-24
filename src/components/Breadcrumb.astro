@@ -1,52 +1,119 @@
 ---
-// Remove current url path and remove trailing slash if exists
-const currentUrlPath = Astro.url.pathname.replace(/\/+$/, "");
+import type { Locale } from "@/i18n/config";
+import { getLocalizedTagName } from "@/i18n/tags";
+import { interpolate, useTranslations } from "@/i18n/translations";
+import {
+  getLocaleFromPathname,
+  getLocalePath,
+  stripLocalePrefix,
+} from "@/i18n/utils";
 
-// Get url array from path
-// eg: /tags/tailwindcss => ['tags', 'tailwindcss']
-const breadcrumbList = currentUrlPath.split("/").slice(1);
-
-// if breadcrumb is Home > Posts > 1 <etc>
-// replace Posts with Posts (page number)
-if (breadcrumbList[0] === "posts") {
-  breadcrumbList.splice(0, 2, `Posts (page ${breadcrumbList[1] || 1})`);
+interface Props {
+  locale?: Locale;
 }
 
-// if breadcrumb is Home > Tags > [tag] > [page] <etc>
-// replace [tag] > [page] with [tag] (page number)
-if (breadcrumbList[0] === "tags" && !isNaN(Number(breadcrumbList[2]))) {
-  breadcrumbList.splice(
-    1,
-    3,
-    `${breadcrumbList[1]} ${Number(breadcrumbList[2]) === 1 ? "" : "(page " + breadcrumbList[2] + ")"}`
-  );
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+const { locale = getLocaleFromPathname(Astro.url.pathname) } = Astro.props;
+const t = useTranslations(locale);
+
+const strippedPath = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, "");
+const segments = strippedPath.split("/").filter(Boolean);
+
+const sectionLabels: Record<string, string> = {
+  posts: t.breadcrumb.posts,
+  tags: t.breadcrumb.tags,
+  about: t.breadcrumb.about,
+  archives: t.breadcrumb.archives,
+  search: t.breadcrumb.search,
+};
+
+function appendPageSuffix(base: string, page: string | number) {
+  const suffix = interpolate(t.breadcrumb.pageSuffixTemplate, { page });
+  if (!suffix) return base;
+  if (suffix.startsWith("(")) {
+    return `${base} ${suffix}`;
+  }
+  if (/^[\s（]/u.test(suffix)) {
+    return `${base}${suffix}`;
+  }
+  return `${base} ${suffix}`;
+}
+
+function safeDecode(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+const items: BreadcrumbItem[] = [];
+
+if (segments[0] === "posts") {
+  items.push({
+    label: appendPageSuffix(t.breadcrumb.posts, segments[1] || 1),
+  });
+} else if (segments[0] === "tags" && segments.length >= 2) {
+  items.push({
+    label: t.breadcrumb.tags,
+    href: getLocalePath(locale, "/tags/"),
+  });
+
+  const decodedTag = safeDecode(segments[1]);
+  const tagName = getLocalizedTagName(decodedTag, locale);
+  const pageSegment = segments[2];
+  const hasNumericPage =
+    typeof pageSegment === "string" &&
+    pageSegment.length > 0 &&
+    !Number.isNaN(Number(pageSegment));
+
+  items.push({
+    label:
+      hasNumericPage && Number(pageSegment) !== 1
+        ? appendPageSuffix(tagName, pageSegment)
+        : tagName,
+  });
+} else {
+  segments.forEach((segment, index) => {
+    const decoded = safeDecode(segment);
+    const label = sectionLabels[segment] ?? decoded;
+    const isLast = index + 1 === segments.length;
+    items.push({
+      label,
+      href: isLast
+        ? undefined
+        : getLocalePath(locale, `/${segments.slice(0, index + 1).join("/")}/`),
+    });
+  });
 }
 ---
 
-<nav class="app-layout mt-8 mb-1" aria-label="breadcrumb">
+<nav class="app-layout mt-8 mb-1" aria-label={t.breadcrumb.ariaLabel}>
   <ul
     class="font-light [&>li]:inline [&>li:not(:last-child)>a]:hover:opacity-100"
   >
     <li>
-      <a href="/" class="opacity-80">Home</a>
+      <a href={getLocalePath(locale, "/")} class="opacity-80">
+        {t.breadcrumb.home}
+      </a>
       <span aria-hidden="true" class="opacity-80">&raquo;</span>
     </li>
     {
-      breadcrumbList.map((breadcrumb, index) =>
-        index + 1 === breadcrumbList.length ? (
+      items.map((item, index) =>
+        index + 1 === items.length || !item.href ? (
           <li>
-            <span
-              class:list={["capitalize opacity-75", { lowercase: index > 0 }]}
-              aria-current="page"
-            >
-              {/* make the last part lowercase in Home > Tags > some-tag */}
-              {decodeURIComponent(breadcrumb)}
+            <span class="opacity-75" aria-current="page">
+              {item.label}
             </span>
           </li>
         ) : (
           <li>
-            <a href={`/${breadcrumb}/`} class="capitalize opacity-70">
-              {breadcrumb}
+            <a href={item.href} class="opacity-70">
+              {item.label}
             </a>
             <span aria-hidden="true">&raquo;</span>
           </li>

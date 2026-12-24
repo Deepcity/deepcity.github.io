@@ -1,21 +1,24 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
-import { getPath } from "@/utils/getPath";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { LOCALE_META } from "@/i18n/config";
+import { getLocalizedPostPath } from "@/i18n/utils";
+import { getLocalizedPosts } from "@/utils/i18nPosts";
 import { SITE } from "@/config";
 
 export async function GET() {
-  const posts = await getCollection("blog");
-  const sortedPosts = getSortedPosts(posts);
+  const sortedPosts = await getLocalizedPosts("zh");
+  const meta = LOCALE_META.zh;
+
   return rss({
-    title: SITE.title,
-    description: SITE.desc,
+    title: meta.rssTitle,
+    description: meta.rssDesc,
     site: SITE.website,
-    items: sortedPosts.map(({ data, id, filePath }) => ({
-      link: getPath(id, filePath),
-      title: data.title,
-      description: data.description,
-      pubDate: new Date(data.modDatetime ?? data.pubDatetime),
+    items: sortedPosts.map(post => ({
+      link: getLocalizedPostPath("zh", post.slug),
+      title: post.entry.data.title,
+      description: post.entry.data.description,
+      pubDate: new Date(
+        post.entry.data.modDatetime ?? post.entry.data.pubDatetime
+      ),
     })),
   });
 }

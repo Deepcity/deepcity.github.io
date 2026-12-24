@@ -1,0 +1,97 @@
+---
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocalizedPosts } from "@/utils/i18nPosts";
+import { SITE } from "@/config";
+
+export function getStaticPaths() {
+  if (!SITE.showArchives) {
+    return [];
+  }
+  return SUPPORTED_LOCALES.map(lang => ({ params: { lang } }));
+}
+
+// Redirect to 404 page if `showArchives` config is false
+if (!SITE.showArchives) {
+  return Astro.redirect("/404");
+}
+
+function groupPostsBy<T>(
+  items: T[],
+  getKey: (item: T) => number | string
+): Record<string, T[]> {
+  const result: Record<string, T[]> = {};
+  for (const item of items) {
+    const key = String(getKey(item));
+    if (!result[key]) {
+      result[key] = [];
+    }
+    result[key].push(item);
+  }
+  return result;
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const t = useTranslations(lang);
+const meta = LOCALE_META[lang];
+const posts = await getLocalizedPosts(lang);
+const months = t.archives.months;
+---
+
+<Layout title={`${t.archives.pageTitle} | ${meta.siteTitle}`} locale={lang}>
+  <Header locale={lang} />
+  <Main
+    pageTitle={t.archives.pageTitle}
+    pageDesc={t.archives.pageDesc}
+    locale={lang}
+  >
+    {
+      Object.entries(
+        groupPostsBy(posts, post => post.entry.data.pubDatetime.getFullYear())
+      )
+        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
+        .map(([year, yearGroup]) => (
+          <div>
+            <span class="text-2xl font-bold">{year}</span>
+            <sup class="text-sm">{yearGroup.length}</sup>
+            {Object.entries(
+              groupPostsBy(
+                yearGroup,
+                post => post.entry.data.pubDatetime.getMonth() + 1
+              )
+            )
+              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
+              .map(([month, monthGroup]) => (
+                <div class="flex flex-col sm:flex-row">
+                  <div class="mt-6 min-w-36 text-lg sm:my-6">
+                    <span class="font-bold">{months[Number(month) - 1]}</span>
+                    <sup class="text-xs">{monthGroup.length}</sup>
+                  </div>
+                  <ul>
+                    {monthGroup
+                      .sort(
+                        (a, b) =>
+                          Math.floor(
+                            new Date(b.entry.data.pubDatetime).getTime() / 1000
+                          ) -
+                          Math.floor(
+                            new Date(a.entry.data.pubDatetime).getTime() / 1000
+                          )
+                      )
+                      .map(post => (
+                        <Card post={post} locale={lang} />
+                      ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        ))
+    }
+  </Main>
+  <Footer locale={lang} />
+</Layout>

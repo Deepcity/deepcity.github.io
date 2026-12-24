@@ -1,18 +1,26 @@
 ---
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import { SITE } from "@/config";
+import type { Locale } from "@/i18n/config";
+import { getLocaleFromPathname, getLocalePath } from "@/i18n/utils";
 
 type StringTitle = { pageTitle: string };
 type ArrayTitle = { pageTitle: [string, string]; titleTransition: string };
 
-type Props = (StringTitle | ArrayTitle) & { pageDesc?: string };
+type Props = (StringTitle | ArrayTitle) & {
+  pageDesc?: string;
+  locale?: Locale;
+};
 
 const { props } = Astro;
+const locale = props.locale ?? getLocaleFromPathname(Astro.url.pathname);
 
-const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
+const backUrl = SITE.showBackButton
+  ? Astro.url.pathname
+  : getLocalePath(locale, "/");
 ---
 
-<Breadcrumb />
+<Breadcrumb locale={locale} />
 <main data-backUrl={backUrl} id="main-content" class="app-layout pb-4">
   {
     "titleTransition" in props ? (

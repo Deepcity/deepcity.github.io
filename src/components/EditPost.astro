@@ -1,17 +1,27 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import IconEdit from "@/assets/icons/IconEdit.svg";
 import { SITE } from "@/config";
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
+import type { BlogEntry } from "@/utils/i18nPosts";
 
 type Props = {
-  hideEditPost?: CollectionEntry<"blog">["data"]["hideEditPost"];
+  hideEditPost?: BlogEntry["data"]["hideEditPost"];
   class?: string;
-  post: CollectionEntry<"blog">;
+  post: BlogEntry;
+  locale?: Locale;
 };
 
-const { hideEditPost, post, class: className = "" } = Astro.props;
+const {
+  hideEditPost,
+  post,
+  class: className = "",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
 
-const href = `${SITE.editPost.url}${post.filePath}`;
+const t = useTranslations(locale);
+const href = post.filePath ? `${SITE.editPost.url}${post.filePath}` : "";
 const showEditPost =
   SITE.editPost.enabled && !hideEditPost && href.trim() !== "";
 ---
@@ -28,7 +38,7 @@ const showEditPost =
       ]}
     >
       <IconEdit class="inline-block" />
-      <span>{SITE.editPost.text}</span>
+      <span>{t.posts.editOnGithub}</span>
     </a>
   )
 }

@@ -35,7 +35,7 @@
     "ci:summary": "node scripts/ci-summary.mjs",
     "ci:gate": "node scripts/ci-gate.mjs",
     "format:check": "prettier --check .",
-    "format:check:content": "prettier --check --ignore-path /dev/null \"src/data/blog/**/*.md\" \"src/pages/about.md\"",
+    "format:check:content": "prettier --check --ignore-path /dev/null \"src/data/blog/**/*.md\" \"src/data/blog-en/**/*.md\" \"src/data/about/**/*.md\"",
     "format": "prettier --write .",
     "lint": "eslint ."
   },

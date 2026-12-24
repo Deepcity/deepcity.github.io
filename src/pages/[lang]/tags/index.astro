@@ -1,0 +1,30 @@
+---
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Tag from "@/components/Tag.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocalizedPosts, getUniqueLocalizedTags } from "@/utils/i18nPosts";
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const t = useTranslations(lang);
+const meta = LOCALE_META[lang];
+const posts = await getLocalizedPosts(lang);
+const tags = getUniqueLocalizedTags(posts, lang);
+---
+
+<Layout title={`${t.tags.pageTitle} | ${meta.siteTitle}`} locale={lang}>
+  <Header locale={lang} />
+  <Main pageTitle={t.tags.pageTitle} pageDesc={t.tags.pageDesc} locale={lang}>
+    <ul class="flex flex-wrap gap-6">
+      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} locale={lang} />)}
+    </ul>
+  </Main>
+  <Footer locale={lang} />
+</Layout>

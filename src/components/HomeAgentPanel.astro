@@ -2,6 +2,9 @@
 import AgentModelMark from "./AgentModelMark.astro";
 import { inferAgentModelMeta } from "@/agent/model-meta";
 import type { HomeSidecar } from "@/agent/site";
+import type { Locale } from "@/i18n/config";
+import { interpolate, useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
 
 // Field-optional view of the committed home sidecar (see src/agent/types.ts).
 type HomeAgentSidecar = Partial<HomeSidecar>;
@@ -9,10 +12,16 @@ type HomeAgentSidecar = Partial<HomeSidecar>;
 interface Props {
   sidecar?: HomeAgentSidecar | null;
   class?: string;
+  locale?: Locale;
 }
 
-const { sidecar = null, class: className = "" } = Astro.props;
+const {
+  sidecar = null,
+  class: className = "",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
 
+const t = useTranslations(locale);
 const hasData = Boolean(sidecar);
 const modelMeta = inferAgentModelMeta(sidecar?.provider, sidecar?.model);
 const overview =
@@ -42,13 +51,13 @@ const generatedAt = sidecar?.generated_at
     <p
       class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
     >
-      Research Profile
+      {t.agent.profileEyebrow}
     </p>
     <h2
       id="home-agent-panel-title"
       class="mt-1.5 text-base font-semibold text-foreground"
     >
-      {sidecar?.title ?? "研究导览"}
+      {sidecar?.title ?? t.agent.profileDefaultTitle}
     </h2>
   </div>
 
@@ -73,7 +82,11 @@ const generatedAt = sidecar?.generated_at
             </div>
             <p class="mt-0.5 text-[0.72rem] leading-4 text-foreground/52">
               {typeof sidecar?.content_stats?.total_posts === "number" && (
-                <span>公开收录 {sidecar.content_stats.total_posts} 篇</span>
+                <span>
+                  {interpolate(t.agent.publicPostsCountTemplate, {
+                    count: sidecar.content_stats.total_posts,
+                  })}
+                </span>
               )}
               {typeof sidecar?.content_stats?.total_posts === "number" &&
                 generatedAt && <span> · </span>}
@@ -87,7 +100,7 @@ const generatedAt = sidecar?.generated_at
         {overview && (
           <div class="space-y-1.5">
             <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-              研究概览
+              {t.agent.overview}
             </p>
             <p class="m-0 text-[0.9rem] leading-6 text-foreground/86">
               {overview}
@@ -98,7 +111,7 @@ const generatedAt = sidecar?.generated_at
         {focusTopics.length > 0 && (
           <div class="space-y-2 border-t border-border/70 pt-3.5">
             <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-              研究主线
+              {t.agent.focusTopics}
             </p>
             <div class="flex flex-wrap gap-2">
               {focusTopics.map(topic => (
@@ -113,7 +126,7 @@ const generatedAt = sidecar?.generated_at
         {highlights.length > 0 && (
           <div class="space-y-2 border-t border-border/70 pt-3.5">
             <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-              近期关注
+              {t.agent.recentHighlights}
             </p>
             <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/82">
               {highlights.map(item => (
@@ -126,7 +139,7 @@ const generatedAt = sidecar?.generated_at
         {recommendedPaths.length > 0 && (
           <div class="space-y-2 border-t border-border/70 pt-3.5">
             <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
-              推荐入口
+              {t.agent.recommendedPaths}
             </p>
             <div class="space-y-2.5">
               {recommendedPaths.map(item => (
@@ -150,8 +163,8 @@ const generatedAt = sidecar?.generated_at
       </div>
     ) : (
       <p class="mt-3 text-xs leading-5 text-foreground/58">
-        首页研究导览尚未生成，可运行 <code>./agent build-home-panel</code>{" "}
-        生成。
+        {t.agent.emptyHomeGuidePrefix} <code>./agent build-home-panel</code>{" "}
+        {t.agent.emptyHomeGuideSuffix}
       </p>
     )
   }

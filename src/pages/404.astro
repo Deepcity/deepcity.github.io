@@ -3,28 +3,159 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import { LOCALE_META, PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
 import { SITE } from "@/config";
+
+const zhCopy = useTranslations("zh").notFound;
+const enCopy = useTranslations("en").notFound;
+const copyMap = {
+  zh: {
+    title: zhCopy.title,
+    message: zhCopy.message,
+    pageTitle: `404 ${zhCopy.title} | ${LOCALE_META.zh.siteTitle}`,
+  },
+  en: {
+    title: enCopy.title,
+    message: enCopy.message,
+    pageTitle: `404 ${enCopy.title} | ${LOCALE_META.en.siteTitle}`,
+  },
+};
 ---
 
-<Layout title={`404 Not Found | ${SITE.title}`}>
-  <Header />
+<Layout title={`404 Not Found | ${SITE.title}`} locale="zh">
+  <Header locale="zh" alternateHref="/en/" />
 
   <main
     id="main-content"
+    data-pagefind-ignore
+    data-storage-key={PREFERRED_LANG_STORAGE_KEY}
+    data-copy={JSON.stringify(copyMap)}
     class="app-layout flex flex-1 items-center justify-center"
   >
-    <div class="mb-14 flex flex-col items-center justify-center">
+    <div class="mb-14 flex flex-col items-center justify-center text-center">
       <h1 class="text-9xl font-bold text-accent">404</h1>
       <span aria-hidden="true">¯\_(ツ)_/¯</span>
-      <p class="mt-4 text-2xl sm:text-3xl">Page Not Found</p>
-      <LinkButton
-        href="/"
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+      <p id="not-found-title" class="mt-4 text-2xl sm:text-3xl">
+        {zhCopy.title} / {enCopy.title}
+      </p>
+      <p
+        id="not-found-message"
+        class="mt-2 max-w-md text-sm text-foreground/75 sm:text-base"
       >
-        Go back home
-      </LinkButton>
+        {zhCopy.message}
+      </p>
+      <div class="my-6 flex flex-wrap items-center justify-center gap-4">
+        <LinkButton
+          id="not-found-zh-link"
+          href="/zh/"
+          class="rounded-md border border-accent/40 bg-accent/5 px-4 py-2 text-base font-medium text-accent hover:bg-accent/10"
+        >
+          返回中文首页
+        </LinkButton>
+        <LinkButton
+          id="not-found-en-link"
+          href="/en/"
+          class="rounded-md border border-border px-4 py-2 text-base font-medium hover:border-accent/40 hover:text-accent"
+        >
+          English Home
+        </LinkButton>
+      </div>
     </div>
   </main>
 
-  <Footer />
+  <Footer locale="zh" />
 </Layout>
+
+<script>
+  function resolveNotFoundLocale(storageKey: string): "zh" | "en" {
+    const pathname = window.location.pathname.toLowerCase();
+    if (pathname === "/en" || pathname.startsWith("/en/")) {
+      return "en";
+    }
+    if (pathname === "/zh" || pathname.startsWith("/zh/")) {
+      return "zh";
+    }
+
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved === "zh" || saved === "en") {
+        return saved;
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+
+    const langs =
+      Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || ""];
+    for (const lang of langs) {
+      const normalized = String(lang || "").toLowerCase();
+      if (normalized.startsWith("zh")) return "zh";
+      if (normalized.startsWith("en")) return "en";
+    }
+
+    return "en";
+  }
+
+  function applyNotFoundLocale() {
+    const main = document.querySelector<HTMLElement>("#main-content");
+    const rawCopy = main?.dataset.copy;
+    const storageKey = main?.dataset.storageKey || "preferred-lang";
+    if (!main || !rawCopy) return;
+
+    let copyMap: Record<
+      "zh" | "en",
+      {
+        title: string;
+        message: string;
+        pageTitle: string;
+      }
+    >;
+    try {
+      copyMap = JSON.parse(rawCopy);
+    } catch {
+      return;
+    }
+
+    const locale = resolveNotFoundLocale(storageKey);
+    const active = copyMap[locale] ?? copyMap.zh;
+
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+    document.title = active.pageTitle;
+
+    const titleEl = document.querySelector("#not-found-title");
+    const messageEl = document.querySelector("#not-found-message");
+    if (titleEl) titleEl.textContent = active.title;
+    if (messageEl) messageEl.textContent = active.message;
+
+    const zhLink =
+      document.querySelector<HTMLAnchorElement>("#not-found-zh-link");
+    const enLink =
+      document.querySelector<HTMLAnchorElement>("#not-found-en-link");
+    const primaryClasses = [
+      "border-accent/40",
+      "bg-accent/5",
+      "text-accent",
+      "hover:bg-accent/10",
+    ];
+    const secondaryClasses = [
+      "border-border",
+      "hover:border-accent/40",
+      "hover:text-accent",
+    ];
+
+    if (zhLink && enLink) {
+      const primary = locale === "zh" ? zhLink : enLink;
+      const secondary = locale === "zh" ? enLink : zhLink;
+      primary.classList.remove(...secondaryClasses);
+      primary.classList.add(...primaryClasses);
+      secondary.classList.remove(...primaryClasses);
+      secondary.classList.add(...secondaryClasses);
+    }
+  }
+
+  document.addEventListener("astro:page-load", applyNotFoundLocale);
+  applyNotFoundLocale();
+</script>

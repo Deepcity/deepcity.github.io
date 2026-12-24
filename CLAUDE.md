@@ -42,11 +42,13 @@ Build does: `astro check` → `astro build` → `pagefind --site dist` → copy 
 ## Architecture
 
 ### Content Pipeline
-- **Blog posts**: Markdown files in `src/data/blog/` with Zod-validated frontmatter (defined in `src/content.config.ts`). Posts with `localOnly: true` are hidden from public builds/GitHub Pages and default `pnpm run dev`; set `SHOW_LOCAL_POSTS=true` (via `pnpm run dev:local` or `pnpm run build:local`) to view them locally.
-- **Content Collections**: Astro's `getCollection("blog")` API, loaded via glob from `src/data/blog/`
+- **Bilingual Architecture (`/zh/` & `/en/`)**: Both Chinese (`zh-CN`) and English (`en`) routes are prefix-routed under `src/pages/[lang]/`. Unprefixed root and legacy paths (`/`, `/about`, `/posts/*`, `/tags`, `/archives`, `/search`) serve lightweight client-side redirects (`LocaleRedirect.astro`) using `localStorage.getItem("preferred-lang")` or `navigator.languages` (`zh*` → `/zh/`, otherwise `/en/`). Root `/rss.xml` and `/404.html` remain at the site root.
+- **Blog posts**: Canonical Chinese Markdown posts live in `src/data/blog/`; optional English translations live in `src/data/blog-en/` with matching filenames/slugs (both validated by Zod in `src/content.config.ts`). `src/utils/i18nPosts.ts` merges both collections per locale—untranslated posts fall back to Chinese on `/en/` with a notice banner. Posts with `localOnly: true` are hidden from public builds/GitHub Pages and default `pnpm run dev`; set `SHOW_LOCAL_POSTS=true` (via `pnpm run dev:local` or `pnpm run build:local`) to view them locally.
+- **About pages**: Localized Markdown entries live in `src/data/about/zh.md` and `src/data/about/en.md` (`about` collection), rendered by `src/pages/[lang]/about.astro`.
+- **i18n Foundation (`src/i18n/`)**: `config.ts` (supported locales & locale metadata), `translations.ts` (`useTranslations`, `interpolate`), `tags.ts` (bidirectional Chinese↔English tag mapping), and `utils.ts` (locale path resolution, alternate URL mapping, localized date formatting).
 - **Markdown processing**: remark (gfm, math, toc, collapse) → rehype (katex, image-attributes) → Shiki syntax highlighting
-- **Dynamic OG images**: Generated at build time via Satori + ResvgJS when `dynamicOgImage` is true in `src/config.ts`
-- **Search**: Pagefind static search, index built post-build and copied to `public/pagefind/`
+- **Dynamic OG images**: Generated at build time via Satori + ResvgJS for both locales (`/[lang]/og.png` and `/[lang]/posts/[...slug]/index.png`) when `dynamicOgImage` is true in `src/config.ts`
+- **Search**: Pagefind static search, indexing both `zh-CN` and `en` pages post-build and copied to `public/pagefind/`
 
 ### Agent System (`src/agent/`)
 A standalone TypeScript system that analyzes blog posts and generates JSON sidecars displayed as review panels on the site.
@@ -74,19 +76,21 @@ A standalone TypeScript system that analyzes blog posts and generates JSON sidec
 - `core/visual-check.ts` — `./agent visual-check` orchestrator; sequences five phases implemented under `core/visual/`: `run-context` → `capture` → `review` → `fixes` → `manifest`/`report`, supported by `constants`, `shared`, `types`, `routes`, `server`, `build`, `cache`, `findings`. `capture.ts` carries a file-scoped `/// <reference lib="dom" />` because its `page.evaluate` callbacks run in the browser.
 - CLI entry: `scripts/blog-agent.ts`, compiled via `tsconfig.agent.json`
 
-Sidecar JSON output goes to `src/data/agent/posts/` and `src/data/agent/site/`. The lightweight knowledge map lives in `src/data/agent/knowledge/map.json`, with author-visible corrections in `src/data/agent/knowledge/overrides.yml`.
+Sidecar JSON output goes to `src/data/agent/posts/` and `src/data/agent/site/`. Each public post sidecar and the homepage sidecar include English research companion data under `i18n.en`, projected and route-localized at build time by `loadPostAgentSidecar(filePath, locale)` / `loadHomeAgentSidecar(locale)` in `src/agent/site.ts`. The lightweight knowledge map lives in `src/data/agent/knowledge/map.json`, with author-visible corrections in `src/data/agent/knowledge/overrides.yml`.
 
 **Sidecars are committed artifacts generated locally.** CI (`--mode ci`) is read-only: it never writes files or calls an LLM, only reports `stale` / `missing` sidecars (`--strict` turns that into a failure). Each sidecar stores `review_key = sha256(source_hash, provider, model, prompt_version)`; a post is re-reviewed when any of those change or when the previous result was `degraded`. Bump `REVIEW_PROMPT_VERSION` in `providers/gemini.ts` whenever the prompt/schema changes. Knowledge-map-only changes patch `related_posts` / `knowledge_position` in place without an LLM call. Use `--force` to bypass all skipping.
 
 Local secrets go in `.env` (git-ignored); the `./agent` wrapper loads it. See `docs/blog-agent/improvement-plan.md` for the current improvement roadmap.
 
 ### Key Directories
-- `src/pages/` — Astro routes (index, posts/[...slug], tags/[tag], archives, search, rss)
-- `src/components/` — Astro components (Header, Footer, AgentPanel, Card, etc.)
-- `src/layouts/` — Layout.astro (base), PostDetails.astro (blog posts), AboutLayout.astro
-- `src/utils/` — Post sorting, tag extraction, OG generation, slugify
+- `src/pages/` — Bilingual Astro routes under `src/pages/[lang]/` (`index`, `about`, `posts/[...page]`, `posts/[...slug]`, `tags/[tag]`, `archives`, `search`, `rss.xml`, `og.png`) plus root/legacy redirects, `/rss.xml`, `/og.png`, `/robots.txt`, and bilingual `/404.html`
+- `src/i18n/` — Locale config (`config.ts`), UI dictionaries (`translations.ts`), bidirectional tag map (`tags.ts`), and path/date helpers (`utils.ts`)
+- `src/data/` — `blog/` (canonical Chinese posts), `blog-en/` (optional English translations), `about/` (`zh.md`, `en.md`), and `agent/` (committed sidecars & knowledge map)
+- `src/components/` — Localized Astro components (Header, LanguageSwitcher, LocaleRedirect, Footer, AgentPanel, Card, etc.)
+- `src/layouts/` — Layout.astro (base + `hreflang`), PostDetails.astro (blog posts), AboutLayout.astro, Main.astro
+- `src/utils/` — Bilingual post merging (`i18nPosts.ts`), post sorting, tag extraction, OG generation, slugify
 - `src/styles/` — global.css (CSS variables, theme), typography.css (.app-prose rules)
-- `src/config.ts` — site-wide settings (title, author, locale zh-CN, timezone Asia/Shanghai)
+- `src/config.ts` — site-wide settings (title, author, default locale zh-CN, timezone Asia/Shanghai)
 
 ### Path Alias
 `@/*` maps to `./src/*` (configured in tsconfig.json).

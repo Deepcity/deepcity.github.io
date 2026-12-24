@@ -2,13 +2,13 @@
   "page_id": "index",
   "title": "研究导览",
   "route_path": "/",
-  "generated_at": "2026-12-23T17:17:31.182Z",
+  "generated_at": "2026-12-24T09:08:05.501Z",
   "run_mode": "build-home-panel",
   "provider": "gemini",
   "model": "gemini-helium",
-  "summary": "本站聚焦LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent工程，以顶会论文精读、系统机制剖析与前沿模型实测为主，呈现克制、深入的技术笔记与研究脉络。",
-  "agent_role": "面向科研同行与系统工程读者的学术导览，提供作者研究主线梳理与核心阅读路线。",
-  "site_overview": "公开收录15篇文章，围绕LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent / MCP / Embedding工程展开，涵盖仿真器对比、推理服务、前沿模型评测与并发思考。",
+  "summary": "聚焦LLM系统与分布式架构、LLM与GPU性能仿真及前沿推理模型，侧重顶会论文精读、底层机制剖析与工程实践沉淀。行文克制务实，面向科研同行与系统工程读者提供可复用的方法论与系统视角。",
+  "agent_role": "为科研同行与系统工程读者提供Gang Sun学术主页的研究脉络概览与论文阅读路线。",
+  "site_overview": "公开收录15篇研究与工程文章，覆盖LLM系统与分布式架构、多模态推理与前沿模型、LLM与GPU性能仿真及Agent / MCP / Embedding工程，涵盖性能仿真器对比、分布式训练容错与推理服务等议题。",
   "focus_topics": [
     "LLM系统与分布式架构",
     "多模态推理与前沿模型",
@@ -16,32 +16,73 @@
     "Agent / MCP / Embedding工程"
   ],
   "highlights": [
-    "GPU与LLM性能仿真形成清晰脉络，串联ISCA 2020的Accel-Sim、EuroSys 2026的Maya与MLSys 2026的Charon，剖析从追踪驱动建模到算子图与通信重叠仿真的演进。",
-    "LLM系统与分布式架构为核心主线（9篇），代表作《MLSys26 - Charon: a unified and fine-grained simulator for large-scale LLM training and inference》探讨万卡集群性能预测与推理配置。",
-    "前沿模型与工程实践并重（多模态推理与前沿模型5篇），近期涵盖System One模型Jev的社区评测梳理、OpenAI Daybreak实测观察与并发编程反思。"
+    "性能仿真脉络贯通硬件到集群：从ISCA20的Accel-Sim、EuroSys26的Maya到MLSys26的Charon，持续追踪GPU与大规模LLM训练推理的细粒度建模方法。",
+    "前沿模型与系统观察并重：梳理TypeSafe AI的System One模型Jev及其社区评测争议，并记录OpenAI Daybreak的实际推理表现与边界。",
+    "工程与基础机制延伸：涵盖Agent / MCP / Embedding工程实践及AI协作下的并发编程思考，兼顾系统架构落地与底层范式反思。"
   ],
   "recommended_paths": [
     {
-      "label": "LLM与GPU性能仿真：Charon",
+      "label": "MLSys26：Charon仿真框架",
       "href": "/posts/mlsys26-charon",
-      "description": "解析面向大规模LLM训练与推理的细粒度仿真框架Charon，梳理算子图级建模、拓扑感知通信与计算重叠减速处理设计。"
+      "description": "从大规模LLM训练与推理的算子图级建模、拓扑感知通信及计算通信重叠切入核心研究。"
     },
     {
-      "label": "多模态与前沿模型：Jev",
+      "label": "前沿模型：System One与Jev",
       "href": "/posts/system-one-model-jev",
-      "description": "梳理TypeSafe AI发布的System One模型Jev在低成本低延迟与无幻觉宣传下的社区评测及质疑。"
+      "description": "梳理TypeSafe AI发布的Jev模型定位、低延迟宣称及社区评测与质疑。"
     },
     {
       "label": "Agent / MCP / Embedding工程",
       "href": "/posts/api-agent-embedding-mcp-skills",
-      "description": "阅读代表文章《API Agent: Embedding, MCP, Skills》，切入Agent、MCP与Embedding工程议题。"
+      "description": "聚焦API Agent场景下的Embedding、MCP与Skills架构及工程实践。"
     },
     {
       "label": "全部公开文章",
       "href": "/posts/",
-      "description": "按时间线浏览公开收录的15篇论文精读、系统剖析与前沿思考。"
+      "description": "按时间线浏览15篇论文精读、性能仿真分析与系统工程笔记。"
     }
   ],
+  "i18n": {
+    "en": {
+      "title": "Research Guide",
+      "summary": "Focuses on LLM systems, distributed architecture, GPU performance simulation, and frontier inference models through top-venue paper analyses and empirical system studies. Written in a concise, technical style to support peer exchange and durable systems insights.",
+      "agent_role": "An academic reading guide outlining the core research tracks and representative entry points of Gang Sun's homepage for researchers and systems engineers.",
+      "site_overview": "Indexes 15 public research and engineering notes across LLM systems and distributed architecture, multimodal inference and frontier models, LLM and GPU performance simulation, and Agent / MCP / Embedding engineering. Core themes include simulator trade-offs, fault-tolerant distributed training, LLM serving, and adaptive architectures.",
+      "focus_topics": [
+        "LLM Systems & Distributed Architecture",
+        "Multimodal Inference & Frontier Models",
+        "LLM & GPU Performance Simulation",
+        "Agent / MCP / Embedding Engineering"
+      ],
+      "highlights": [
+        "A coherent simulation lineage spans hardware to cluster scale: from Accel-Sim (ISCA20) and Maya (EuroSys26) to Charon (MLSys26) for fine-grained GPU and large-scale LLM modeling.",
+        "Frontier model analyses examine TypeSafe AI's System One model Jev alongside community benchmarks, paired with practical observations on OpenAI Daybreak's reasoning and safety boundaries.",
+        "Engineering notes extend into Agent / MCP / Embedding integration and rethinking concurrent programming through human-AI collaboration."
+      ],
+      "recommended_paths": [
+        {
+          "label": "MLSys26: Charon Simulator",
+          "href": "/posts/mlsys26-charon",
+          "description": "Explore operator-graph modeling, topology-aware communication, and compute-communication overlap for large-scale LLM training and inference."
+        },
+        {
+          "label": "Frontier Model: Jev",
+          "href": "/posts/system-one-model-jev",
+          "description": "Review TypeSafe AI's System One model Jev, its latency and cost claims, and community evaluations."
+        },
+        {
+          "label": "Agent / MCP / Embedding Engineering",
+          "href": "/posts/api-agent-embedding-mcp-skills",
+          "description": "Examine Embedding, MCP, and Skills design patterns for API Agent workflows."
+        },
+        {
+          "label": "All Public Posts",
+          "href": "/posts/",
+          "description": "Browse all 15 public paper analyses, simulation studies, and engineering notes chronologically."
+        }
+      ]
+    }
+  },
   "content_stats": {
     "total_posts": 15,
     "featured_posts": 5,
@@ -53,10 +94,10 @@
       "Agent / MCP / Embedding工程"
     ]
   },
-  "confidence": 0.92,
+  "confidence": 0.9,
   "notes": [
     "Home research profile generated from public blog posts at build time.",
     "Homepage guide was refined by Gemini from committed site data."
   ],
-  "posts_hash": "2bca23ecacac4da0c6f19d75369866e37e788d32d46e5c33d4c20adb9b754cd3"
+  "posts_hash": "23c274dcb4017da690680000abdb02e05761de6e5965cac2599f286c9711f622"
 }

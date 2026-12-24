@@ -1,18 +1,28 @@
 ---
+import type { Locale } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
+import { getLocaleFromPathname } from "@/i18n/utils";
+
 interface Props {
   containerSelector?: string;
+  locale?: Locale;
 }
 
-const { containerSelector = "#article" } = Astro.props;
+const {
+  containerSelector = "#article",
+  locale = getLocaleFromPathname(Astro.url.pathname),
+} = Astro.props;
+const lightboxI18n = useTranslations(locale).widgets.lightbox;
 ---
 
 <div
   id="image-lightbox"
   role="dialog"
   aria-modal="true"
-  aria-label="图片放大预览"
+  aria-label={lightboxI18n.dialogAriaLabel}
   data-pagefind-ignore
   data-container-selector={containerSelector}
+  data-i18n={JSON.stringify(lightboxI18n)}
   data-zoomed="false"
   data-dragging="false"
   data-animating="false"
@@ -31,7 +41,7 @@ const { containerSelector = "#article" } = Astro.props;
         <button
           type="button"
           data-lightbox-zoom-out
-          aria-label="缩小图片"
+          aria-label={lightboxI18n.zoomOutAriaLabel}
           disabled
           class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
         >
@@ -60,7 +70,7 @@ const { containerSelector = "#article" } = Astro.props;
         <button
           type="button"
           data-lightbox-zoom-in
-          aria-label="放大图片"
+          aria-label={lightboxI18n.zoomInAriaLabel}
           class="inline-flex size-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted/80 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
         >
           <svg
@@ -83,7 +93,7 @@ const { containerSelector = "#article" } = Astro.props;
         type="button"
         data-lightbox-zoom-toggle
         aria-pressed="false"
-        aria-label="切换到 1:1 放大预览"
+        aria-label={lightboxI18n.zoomToggle1to1AriaLabel}
         class="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent"
       >
         <svg
@@ -116,14 +126,14 @@ const { containerSelector = "#article" } = Astro.props;
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
           <path d="M3 3v5h5"></path>
         </svg>
-        <span data-lightbox-zoom-label>1:1 放大</span>
+        <span data-lightbox-zoom-label>{lightboxI18n.zoomLabel1to1}</span>
       </button>
     </div>
 
     <button
       type="button"
       data-lightbox-close
-      aria-label="关闭大图预览"
+      aria-label={lightboxI18n.closeAriaLabel}
       class="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background/90 text-xl leading-none font-normal text-foreground shadow-sm transition-colors hover:border-accent hover:bg-muted/80 hover:text-accent"
     >
       <span aria-hidden="true">×</span>
@@ -323,6 +333,22 @@ const { containerSelector = "#article" } = Astro.props;
       const article = document.querySelector(containerSelector);
       if (!(article instanceof HTMLElement)) return;
 
+      const defaultI18n = {
+        zoomToggle1to1AriaLabel: "Switch to 1:1 zoom",
+        zoomToggleResetAriaLabel: "Fit to window and reset zoom",
+        zoomLabel1to1: "1:1 Zoom",
+        zoomLabelReset: "Reset",
+      };
+      let i18n = defaultI18n;
+      try {
+        const parsed = JSON.parse(lightbox.getAttribute("data-i18n") || "{}");
+        if (parsed && typeof parsed === "object") {
+          i18n = { ...defaultI18n, ...parsed };
+        }
+      } catch {
+        // Keep default labels if JSON parsing fails.
+      }
+
       const stage = lightbox.querySelector("[data-lightbox-stage]");
       const frame = lightbox.querySelector("[data-lightbox-frame]");
       const lightboxImg = lightbox.querySelector("[data-lightbox-img]");
@@ -471,9 +497,13 @@ const { containerSelector = "#article" } = Astro.props;
         zoomToggleBtn.setAttribute("aria-pressed", isZoomed ? "true" : "false");
         zoomToggleBtn.setAttribute(
           "aria-label",
-          isZoomed ? "适应窗口并复位缩放" : "切换到 1:1 放大预览"
+          isZoomed
+            ? i18n.zoomToggleResetAriaLabel
+            : i18n.zoomToggle1to1AriaLabel
         );
-        zoomLabel.textContent = isZoomed ? "复位" : "1:1 放大";
+        zoomLabel.textContent = isZoomed
+          ? i18n.zoomLabelReset
+          : i18n.zoomLabel1to1;
         if (iconZoomIn) iconZoomIn.classList.toggle("hidden", isZoomed);
         if (iconReset) iconReset.classList.toggle("hidden", !isZoomed);
       }
