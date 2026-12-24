@@ -45,7 +45,7 @@
     "@astrojs/sitemap": "^3.6.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.1.18",
-    "astro": "^5.16.6",
+    "astro": "^7.5.2",
     "dayjs": "^1.11.19",
     "katex": "^0.16.33",
     "lodash.kebabcase": "^4.1.1",
@@ -59,7 +59,7 @@
     "satori": "^0.18.3",
     "sharp": "^0.34.5",
     "slugify": "^1.6.6",
-    "tailwindcss": "^4.1.18",
+    "tailwindcss": "^4.3.5",
     "unist-util-visit": "^5.1.0",
     "yaml": "^2.7.1"
   },
