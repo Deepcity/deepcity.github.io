@@ -158,6 +158,77 @@ function stripCodeBlocks(html) {
     .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, "");
 }
 
+const KATEX_ERROR_CLASS_RE =
+  /\bclass\s*=\s*(?:"[^"]*\bkatex-error\b[^"]*"|'[^']*\bkatex-error\b[^']*')/i;
+const SPAN_OPEN_RE = /<span\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
+const SPAN_TAG_RE = /<\/?span\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
+const KATEX_CONTAINER_CLASS_RE =
+  /\sclass\s*=\s*(?:"(?:[^"]*\s)?katex(?:-display|-html|-mathml)?(?:\s[^"]*)?"|'(?:[^']*\s)?katex(?:-display|-html|-mathml)?(?:\s[^']*)?')/i;
+const MATH_BLOCK_RE =
+  /<math\b(?:"[^"]*"|'[^']*'|[^>"'])*>[\s\S]*?<\/math\s*>/gi;
+const KATEX_MATHML_ERROR_COLOR_RE =
+  /<[a-z0-9:-]+\b(?:"[^"]*"|'[^']*'|[^>"'])*\smathcolor\s*=\s*(?:"\s*#cc0000\s*"|'\s*#cc0000\s*')/i;
+const KATEX_SPAN_ERROR_COLOR_RE =
+  /<span\b(?:"[^"]*"|'[^']*'|[^>"'])*\sstyle\s*=\s*(?:"(?:[^"]*[;\s])?color\s*:\s*#cc0000(?![0-9a-f])[^"]*"|'(?:[^']*[;\s])?color\s*:\s*#cc0000(?![0-9a-f])[^']*')/i;
+
+function extractKatexSpanBlock(html, startIndex) {
+  SPAN_TAG_RE.lastIndex = startIndex;
+  let depth = 0;
+  let match;
+  while ((match = SPAN_TAG_RE.exec(html)) !== null) {
+    const tag = match[0];
+    if (tag.startsWith("</")) {
+      depth -= 1;
+      if (depth <= 0) {
+        return {
+          block: html.slice(startIndex, SPAN_TAG_RE.lastIndex),
+          endIndex: SPAN_TAG_RE.lastIndex,
+        };
+      }
+    } else if (!tag.endsWith("/>")) {
+      depth += 1;
+    }
+  }
+  return {
+    block: html.slice(startIndex),
+    endIndex: html.length,
+  };
+}
+
+export function hasKatexRenderError(renderedBody) {
+  if (KATEX_ERROR_CLASS_RE.test(renderedBody)) {
+    return true;
+  }
+
+  SPAN_OPEN_RE.lastIndex = 0;
+  let match;
+  while ((match = SPAN_OPEN_RE.exec(renderedBody)) !== null) {
+    if (!KATEX_CONTAINER_CLASS_RE.test(match[0])) {
+      continue;
+    }
+    const { block, endIndex } = extractKatexSpanBlock(
+      renderedBody,
+      match.index
+    );
+    if (
+      KATEX_MATHML_ERROR_COLOR_RE.test(block) ||
+      KATEX_SPAN_ERROR_COLOR_RE.test(block)
+    ) {
+      return true;
+    }
+    SPAN_OPEN_RE.lastIndex = endIndex;
+  }
+
+  MATH_BLOCK_RE.lastIndex = 0;
+  while ((match = MATH_BLOCK_RE.exec(renderedBody)) !== null) {
+    if (KATEX_MATHML_ERROR_COLOR_RE.test(match[0])) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function isInternalRef(rawValue, siteOrigin) {
   if (!rawValue || rawValue.startsWith("#") || rawValue.startsWith("//")) {
     return false;
@@ -630,11 +701,7 @@ export async function verifyDist({
     }
 
     const renderedBody = stripCodeBlocks(stripNonRenderedContent(content));
-    if (
-      /class\s*=\s*(?:"[^"]*\bkatex-error\b[^"]*"|'[^']*\bkatex-error\b[^']*')/i.test(
-        renderedBody
-      )
-    ) {
+    if (hasKatexRenderError(renderedBody)) {
       katexErrorPages += 1;
       errors.push(`KaTeX render error detected in page: ${htmlFile.relPath}`);
     }

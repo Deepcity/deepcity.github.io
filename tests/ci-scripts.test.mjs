@@ -3,12 +3,19 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { verifyDist } from "../scripts/verify-dist.mjs";
+import katex from "katex";
+import rehypeKatex from "rehype-katex";
+import { hasKatexRenderError, verifyDist } from "../scripts/verify-dist.mjs";
 import {
   buildCiSummaryMarkdown,
   PR_COMMENT_MARKER,
 } from "../scripts/ci-summary.mjs";
 import { evaluateResults } from "../scripts/ci-gate.mjs";
+import {
+  createKatexPifontOptions,
+  DING_MAP,
+  resolveDingGlyph,
+} from "../src/utils/rehype/katex-pifont.mjs";
 
 async function createMinimalValidDist(rootDir) {
   const files = {
@@ -490,4 +497,280 @@ test("evaluateResults passes when all checks succeed and lists non-success check
 
   assert.equal(evaluateResults({}).length, 1);
   assert.equal(evaluateResults(null).length, 1);
+});
+
+function escapeHtmlAttr(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeHtmlText(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function serializeHast(node) {
+  if (!node) return "";
+  if (node.type === "text") {
+    return escapeHtmlText(node.value ?? "");
+  }
+  if (node.type === "root") {
+    return (node.children ?? []).map(serializeHast).join("");
+  }
+  if (node.type === "element") {
+    const attrs = Object.entries(node.properties ?? {})
+      .filter(
+        ([, value]) => value !== undefined && value !== null && value !== false
+      )
+      .map(([key, value]) => {
+        const attrName =
+          key === "className"
+            ? "class"
+            : key.replace(/[A-Z]/g, ch => `-${ch.toLowerCase()}`);
+        const attrVal = Array.isArray(value) ? value.join(" ") : String(value);
+        return ` ${attrName}="${escapeHtmlAttr(attrVal)}"`;
+      })
+      .join("");
+    const inner = (node.children ?? []).map(serializeHast).join("");
+    return `<${node.tagName}${attrs}>${inner}</${node.tagName}>`;
+  }
+  return "";
+}
+
+function renderMathWithRehypeKatex(
+  tex,
+  { displayMode = false, options = createKatexPifontOptions() } = {}
+) {
+  const tree = {
+    type: "root",
+    children: [
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          {
+            type: "element",
+            tagName: "span",
+            properties: {
+              className: [displayMode ? "math-display" : "math-inline"],
+            },
+            children: [{ type: "text", value: tex }],
+          },
+        ],
+      },
+    ],
+  };
+  const messages = [];
+  const transform = rehypeKatex(options);
+  transform(tree, {
+    message(reason, meta) {
+      messages.push({ reason, meta });
+    },
+  });
+  return { html: serializeHast(tree), messages };
+}
+
+test("katex-pifont renders all 46 DING_MAP codes cleanly via KaTeX and rehype-katex", () => {
+  const entries = Object.entries(DING_MAP);
+  assert.equal(entries.length, 46);
+  assert.equal(resolveDingGlyph("51"), "✓");
+  assert.equal(resolveDingGlyph(" 182 "), "❶");
+  assert.equal(resolveDingGlyph(211), "➓");
+  assert.equal(resolveDingGlyph("999"), null);
+  assert.equal(resolveDingGlyph("abc"), null);
+  assert.equal(resolveDingGlyph(""), null);
+  assert.equal(resolveDingGlyph("toString"), null);
+  assert.equal(resolveDingGlyph(null), null);
+
+  const options = createKatexPifontOptions();
+
+  for (const [code, glyph] of entries) {
+    const tex = `\\ding{${code}}`;
+    const katexHtml = katex.renderToString(tex, options);
+    assert.ok(
+      katexHtml.includes(glyph),
+      `KaTeX output missing glyph for ${code}`
+    );
+    assert.equal(
+      katexHtml.includes("katex-error") || /#cc0000/i.test(katexHtml),
+      false,
+      `Unexpected error output for ${tex}`
+    );
+    assert.equal(
+      options.strict(
+        "unknownSymbol",
+        `Unrecognized Unicode character "${glyph}"`
+      ),
+      "ignore"
+    );
+
+    const { html, messages } = renderMathWithRehypeKatex(tex, { options });
+    assert.equal(
+      messages.length,
+      0,
+      `Unexpected rehype-katex message for ${tex}`
+    );
+    assert.ok(html.includes(glyph));
+    assert.equal(hasKatexRenderError(html), false);
+  }
+
+  // Real strict warnings outside the pifont glyph set must remain active.
+  assert.equal(
+    options.strict("unknownSymbol", 'Unrecognized Unicode character "😀"'),
+    "warn"
+  );
+  assert.equal(options.strict("newLineInDisplayMode", "newline"), "warn");
+
+  // Whitespace, inline, display, subscript, and MathML <annotation> preservation.
+  const whitespace = renderMathWithRehypeKatex("\\ding{ 182 }");
+  assert.equal(whitespace.messages.length, 0);
+  assert.ok(whitespace.html.includes("❶"));
+  assert.ok(
+    whitespace.html.includes(
+      '<annotation encoding="application/x-tex">\\ding{ 182 }</annotation>'
+    )
+  );
+  assert.equal(hasKatexRenderError(whitespace.html), false);
+
+  const inline182 = renderMathWithRehypeKatex("\\ding{182}");
+  assert.equal(inline182.messages.length, 0);
+  assert.ok(
+    inline182.html.includes(
+      '<annotation encoding="application/x-tex">\\ding{182}</annotation>'
+    )
+  );
+  assert.match(inline182.html, /class="strut" style="height:0\.[4-9]/);
+
+  const display182 = renderMathWithRehypeKatex("\\ding{182}", {
+    displayMode: true,
+  });
+  assert.equal(display182.messages.length, 0);
+  assert.ok(display182.html.includes("katex-display"));
+  assert.ok(display182.html.includes("❶"));
+  assert.equal(hasKatexRenderError(display182.html), false);
+
+  const subscript = renderMathWithRehypeKatex("x_{\\ding{172}}");
+  assert.equal(subscript.messages.length, 0);
+  assert.ok(subscript.html.includes("①"));
+  assert.ok(
+    subscript.html.includes(
+      '<annotation encoding="application/x-tex">x_{\\ding{172}}</annotation>'
+    )
+  );
+  assert.equal(hasKatexRenderError(subscript.html), false);
+});
+
+test("katex-pifont rejects invalid \\ding codes cleanly without infinite recursion", () => {
+  const options = createKatexPifontOptions();
+
+  for (const [tex, expectedLabel] of [
+    ["\\ding{999}", "999"],
+    ["\\ding{abc}", "abc"],
+    ["\\ding{}", "(empty)"],
+  ]) {
+    assert.throws(
+      () => katex.renderToString(tex, options),
+      error => {
+        assert.match(
+          error.message,
+          new RegExp(
+            `Unknown \\\\ding code: ${expectedLabel.replace(/[()]/g, "\\$&")}`
+          )
+        );
+        assert.equal(/Too many expansions/i.test(error.message), false);
+        return true;
+      }
+    );
+
+    const { html, messages } = renderMathWithRehypeKatex(tex, { options });
+    assert.equal(messages.length, 1);
+    assert.ok(html.includes("katex-error") || /#cc0000/i.test(html));
+    assert.equal(hasKatexRenderError(html), true);
+  }
+});
+
+test("verifyDist flags both katex-error and rehype-katex silent #cc0000 fallback while allowing valid \\ding and non-KaTeX #cc0000", async () => {
+  const tmpDir = await fs.mkdtemp(
+    path.join(os.tmpdir(), "verify-dist-katex-fallback-")
+  );
+  try {
+    await createMinimalValidDist(tmpDir);
+
+    // 1. Valid \ding{182} + normal non-KaTeX #cc0000 prose/span/code must PASS.
+    const validDing = renderMathWithRehypeKatex("\\ding{182}").html;
+    await fs.writeFile(
+      path.join(tmpDir, "posts/hello-world/index.html"),
+      `<!doctype html><html><head><title>Valid Ding</title></head><body>${validDing}<p>Error color is #cc0000 and <span style="color:#cc0000">red prose</span></p><pre><code>&lt;span class="katex"&gt;&lt;span style="color:#cc0000;"&gt;\\bad&lt;/span&gt;&lt;/span&gt;</code></pre></body></html>`,
+      "utf8"
+    );
+    const passReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+    assert.equal(passReport.ok, true, passReport.errors.join("\n"));
+    assert.equal(passReport.stats.katex_error_pages, 0);
+
+    // 2. rehype-katex silent fallback (#cc0000 without katex-error) must FAIL.
+    const silentFallback = renderMathWithRehypeKatex(
+      "\\undefinedcmd{182}"
+    ).html;
+    assert.equal(silentFallback.includes("katex-error"), false);
+    assert.ok(silentFallback.includes("#cc0000"));
+    await fs.writeFile(
+      path.join(tmpDir, "posts/hello-world/index.html"),
+      `<!doctype html><html><head><title>Silent KaTeX Error</title></head><body>${silentFallback}</body></html>`,
+      "utf8"
+    );
+    const silentFailReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+    assert.equal(silentFailReport.ok, false);
+    assert.equal(silentFailReport.stats.katex_error_pages, 1);
+    assert.ok(
+      silentFailReport.errors.some(err => err.includes("KaTeX render error"))
+    );
+
+    // 3. Invalid \ding{999} via rehype-katex (class="katex-error") must FAIL.
+    const badDing = renderMathWithRehypeKatex("\\ding{999}").html;
+    await fs.writeFile(
+      path.join(tmpDir, "posts/hello-world/index.html"),
+      `<!doctype html><html><head><title>Bad Ding</title></head><body>${badDing}</body></html>`,
+      "utf8"
+    );
+    const badDingReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+    assert.equal(badDingReport.ok, false);
+    assert.equal(badDingReport.stats.katex_error_pages, 1);
+
+    // 4. HTML-only .katex error span and MathML-only error attribute are also caught.
+    assert.equal(
+      hasKatexRenderError(
+        '<span class="katex"><span class="katex-html"><span class="mord text" style="color: #cc0000;">\\bad</span></span></span>'
+      ),
+      true
+    );
+    assert.equal(
+      hasKatexRenderError(
+        '<math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathcolor="#cc0000"><mtext>\\bad</mtext></mstyle></math>'
+      ),
+      true
+    );
+    assert.equal(
+      hasKatexRenderError(
+        '<span class="katex"><span class="katex-html"><span class="mord">x</span></span></span><span style="color:#cc0000">outside katex</span>'
+      ),
+      false
+    );
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
 });

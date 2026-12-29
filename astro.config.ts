@@ -10,6 +10,7 @@ import remarkGfm from "remark-gfm";
 import rehypeAlerts from "./src/utils/rehype/rehype-alerts.mjs";
 import rehypeImageAttributes from "./src/utils/rehype/rehype-image-attributes.mjs";
 import rehypeTableWrapper from "./src/utils/rehype/rehype-table-wrapper.mjs";
+import { createKatexPifontOptions } from "./src/utils/rehype/katex-pifont.mjs";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
@@ -58,7 +59,7 @@ export default defineConfig({
       [remarkCollapse, { test: "Table of contents" }],
     ],
     rehypePlugins: [
-      rehypeKatex,
+      [rehypeKatex, createKatexPifontOptions()],
       rehypeAlerts,
       rehypeImageAttributes,
       rehypeTableWrapper,
