@@ -67,7 +67,7 @@ if (typeof initOgImage === "string") {
 
 // Use dynamic OG image if enabled and no remote|local ogImage
 if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${getLocalizedPostPath(locale, post.slug)}/index.png`;
+  ogImageUrl = `${getLocalizedPostPath(locale, post.slug)}index.png`;
 }
 
 // Resolve OG image URL (or fallback to localized site og.png)

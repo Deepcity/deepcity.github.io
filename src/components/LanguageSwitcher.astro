@@ -35,7 +35,7 @@ const targetHref = alternateHref ?? fallbackTargetHref;
 
 const currentHref = isNotFoundPage
   ? getLocalePath(locale, "/")
-  : Astro.url.pathname;
+  : getLocalePath(locale, Astro.url.pathname);
 
 const zhHref = locale === "zh" ? currentHref : targetHref;
 const enHref = locale === "en" ? currentHref : targetHref;

@@ -1856,17 +1856,17 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
     assert.equal(defaultLoaded.related_posts[0].route_path, "/posts/post-1");
     assert.equal(defaultLoaded.related_posts[0].relation, "前置阅读");
 
-    // locale="zh" prefixes routes with /zh and keeps Chinese fields.
+    // locale="zh" prefixes routes with /zh, normalizes trailing slashes, and keeps Chinese fields.
     const zhLoaded = await loadAgentSidecar(blogFilePath, "zh");
-    assert.equal(zhLoaded.route_path, `/zh/posts/${postId}`);
+    assert.equal(zhLoaded.route_path, `/zh/posts/${postId}/`);
     assert.equal(zhLoaded.key_takeaway, "中文核心洞见。");
-    assert.equal(zhLoaded.related_posts[0].route_path, "/zh/posts/post-1");
+    assert.equal(zhLoaded.related_posts[0].route_path, "/zh/posts/post-1/");
     assert.equal(zhLoaded.related_posts[0].relation, "前置阅读");
 
-    // locale="en" projects i18n.en, translates relation labels, prefixes /en,
+    // locale="en" projects i18n.en, translates relation labels, prefixes /en with trailing slash,
     // and resolves blog-en paths to the canonical sidecar.
     const enLoaded = await loadPostAgentSidecar(blogEnFilePath, "en");
-    assert.equal(enLoaded.route_path, `/en/posts/${postId}`);
+    assert.equal(enLoaded.route_path, `/en/posts/${postId}/`);
     assert.equal(enLoaded.key_takeaway, "English key takeaway.");
     assert.equal(enLoaded.research_context, "English research context.");
     assert.deepEqual(enLoaded.discussion_prompts, [
@@ -1877,10 +1877,10 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
     assert.deepEqual(
       enLoaded.related_posts.map(item => [item.route_path, item.relation]),
       [
-        ["/en/posts/post-1", "Prerequisite"],
-        ["/en/posts/post-2", "Follow-up"],
-        ["/en/posts/post-3", "Related Topic"],
-        ["/en/posts/post-4", "Related"],
+        ["/en/posts/post-1/", "Prerequisite"],
+        ["/en/posts/post-2/", "Follow-up"],
+        ["/en/posts/post-3/", "Related Topic"],
+        ["/en/posts/post-4/", "Related"],
       ]
     );
   } finally {
@@ -1956,7 +1956,7 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
   assert.equal(zhHome.title, "研究导览");
   assert.deepEqual(
     zhHome.recommended_paths.map(item => item.href),
-    ["/zh/posts/mlsys26-charon", "/zh/posts/", "/zh/about/"]
+    ["/zh/posts/mlsys26-charon/", "/zh/posts/", "/zh/about/"]
   );
 
   const enHome = localizeHomeSidecar(fixtureHome, "en");
@@ -1971,14 +1971,16 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
   assert.deepEqual(enHome.highlights, ["English highlight."]);
   assert.deepEqual(
     enHome.recommended_paths.map(item => item.href),
-    ["/en/posts/mlsys26-charon", "/en/posts/", "/en/about/"]
+    ["/en/posts/mlsys26-charon/", "/en/posts/", "/en/about/"]
   );
 
   const loadedEnHome = await loadHomeAgentSidecar("en");
   if (loadedEnHome) {
     assert.equal(loadedEnHome.route_path, "/en/");
     assert.ok(
-      loadedEnHome.recommended_paths.every(item => item.href.startsWith("/en/"))
+      loadedEnHome.recommended_paths.every(
+        item => item.href.startsWith("/en/") && item.href.endsWith("/")
+      )
     );
   }
 });

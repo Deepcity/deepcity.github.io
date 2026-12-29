@@ -26,6 +26,26 @@ export function stripLocalePrefix(pathname: string): string {
   return normalized;
 }
 
+const STATIC_FILE_EXTENSION_RE =
+  /\.(?:html|xml|txt|json|png|jpe?g|webp|gif|svg|ico|css|js|mjs|cjs|pdf|woff2?|ttf|otf|webmanifest)$/i;
+
+function ensureTrailingSlash(pathname: string): string {
+  if (!pathname || pathname === "/") {
+    return "/";
+  }
+  const match = pathname.match(/^([^?#]*)(.*)$/);
+  const basePath = match?.[1] ?? pathname;
+  const suffix = match?.[2] ?? "";
+  if (
+    !basePath ||
+    basePath.endsWith("/") ||
+    STATIC_FILE_EXTENSION_RE.test(basePath)
+  ) {
+    return `${basePath}${suffix}`;
+  }
+  return `${basePath}/${suffix}`;
+}
+
 export function getLocalePath(locale: Locale, path = "/"): string {
   const trimmed = path.trim();
   if (!trimmed || trimmed === "/") {
@@ -36,12 +56,12 @@ export function getLocalePath(locale: Locale, path = "/"): string {
   if (stripped === "/") {
     return `/${locale}/`;
   }
-  return `/${locale}${stripped}`;
+  return ensureTrailingSlash(`/${locale}${stripped}`);
 }
 
 export function getLocalizedPostPath(locale: Locale, slug: string): string {
   const cleanSlug = slug.replace(/^\/+|\/+$/g, "");
-  return `/${locale}/posts/${cleanSlug}`;
+  return `/${locale}/posts/${cleanSlug}/`;
 }
 
 export function getAlternateLocalePath(

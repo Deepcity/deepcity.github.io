@@ -16,7 +16,11 @@ const rawTargetPath =
     : targetPath.startsWith("/")
       ? targetPath
       : `/${targetPath}`;
-const normalizedTargetPath = stripLocalePrefix(rawTargetPath);
+const strippedTargetPath = stripLocalePrefix(rawTargetPath);
+const normalizedTargetPath =
+  strippedTargetPath === "/" || strippedTargetPath.endsWith("/")
+    ? strippedTargetPath
+    : `${strippedTargetPath}/`;
 
 const zhPath = getLocalePath("zh", normalizedTargetPath);
 const enPath = getLocalePath("en", normalizedTargetPath);

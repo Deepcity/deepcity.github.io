@@ -21,6 +21,7 @@ import { SITE } from "./src/config";
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
+  trailingSlash: "always",
   i18n: {
     locales: ["zh", "en"],
     defaultLocale: "zh",

@@ -55,6 +55,23 @@ function stripExistingLocalePrefix(value: string): string {
   return stripped === "" ? "/" : stripped;
 }
 
+const STATIC_FILE_EXTENSION_RE =
+  /\.(?:html|xml|txt|json|png|jpe?g|webp|gif|svg|ico|css|js|mjs|cjs|pdf|woff2?|ttf|otf|webmanifest)$/i;
+
+function ensureTrailingSlash(pathname: string): string {
+  const match = pathname.match(/^([^?#]*)(.*)$/u);
+  const basePath = match?.[1] ?? pathname;
+  const suffix = match?.[2] ?? "";
+  if (
+    !basePath ||
+    basePath.endsWith("/") ||
+    STATIC_FILE_EXTENSION_RE.test(basePath)
+  ) {
+    return `${basePath}${suffix}`;
+  }
+  return `${basePath}/${suffix}`;
+}
+
 function localizeInternalHref<T>(value: T, locale?: SidecarLocale): T {
   if (typeof value !== "string") {
     return value;
@@ -74,15 +91,7 @@ function localizeInternalHref<T>(value: T, locale?: SidecarLocale): T {
     return `/${locale}/` as T;
   }
 
-  if (basePath === "/about" || basePath === "/about/") {
-    return `/${locale}/about/` as T;
-  }
-
-  if (basePath === "/posts" || basePath === "/posts/") {
-    return `/${locale}/posts/` as T;
-  }
-
-  return `/${locale}${basePath}` as T;
+  return ensureTrailingSlash(`/${locale}${basePath}`) as T;
 }
 
 function translateRelationLabel(

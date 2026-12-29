@@ -102,7 +102,7 @@ const isActive = (path: string) => {
       >
         <li class="col-span-2">
           <a
-            href={getLocalePath(locale, "/posts")}
+            href={getLocalePath(locale, "/posts/")}
             class:list={[
               "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
               { "active-nav": isActive("/posts") },
@@ -113,7 +113,7 @@ const isActive = (path: string) => {
         </li>
         <li class="col-span-2">
           <a
-            href={getLocalePath(locale, "/tags")}
+            href={getLocalePath(locale, "/tags/")}
             class:list={[
               "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
               { "active-nav": isActive("/tags") },
@@ -124,7 +124,7 @@ const isActive = (path: string) => {
         </li>
         <li class="col-span-2">
           <a
-            href={getLocalePath(locale, "/about")}
+            href={getLocalePath(locale, "/about/")}
             class:list={[
               "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
               { "active-nav": isActive("/about") },
@@ -137,7 +137,7 @@ const isActive = (path: string) => {
           SITE.showArchives && (
             <li class="col-span-2 sm:flex sm:items-center sm:justify-center">
               <LinkButton
-                href={getLocalePath(locale, "/archives")}
+                href={getLocalePath(locale, "/archives/")}
                 class:list={[
                   "focus-outline flex w-full items-center justify-center px-4 py-3 font-medium transition-colors sm:size-8 sm:rounded-md sm:p-0 sm:hover:bg-muted/50",
                   {
@@ -155,7 +155,7 @@ const isActive = (path: string) => {
         }
         <li class="col-span-1 flex items-center justify-center">
           <LinkButton
-            href={getLocalePath(locale, "/search")}
+            href={getLocalePath(locale, "/search/")}
             class:list={[
               "focus-outline flex size-12 items-center justify-center p-3 transition-colors sm:size-8 sm:rounded-md sm:p-0 sm:hover:bg-muted/50",
               { "[&>svg]:stroke-accent": isActive("/search") },
