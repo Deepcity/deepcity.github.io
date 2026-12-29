@@ -8,7 +8,6 @@ import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
 import BackButton from "@/components/BackButton.astro";
-import BackToTopButton from "@/components/BackToTopButton.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import AgentPanel from "@/components/AgentPanel.astro";
 import ImageLightbox from "@/components/ImageLightbox.astro";
@@ -222,8 +221,6 @@ const nextPost =
         }
       </ul>
 
-      <BackToTopButton locale={locale} />
-
       <ShareLinks locale={locale} />
 
       <hr class="my-6 border-dashed" />
@@ -270,7 +267,7 @@ const nextPost =
     <aside
       data-pagefind-ignore
       class:list={[
-        "app-layout no-scrollbar space-y-5 pb-12 min-[1340px]:sticky min-[1340px]:top-6 min-[1340px]:col-start-3 min-[1340px]:mx-0 min-[1340px]:flex min-[1340px]:max-h-[calc(100svh-3rem)] min-[1340px]:w-full min-[1340px]:max-w-[21rem] min-[1340px]:flex-col min-[1340px]:gap-4 min-[1340px]:space-y-0 min-[1340px]:overflow-y-auto min-[1340px]:px-4 min-[1340px]:pb-6 min-[1440px]:px-6",
+        "app-layout no-scrollbar space-y-5 pb-12 min-[1340px]:sticky min-[1340px]:top-6 min-[1340px]:col-start-3 min-[1340px]:mx-0 min-[1340px]:flex min-[1340px]:max-h-[calc(100svh-6rem)] min-[1340px]:w-full min-[1340px]:max-w-[21rem] min-[1340px]:flex-col min-[1340px]:gap-4 min-[1340px]:space-y-0 min-[1340px]:overflow-y-auto min-[1340px]:px-4 min-[1340px]:pb-2 min-[1440px]:px-6",
         { "min-[1340px]:mt-8": !SITE.showBackButton },
       ]}
       aria-label={t.posts.asideAriaLabel}

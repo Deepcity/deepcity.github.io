@@ -1,8 +1,23 @@
 import { visit } from "unist-util-visit";
 
+function isHiddenMathNode(node) {
+  if (node.type !== "element") return false;
+  if (node.tagName === "math") return true;
+  const className = node.properties?.className;
+  if (Array.isArray(className)) {
+    return className.includes("katex-mathml");
+  }
+  if (typeof className === "string") {
+    return className.split(/\s+/).includes("katex-mathml");
+  }
+  return false;
+}
+
 function extractText(node) {
-  if (!node) return "";
-  if (node.type === "text") return node.value ?? "";
+  if (!node || isHiddenMathNode(node)) return "";
+  if (node.type === "text") {
+    return (node.value ?? "").replace(/\u200b/g, "");
+  }
   if (Array.isArray(node.children)) {
     return node.children.map(extractText).join("");
   }

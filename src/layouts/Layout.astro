@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
+import BackToTopButton from "@/components/BackToTopButton.astro";
 import { SITE } from "@/config";
 import { LOCALE_META, getOtherLocale, type Locale } from "@/i18n/config";
 import {
@@ -23,6 +24,7 @@ type Props = {
   scrollSmooth?: boolean;
   locale?: Locale;
   omitHreflang?: boolean;
+  showBackToTop?: boolean;
 };
 
 const locale = Astro.props.locale ?? getLocaleFromPathname(Astro.url.pathname);
@@ -41,6 +43,7 @@ const {
   modDatetime,
   scrollSmooth = false,
   omitHreflang = false,
+  showBackToTop = true,
 } = Astro.props;
 
 const siteBase = Astro.site ?? Astro.url;
@@ -210,6 +213,7 @@ const structuredData = {
   </head>
   <body>
     <slot />
+    {showBackToTop && <BackToTopButton locale={locale} />}
 
     <!-- Load full theme logic -->
     <script src="../scripts/theme.ts"></script>

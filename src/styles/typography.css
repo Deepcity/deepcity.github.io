@@ -32,10 +32,6 @@
       @apply wrap-break-word text-foreground decoration-dashed underline-offset-4 hover:text-accent focus-visible:no-underline;
     }
 
-    ul {
-      @apply overflow-x-clip;
-    }
-
     li {
       @apply marker:text-accent;
     }
@@ -168,6 +164,16 @@
         text-align: left;
         vertical-align: top;
         overflow-wrap: break-word;
+      }
+
+      th[align="center"],
+      td[align="center"] {
+        text-align: center;
+      }
+
+      th[align="right"],
+      td[align="right"] {
+        text-align: right;
       }
 
       th {
@@ -390,43 +396,6 @@
       word-break: normal;
     }
 
-    .katex-display {
-      max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding-block: 0.2rem;
-    }
-
-    .katex-display > .katex {
-      display: inline-block;
-      min-width: max-content;
-      white-space: nowrap;
-    }
-
-    .katex {
-      color: var(--math-foreground);
-      font-family: KaTeX_SansSerif, var(--font-app), sans-serif;
-      opacity: 1;
-    }
-
-    .katex .mathnormal,
-    .katex .mathit,
-    .katex .mathrm,
-    .katex .mathbf,
-    .katex .text,
-    .katex .textrm {
-      font-family: KaTeX_SansSerif, var(--font-app), sans-serif;
-    }
-
-    .katex .mathnormal,
-    .katex .mathit {
-      font-style: italic;
-    }
-
-    .katex svg path {
-      fill: currentColor;
-    }
-
     details {
       @apply inline-block cursor-pointer text-foreground select-none [&_p]:hidden [&_ul]:my-0!;
     }
@@ -465,4 +434,47 @@
       @apply rounded-sm border border-border px-0.5 py-px;
     }
   }
+}
+
+/* ===== Unlayered KaTeX overrides (must stay outside @layer base to beat unlayered katex.min.css) ===== */
+.app-prose .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2rem;
+}
+
+.app-prose .katex-display > .katex {
+  display: inline-block;
+  min-width: max-content;
+  white-space: nowrap;
+  font-size: 1.15em;
+}
+
+.app-prose .katex {
+  color: var(--math-foreground);
+  opacity: 1;
+}
+
+.app-prose .katex * {
+  border-color: currentColor;
+}
+
+.app-prose :not(.katex-display) > .katex {
+  font-size: 1.06em;
+  padding-inline: 0.1em;
+}
+
+.app-prose a .katex {
+  color: inherit;
+}
+
+.app-prose .katex .text,
+.app-prose .katex .textrm,
+.app-prose .katex .mord.cjk_fallback {
+  font-family: var(--font-app);
+}
+
+.app-prose .katex svg path {
+  fill: currentColor;
 }
