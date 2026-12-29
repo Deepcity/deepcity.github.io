@@ -306,6 +306,7 @@ pre.md-fences.ap-code-live[data-ap-code-copy-only="true"] > .ap-code-copy {
 }
 
 /* Live-Typora Non-Destructive Collapsed Code Block */
+#write pre.md-fences.ap-code-live.ap-code-collapsed,
 pre.md-fences.ap-code-live.ap-code-collapsed {
   padding: 0 !important;
   border: 0 !important;
@@ -313,11 +314,14 @@ pre.md-fences.ap-code-live.ap-code-collapsed {
   box-shadow: none !important;
 }
 
+#write pre.md-fences.ap-code-live.ap-code-collapsed > :not(.ap-code-chrome),
 pre.md-fences.ap-code-live.ap-code-collapsed > :not(.ap-code-chrome) {
   display: none !important;
 }
 
 /* Collapsed 1-Row Bar (Shared by Export & Live Modes) */
+#write .ap-code-wrapper.ap-code-collapsed > .ap-code-chrome,
+#write pre.md-fences.ap-code-live.ap-code-collapsed > .ap-code-chrome,
 .ap-code-wrapper.ap-code-collapsed > .ap-code-chrome,
 pre.md-fences.ap-code-live.ap-code-collapsed > .ap-code-chrome {
   position: relative;
@@ -630,14 +634,21 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
     padding 180ms ease;
 }
 
+#write .ap-quote-block.ap-quote-live,
 .ap-quote-block.ap-quote-live {
   display: block;
 }
 
+#write .ap-quote-block.ap-quote-live > .ap-quote-toggle + * {
+  margin-top: 0;
+}
+
+#write .ap-quote-block.ap-quote-live.ap-quote-collapsed,
 .ap-quote-block.ap-quote-live.ap-quote-collapsed {
   display: grid;
 }
 
+#write .ap-quote-block > .ap-quote-bar,
 .ap-quote-block > .ap-quote-bar {
   display: none;
   align-items: center;
@@ -651,12 +662,16 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
   line-height: 1.4;
 }
 
+#write
+  .ap-quote-block[data-ap-quote-kind="alert"]:not(.ap-quote-live)
+  > .ap-quote-bar,
 .ap-quote-block[data-ap-quote-kind="alert"]:not(.ap-quote-live)
   > .ap-quote-bar {
   display: flex;
   margin-bottom: 0.5rem;
 }
 
+#write .ap-quote-block.ap-quote-collapsed > .ap-quote-bar,
 .ap-quote-block.ap-quote-collapsed > .ap-quote-bar {
   display: flex;
   margin-bottom: 0;
@@ -730,6 +745,7 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
   margin-bottom: 0.5rem;
 }
 
+#write .ap-quote-block.ap-quote-collapsed > .ap-quote-toggle,
 .ap-quote-block.ap-quote-collapsed > .ap-quote-toggle {
   position: static;
   grid-column: 2;
@@ -753,7 +769,8 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
           .ap-code-copy-only-wrapper,
           pre.md-fences.ap-code-live,
           .ap-table-wrapper,
-          figure.md-table-fig
+          figure.md-table-fig,
+          .md-image.ap-image-live-host
         ):hover
       )
     )
@@ -766,7 +783,8 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
           .ap-code-copy-only-wrapper,
           pre.md-fences.ap-code-live,
           .ap-table-wrapper,
-          figure.md-table-fig
+          figure.md-table-fig,
+          .md-image.ap-image-live-host
         ):focus-within
       )
     )
@@ -851,6 +869,9 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
 }
 
 /* Live-Typora Non-Destructive Collapsed Quote/Alert */
+#write
+  .ap-quote-block.ap-quote-live.ap-quote-collapsed
+  > :not(.ap-quote-bar):not(.ap-quote-toggle),
 .ap-quote-block.ap-quote-live.ap-quote-collapsed
   > :not(.ap-quote-bar):not(.ap-quote-toggle) {
   display: none !important;
@@ -936,27 +957,165 @@ body.typora-export #write [data-no-zoom] img {
 }
 
 /* Live-Typora Hover Zoom Pill (avoids fighting native image syntax editing) */
-.md-image.ap-image-live-host {
+#write
+  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ),
+#write
+  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ) {
   position: relative;
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin-block: 2em;
+  line-height: 0;
+  text-align: center;
 }
 
-.md-image.ap-image-live-host > .ap-image-zoom-btn {
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ),
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ) {
+  margin-block: 1.25em;
+}
+
+#write
+  :is(
+    blockquote,
+    .md-alert,
+    .markdown-alert,
+    [data-ap-alert],
+    .ap-quote-body-inner
+  )
+  > p:last-child
+  > .md-image.ap-image-live-host:last-child:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ),
+#write
+  :is(
+    blockquote,
+    .md-alert,
+    .markdown-alert,
+    [data-ap-alert],
+    .ap-quote-body-inner
+  )
+  > p:last-child
+  > .md-image:has(> .ap-image-zoom-btn):last-child:not(.md-expand):not(
+    .md-focus
+  ):not(.md-img-error) {
+  margin-bottom: 0;
+}
+
+#write
+  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
+    :has(> .ap-table-wrapper)
+  ):not(:has(> .table-wrapper))
+  > .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ),
+#write
+  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
+    :has(> .ap-table-wrapper)
+  ):not(:has(> .table-wrapper))
+  > .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  ) {
+  margin-block: 0;
+}
+
+#write
+  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
+  img,
+#write
+  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  img {
+  margin-block: 0;
+  margin-inline: auto;
+}
+
+#write
+  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
+  img[src$="#left"],
+#write
+  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  img[src$="#left"] {
+  margin-inline: 0 auto;
+}
+
+#write
+  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
+  img[src$="#right"],
+#write
+  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  img[src$="#right"] {
+  margin-inline: auto 0;
+}
+
+#write .md-image > .ap-image-zoom-btn {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  top: var(--ap-img-zoom-top, 0.5rem);
+  inset-inline-end: var(--ap-img-zoom-end, 0.5rem);
   z-index: 4;
   opacity: 0;
   pointer-events: none;
 }
 
-.md-image.ap-image-live-host:hover:not(.md-focus) > .ap-image-zoom-btn,
-.md-image.ap-image-live-host:focus-within:not(.md-focus) > .ap-image-zoom-btn {
+#write
+  .md-image.ap-image-live-host:hover:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  > .ap-image-zoom-btn,
+#write
+  .md-image.ap-image-live-host:focus-within:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  > .ap-image-zoom-btn,
+#write
+  .md-image:has(> .ap-image-zoom-btn):hover:not(.md-expand):not(.md-focus):not(
+    .md-img-error
+  )
+  > .ap-image-zoom-btn,
+#write
+  .md-image:has(> .ap-image-zoom-btn):focus-within:not(.md-expand):not(
+    .md-focus
+  ):not(.md-img-error)
+  > .ap-image-zoom-btn {
   opacity: 1;
   pointer-events: auto;
 }
 
-.md-image.ap-image-live-host.md-focus > .ap-image-zoom-btn {
-  display: none;
+@media (hover: none) {
+  #write
+    .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
+      .md-img-error
+    )
+    > .ap-image-zoom-btn,
+  #write
+    .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
+      .md-img-error
+    )
+    > .ap-image-zoom-btn {
+    opacity: 0.88;
+    pointer-events: auto;
+  }
+}
+
+#write .md-image:is(.md-expand, .md-focus, .md-img-error) > .ap-image-zoom-btn {
+  display: none !important;
 }
 
 #ap-image-lightbox[hidden] {

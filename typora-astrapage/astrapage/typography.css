@@ -812,6 +812,23 @@ content {
   box-shadow: none;
 }
 
+/* Balanced vertical spacing for images inside blockquotes & alerts */
+#write :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert]) img {
+  margin-block: 1.25em;
+}
+
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  > p:last-child
+  > :is(img, .md-image):last-child,
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  > p:last-child
+  > .md-image:last-child
+  img {
+  margin-bottom: 0;
+}
+
 #write
   figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
     :has(> .ap-table-wrapper)

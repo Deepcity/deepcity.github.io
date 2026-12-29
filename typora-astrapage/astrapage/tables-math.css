@@ -847,6 +847,11 @@
   color: inherit;
 }
 
+/* Prevent Dingbat / CJK mtext glyphs (e.g. \ding{182}) from clipping against MathJax SVG viewBox */
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
 #write .md-math-block .md-mathjax-midline {
   background: var(--ap-bg);
   color: var(--ap-fg);

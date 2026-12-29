@@ -11,6 +11,8 @@ const THEME_ROOT = path.resolve(__dirname, "..");
 const MODULES_DIR = path.join(THEME_ROOT, "astrapage");
 const ENHANCE_DIR = path.join(THEME_ROOT, "enhance");
 const ENHANCE_SCRIPT = path.join(ENHANCE_DIR, "astrapage-enhance.js");
+const PIFONT_MAP = path.join(ENHANCE_DIR, "pifont-map.json");
+const PATCH_SCRIPT = path.join(THEME_ROOT, "scripts", "patch-typora.mjs");
 const PLUGIN_ADAPTER_SCRIPT = path.join(
   ENHANCE_DIR,
   "typora-plugin-adapter.js"
@@ -486,6 +488,16 @@ function buildZipEntries(outputs) {
       name: "astrapage/astrapage-enhance.js",
       isDir: false,
       data: readNormalizedFileUtf8(ENHANCE_SCRIPT),
+    },
+    {
+      name: "astrapage/pifont-map.json",
+      isDir: false,
+      data: readNormalizedFileUtf8(PIFONT_MAP),
+    },
+    {
+      name: "astrapage/patch-typora.mjs",
+      isDir: false,
+      data: readNormalizedFileUtf8(PATCH_SCRIPT),
     },
     {
       name: "astrapage/typora-plugin-adapter.js",

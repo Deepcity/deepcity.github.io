@@ -2,7 +2,8 @@
 :root {
   color-scheme: light;
 
-  /* Theme mode marker */
+  /* Theme activation & mode markers */
+  --ap-theme-active: 1;
   --ap-theme-mode: light;
 
   /* Core blog color tokens */
