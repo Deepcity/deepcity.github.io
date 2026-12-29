@@ -271,6 +271,7 @@ function renderDistSection(distReport) {
     `| RSS items / Sitemap URLs | ${stats.rss_items ?? 0} RSS / ${stats.sitemap_urls ?? 0} sitemap |`,
     `| Pagefind indexed pages | ${stats.pagefind_pages ?? 0} |`,
     `| Internal links & assets checked | ${stats.internal_refs_checked ?? 0} (${stats.broken_internal_refs ?? 0} broken${stats.allowlisted_broken_refs ? `, ${stats.allowlisted_broken_refs} legacy allowlisted` : ""}) |`,
+    `| Trailing-slash redirect issues | ${stats.trailing_slash_errors ?? 0} |`,
     `| KaTeX render errors | ${stats.katex_error_pages ?? 0} |`,
     `| Bundle size (\`dist/\`) | ${formatBytes(stats.total_bytes)} (${stats.total_files ?? 0} files) |`,
     "",

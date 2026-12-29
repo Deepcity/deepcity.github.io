@@ -13,7 +13,7 @@ import { evaluateResults } from "../scripts/ci-gate.mjs";
 async function createMinimalValidDist(rootDir) {
   const files = {
     "index.html":
-      '<!doctype html><html><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/og.png"></head><body><a href="/posts/hello-world">Post</a><a href="/tags/%E8%AE%BA%E6%96%87/">Tag</a><a href="zotero://open-pdf/0_TEST">Zotero</a><a href="https://example.com">External</a></body></html>',
+      '<!doctype html><html><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/og.png"></head><body><a href="/posts/hello-world/">Post</a><a href="/tags/%E8%AE%BA%E6%96%87/">Tag</a><a href="zotero://open-pdf/0_TEST">Zotero</a><a href="https://example.com">External</a></body></html>',
     "404.html":
       "<!doctype html><html><head><title>404</title></head><body>Not found</body></html>",
     "og.png": "fake-png",
@@ -66,6 +66,7 @@ test("verifyDist passes on a valid static site including encoded Chinese routes"
     assert.equal(report.stats.sitemap_urls, 1);
     assert.equal(report.stats.pagefind_pages, 1);
     assert.equal(report.stats.broken_internal_refs, 0);
+    assert.equal(report.stats.trailing_slash_errors, 0);
     assert.equal(report.stats.katex_error_pages, 0);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
@@ -84,7 +85,7 @@ async function createMinimalBilingualDist(rootDir) {
     "og.png": "fake-png",
     "robots.txt":
       "User-agent: *\nAllow: /\nSitemap: https://deepcity.github.io/sitemap-index.xml\n",
-    "rss.xml": rss("Blog", "https://deepcity.github.io/zh/posts/hello-world"),
+    "rss.xml": rss("Blog", "https://deepcity.github.io/zh/posts/hello-world/"),
     "sitemap-index.xml":
       '<?xml version="1.0"?><sitemapindex><sitemap><loc>https://deepcity.github.io/sitemap-0.xml</loc></sitemap></sitemapindex>',
     "sitemap-0.xml":
@@ -102,9 +103,9 @@ async function createMinimalBilingualDist(rootDir) {
     "search/index.html":
       '<!doctype html><html><head><title>Redirect</title></head><body><a href="/zh/search/">中文</a><a href="/en/search/">English</a></body></html>',
     "zh/index.html":
-      '<!doctype html><html lang="zh-CN"><head><title>首页</title><meta property="og:image" content="https://deepcity.github.io/zh/og.png"></head><body><a href="/zh/posts/hello-world">文章</a><a href="/zh/about/">关于</a><a href="/zh/rss.xml">RSS</a></body></html>',
+      '<!doctype html><html lang="zh-CN"><head><title>首页</title><meta property="og:image" content="https://deepcity.github.io/zh/og.png"></head><body><a href="/zh/posts/hello-world/">文章</a><a href="/zh/about/">关于</a><a href="/zh/rss.xml">RSS</a></body></html>',
     "en/index.html":
-      '<!doctype html><html lang="en"><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/en/og.png"></head><body><a href="/en/posts/hello-world">Post</a><a href="/en/about/">About</a><a href="/en/rss.xml">RSS</a></body></html>',
+      '<!doctype html><html lang="en"><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/en/og.png"></head><body><a href="/en/posts/hello-world/">Post</a><a href="/en/about/">About</a><a href="/en/rss.xml">RSS</a></body></html>',
     "zh/about/index.html":
       '<!doctype html><html lang="zh-CN"><head><title>关于我</title></head><body></body></html>',
     "en/about/index.html":
@@ -131,11 +132,11 @@ async function createMinimalBilingualDist(rootDir) {
       '<!doctype html><html lang="en"><head><title>Search</title></head><body><script src="/pagefind/pagefind.js"></script></body></html>',
     "zh/rss.xml": rss(
       "Blog",
-      "https://deepcity.github.io/zh/posts/hello-world"
+      "https://deepcity.github.io/zh/posts/hello-world/"
     ),
     "en/rss.xml": rss(
       "Blog (English)",
-      "https://deepcity.github.io/en/posts/hello-world"
+      "https://deepcity.github.io/en/posts/hello-world/"
     ),
     "zh/og.png": "fake-zh-png",
     "en/og.png": "fake-en-png",
@@ -173,6 +174,7 @@ test("verifyDist validates bilingual /zh/ and /en/ builds including localized RS
     assert.equal(passReport.stats.sitemap_urls, 2);
     assert.equal(passReport.stats.pagefind_pages, 2);
     assert.equal(passReport.stats.broken_internal_refs, 0);
+    assert.equal(passReport.stats.trailing_slash_errors, 0);
 
     // Break English RSS, remove en/og.png, and drop English from Pagefind index
     await fs.writeFile(
@@ -235,6 +237,98 @@ test("verifyDist flags broken internal links and rendered KaTeX errors", async (
   }
 });
 
+test("verifyDist flags missing trailing slashes on directory routes in HTML, sitemap, and RSS while allowing files", async () => {
+  const tmpDir = await fs.mkdtemp(
+    path.join(os.tmpdir(), "verify-dist-trailing-slash-")
+  );
+  try {
+    await createMinimalBilingualDist(tmpDir);
+
+    // Inject missing trailing slashes across HTML link/canonical/og:url/refresh, sitemap, and RSS,
+    // alongside valid concrete files and hash/query links that DO keep the trailing slash.
+    await fs.writeFile(
+      path.join(tmpDir, "zh/index.html"),
+      [
+        '<!doctype html><html lang="zh-CN"><head>',
+        "<title>首页</title>",
+        '<link rel="canonical" href="https://deepcity.github.io/zh">',
+        '<meta property="og:url" content="https://deepcity.github.io/zh/about">',
+        '<meta property="og:image" content="https://deepcity.github.io/zh/og.png">',
+        '<meta http-equiv="refresh" content="0;url=/zh/posts">',
+        "</head><body>",
+        '<a href="/zh/posts/hello-world">无尾斜杠文章</a>',
+        '<a href="/zh/posts/hello-world/#section">带尾斜杠锚点</a>',
+        '<a href="/zh/search/?q=astro">带尾斜杠查询</a>',
+        '<a href="/zh/rss.xml">RSS文件</a>',
+        '<a href="/404.html">404文件</a>',
+        "</body></html>",
+      ].join(""),
+      "utf8"
+    );
+    await fs.writeFile(
+      path.join(tmpDir, "sitemap-0.xml"),
+      '<?xml version="1.0"?><urlset><url><loc>https://deepcity.github.io/zh/posts/hello-world</loc></url><url><loc>https://deepcity.github.io/en/</loc></url></urlset>',
+      "utf8"
+    );
+    await fs.writeFile(
+      path.join(tmpDir, "zh/rss.xml"),
+      '<?xml version="1.0"?><rss version="2.0"><channel><title>Blog</title><item><title>Hello</title><link>https://deepcity.github.io/zh/posts/hello-world</link></item></channel></rss>',
+      "utf8"
+    );
+
+    const report = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+
+    assert.equal(report.ok, false);
+    assert.equal(report.stats.broken_internal_refs, 0);
+    assert.equal(report.stats.trailing_slash_errors, 6);
+    assert.ok(
+      report.errors.some(err => err.includes('href="/zh/posts/hello-world"'))
+    );
+    assert.ok(
+      report.errors.some(err =>
+        err.includes('href="https://deepcity.github.io/zh"')
+      )
+    );
+    assert.ok(
+      report.errors.some(err =>
+        err.includes('content="https://deepcity.github.io/zh/about"')
+      )
+    );
+    assert.ok(report.errors.some(err => err.includes('refresh="/zh/posts"')));
+    assert.ok(
+      report.errors.some(err =>
+        err.includes(
+          "sitemap-0.xml: <loc>https://deepcity.github.io/zh/posts/hello-world</loc>"
+        )
+      )
+    );
+    assert.ok(
+      report.errors.some(err =>
+        err.includes(
+          "zh/rss.xml: <link>https://deepcity.github.io/zh/posts/hello-world</link>"
+        )
+      )
+    );
+    // Valid concrete files and properly slashed query/hash URLs must not be flagged.
+    assert.equal(
+      report.errors.some(
+        err =>
+          err.includes("rss.xml>") ||
+          err.includes("/404.html") ||
+          err.includes("/zh/og.png") ||
+          err.includes("#section") ||
+          err.includes("?q=astro")
+      ),
+      false
+    );
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("verifyDist ratchets allowlisted legacy broken links as warnings while blocking new ones", async () => {
   const tmpDir = await fs.mkdtemp(
     path.join(os.tmpdir(), "verify-dist-allowlist-")
@@ -268,6 +362,7 @@ test("verifyDist ratchets allowlisted legacy broken links as warnings while bloc
     });
     assert.equal(passReport.ok, true, passReport.errors.join("\n"));
     assert.equal(passReport.stats.broken_internal_refs, 0);
+    assert.equal(passReport.stats.trailing_slash_errors, 0);
     assert.equal(passReport.stats.allowlisted_broken_refs, 1);
     assert.equal(passReport.warnings.length, 1);
 

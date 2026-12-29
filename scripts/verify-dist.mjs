@@ -227,15 +227,31 @@ function extractInternalRefs(html, siteOrigin) {
     }
   }
 
-  // Check OpenGraph/Twitter image meta tags that point to this site.
+  // Check OpenGraph/Twitter image & URL meta tags and meta refresh targets pointing to this site.
   const metaPattern = /<meta\b([^>]*?)>/gi;
   for (const match of cleaned.matchAll(metaPattern)) {
     const attrs = match[1];
-    const isOgImage =
-      /\b(?:property|name)\s*=\s*(?:"(?:og:image|twitter:image)"|'(?:og:image|twitter:image)')/i.test(
+    const isRefresh = /\bhttp-equiv\s*=\s*(?:"refresh"|'refresh')/i.test(attrs);
+    if (isRefresh) {
+      const contentMatch = attrs.match(
+        /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+      );
+      const rawContent = decodeHtmlEntities(
+        (contentMatch?.[1] ?? contentMatch?.[2] ?? "").trim()
+      );
+      const urlMatch = rawContent.match(/\burl\s*=\s*(['"]?)([^'";]+)\1/i);
+      const refreshUrl = urlMatch?.[2]?.trim();
+      if (refreshUrl) {
+        refs.push({ tag: "meta", attr: "refresh", value: refreshUrl });
+      }
+      continue;
+    }
+
+    const isTrackedMetaUrl =
+      /\b(?:property|name)\s*=\s*(?:"(?:og:image|twitter:image|og:url|twitter:url)"|'(?:og:image|twitter:image|og:url|twitter:url)')/i.test(
         attrs
       );
-    if (!isOgImage) continue;
+    if (!isTrackedMetaUrl) continue;
     const contentMatch = attrs.match(
       /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i
     );
@@ -282,6 +298,47 @@ function resolveInternalPath(rawValue, pageRelPath, siteOrigin) {
   return path.posix.normalize(joined).replace(/^\/+/, "");
 }
 
+function extractRawPathname(rawValue, siteOrigin) {
+  if (
+    rawValue.toLowerCase().startsWith("http://") ||
+    rawValue.toLowerCase().startsWith("https://")
+  ) {
+    const parsed = new URL(rawValue);
+    if (parsed.origin !== siteOrigin) return null;
+    return parsed.pathname;
+  }
+  return rawValue.split("#")[0].split("?")[0];
+}
+
+function isMissingTrailingSlash(
+  rawValue,
+  resolvedRelPath,
+  fileSet,
+  siteOrigin
+) {
+  if (resolvedRelPath === null || resolvedRelPath.startsWith("..")) {
+    return false;
+  }
+
+  const trimmed = resolvedRelPath.replace(/\/+$/, "");
+  if (trimmed === "") {
+    return false;
+  }
+
+  // Only flag routes backed solely by a directory index (<dir>/index.html),
+  // which static hosts like GitHub Pages 301-redirect when requested without "/".
+  if (fileSet.has(trimmed) || !fileSet.has(`${trimmed}/index.html`)) {
+    return false;
+  }
+
+  const rawPathname = extractRawPathname(rawValue, siteOrigin);
+  if (!rawPathname) {
+    return false;
+  }
+
+  return !rawPathname.endsWith("/");
+}
+
 function targetExistsInDist(resolvedRelPath, fileSet) {
   if (resolvedRelPath === null) return true;
   if (resolvedRelPath.startsWith("..")) return false;
@@ -318,16 +375,38 @@ function isPostPage(relPath, isBilingual = false) {
   return slugPart.length > 0 && !/^\d+$/.test(slugPart);
 }
 
-async function validateRssFile(absDistDir, relPath, errors) {
+async function validateRssFile(
+  absDistDir,
+  relPath,
+  fileSet,
+  siteOrigin,
+  errors
+) {
   const rss = await fs.readFile(path.join(absDistDir, relPath), "utf8");
   if (!/<rss\b/i.test(rss) || !/<channel\b/i.test(rss)) {
     errors.push(`${relPath} is missing required <rss>/<channel> elements.`);
   }
-  const items = (rss.match(/<item\b/gi) ?? []).length;
+  const itemBlocks = [...rss.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+  const items = itemBlocks.length;
   if (items === 0) {
     errors.push(`${relPath} contains 0 <item> entries.`);
   }
-  return items;
+
+  let trailingSlashErrors = 0;
+  for (const itemMatch of itemBlocks) {
+    const linkMatch = itemMatch[1].match(/<link>([^<]+)<\/link>/i);
+    const link = linkMatch ? decodeHtmlEntities(linkMatch[1].trim()) : "";
+    if (!link || !isInternalRef(link, siteOrigin)) continue;
+    const resolvedLink = resolveInternalPath(link, relPath, siteOrigin);
+    if (isMissingTrailingSlash(link, resolvedLink, fileSet, siteOrigin)) {
+      trailingSlashErrors += 1;
+      errors.push(
+        `Missing trailing slash in ${relPath}: <link>${link}</link> (directory route should end with "/")`
+      );
+    }
+  }
+
+  return { items, trailingSlashErrors };
 }
 
 export async function verifyDist({
@@ -359,6 +438,7 @@ export async function verifyDist({
         internal_refs_checked: 0,
         broken_internal_refs: 0,
         allowlisted_broken_refs: 0,
+        trailing_slash_errors: 0,
         katex_error_pages: 0,
         largest_files: [],
       },
@@ -405,19 +485,36 @@ export async function verifyDist({
 
   // Validate RSS feed(s)
   let rssItems = 0;
+  let trailingSlashErrors = 0;
   if (fileSet.has("rss.xml")) {
-    rssItems = await validateRssFile(absDistDir, "rss.xml", errors);
+    const rssCheck = await validateRssFile(
+      absDistDir,
+      "rss.xml",
+      fileSet,
+      siteOrigin,
+      errors
+    );
+    rssItems = rssCheck.items;
+    trailingSlashErrors += rssCheck.trailingSlashErrors;
   }
   if (isBilingual) {
     for (const localeRss of ["zh/rss.xml", "en/rss.xml"]) {
       if (fileSet.has(localeRss)) {
-        await validateRssFile(absDistDir, localeRss, errors);
+        const localeRssCheck = await validateRssFile(
+          absDistDir,
+          localeRss,
+          fileSet,
+          siteOrigin,
+          errors
+        );
+        trailingSlashErrors += localeRssCheck.trailingSlashErrors;
       }
     }
   }
 
   // Validate sitemap index & referenced sitemaps
   let sitemapUrls = 0;
+  let brokenInternalRefs = 0;
   if (fileSet.has("sitemap-index.xml")) {
     const sitemapIndex = await fs.readFile(
       path.join(absDistDir, "sitemap-index.xml"),
@@ -443,7 +540,27 @@ export async function verifyDist({
         path.join(absDistDir, relSitemap),
         "utf8"
       );
-      sitemapUrls += (sitemapXml.match(/<url\b/gi) ?? []).length;
+      const urlLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(m =>
+        decodeHtmlEntities(m[1].trim())
+      );
+      sitemapUrls += urlLocs.length;
+      for (const urlLoc of urlLocs) {
+        if (!isInternalRef(urlLoc, siteOrigin)) continue;
+        const resolvedLoc = resolveInternalPath(urlLoc, relSitemap, siteOrigin);
+        if (!targetExistsInDist(resolvedLoc, fileSet)) {
+          brokenInternalRefs += 1;
+          errors.push(
+            `Broken sitemap <loc> in ${relSitemap}: ${urlLoc} (resolved: ${resolvedLoc})`
+          );
+        } else if (
+          isMissingTrailingSlash(urlLoc, resolvedLoc, fileSet, siteOrigin)
+        ) {
+          trailingSlashErrors += 1;
+          errors.push(
+            `Missing trailing slash in ${relSitemap}: <loc>${urlLoc}</loc> (directory route should end with "/")`
+          );
+        }
+      }
     }
     if (sitemapUrls === 0) {
       errors.push("Sitemap files contain 0 <url> entries.");
@@ -501,7 +618,6 @@ export async function verifyDist({
     isPostPage(file.relPath, isBilingual)
   ).length;
   let internalRefsChecked = 0;
-  let brokenInternalRefs = 0;
   let allowlistedBrokenRefs = 0;
   let katexErrorPages = 0;
 
@@ -545,6 +661,13 @@ export async function verifyDist({
         errors.push(
           `Broken internal reference in ${htmlFile.relPath}: <${ref.tag} ${ref.attr}="${ref.value}"> (resolved: ${resolved})`
         );
+      } else if (
+        isMissingTrailingSlash(ref.value, resolved, fileSet, siteOrigin)
+      ) {
+        trailingSlashErrors += 1;
+        errors.push(
+          `Missing trailing slash in ${htmlFile.relPath}: <${ref.tag} ${ref.attr}="${ref.value}"> (directory route should end with "/")`
+        );
       }
     }
   }
@@ -572,6 +695,7 @@ export async function verifyDist({
       internal_refs_checked: internalRefsChecked,
       broken_internal_refs: brokenInternalRefs,
       allowlisted_broken_refs: allowlistedBrokenRefs,
+      trailing_slash_errors: trailingSlashErrors,
       katex_error_pages: katexErrorPages,
       largest_files: largestFiles,
     },
@@ -598,7 +722,7 @@ async function main() {
 
   const { stats } = report;
   writeStdout(
-    `[verify-dist] pages=${stats.html_pages} posts=${stats.post_pages} rss=${stats.rss_items} sitemap=${stats.sitemap_urls} pagefind=${stats.pagefind_pages} refs=${stats.internal_refs_checked} broken=${stats.broken_internal_refs} allowlisted=${stats.allowlisted_broken_refs} katex_errors=${stats.katex_error_pages} size=${formatBytes(stats.total_bytes)}`
+    `[verify-dist] pages=${stats.html_pages} posts=${stats.post_pages} rss=${stats.rss_items} sitemap=${stats.sitemap_urls} pagefind=${stats.pagefind_pages} refs=${stats.internal_refs_checked} broken=${stats.broken_internal_refs} allowlisted=${stats.allowlisted_broken_refs} trailing_slash=${stats.trailing_slash_errors} katex_errors=${stats.katex_error_pages} size=${formatBytes(stats.total_bytes)}`
   );
 
   for (const warning of report.warnings) {
