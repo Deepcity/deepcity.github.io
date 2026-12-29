@@ -1,0 +1,112 @@
+/* AstraPage Design Tokens — Dark Mode */
+:root {
+  color-scheme: dark;
+
+  /* Theme mode marker */
+  --ap-theme-mode: dark;
+
+  /* Core blog color tokens */
+  --ap-bg: #18181b;
+  --ap-fg: #f4f4f5;
+  --ap-accent: #67e8f9;
+  --ap-muted: #27272a;
+  --ap-border: #3f3f46;
+  --ap-math-fg: #ffffff;
+
+  /* Typography & layout */
+  --ap-font-body:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --ap-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --ap-content-max-width: 48rem;
+  --ap-alert-icon-display: none;
+  --ap-code-italic: normal;
+
+  /* Code surface tokens (night-owl) */
+  --ap-code-bg: #011627;
+  --ap-code-fg: #d6deeb;
+  --ap-code-gutter: #4b6479;
+  --ap-code-gutter-active: #c5e4fd;
+  --ap-code-cursor: #80a4c2;
+  --ap-code-selection: #1d3b53;
+  --ap-code-activeline: rgba(40, 112, 125, 0.16);
+  --ap-code-bracket-bg: #1d3b53;
+  --ap-code-bracket-border: #5f7e97;
+
+  /* Mode-adaptive intensity & shadows */
+  --ap-table-head-mix: 78%;
+  --ap-table-hover-mix: 44%;
+  --ap-kv-bg-mix: 48%;
+  --ap-table-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --ap-code-collapsed-mix: 62%;
+  --ap-quote-collapsed-mix: 50%;
+  --ap-lightbox-backdrop: color-mix(in srgb, var(--ap-bg) 86%, transparent);
+  --ap-modal-backdrop: color-mix(in srgb, #000000 72%, transparent);
+  --ap-shadow-sm:
+    0 1px 3px 0 rgba(0, 0, 0, 0.35), 0 1px 2px -1px rgba(0, 0, 0, 0.25);
+  --ap-img-hover-border: color-mix(
+    in srgb,
+    var(--ap-accent) 55%,
+    var(--ap-border)
+  );
+  --ap-img-hover-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ap-accent) 20%, transparent),
+    0 14px 30px -14px rgba(0, 0, 0, 0.6);
+  --ap-checkbox-checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.75' stroke='%2318181b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* GitHub-style alert accents */
+  --ap-alert-note: #58a6ff;
+  --ap-alert-tip: #56d364;
+  --ap-alert-important: #d2a8ff;
+  --ap-alert-warning: #e3b341;
+  --ap-alert-caution: #ff7b72;
+
+  /* Diff / highlight / filename badge */
+  --ap-diff-add-bg: rgba(5, 223, 114, 0.2);
+  --ap-diff-add-fg: #22c55e;
+  --ap-diff-remove-bg: rgba(251, 44, 54, 0.2);
+  --ap-diff-remove-fg: #ef4444;
+  --ap-highlight-line-bg: rgba(144, 161, 185, 0.2);
+  --ap-file-dot: #22c55e;
+
+  /* Typora built-in UI variables */
+  --bg-color: var(--ap-bg);
+  --text-color: var(--ap-fg);
+  --side-bar-bg-color: color-mix(in srgb, #000000 18%, var(--ap-bg));
+  --control-text-color: color-mix(in srgb, var(--ap-fg) 68%, transparent);
+  --control-text-hover-color: var(--ap-fg);
+  --active-file-bg-color: color-mix(
+    in srgb,
+    var(--ap-accent) 14%,
+    var(--ap-muted)
+  );
+  --active-file-text-color: var(--ap-accent);
+  --active-file-border-color: var(--ap-accent);
+  --item-hover-bg-color: color-mix(in srgb, var(--ap-muted) 85%, transparent);
+  --item-hover-text-color: var(--ap-fg);
+  --primary-color: var(--ap-accent);
+  --primary-btn-border-color: var(--ap-accent);
+  --primary-btn-text-color: var(--ap-bg);
+  --select-text-bg-color: color-mix(in srgb, var(--ap-accent) 75%, transparent);
+  --select-text-font-color: var(--ap-bg);
+  --md-char-color: color-mix(in srgb, var(--ap-fg) 42%, transparent);
+  --meta-content-color: color-mix(in srgb, var(--ap-fg) 64%, transparent);
+  --window-border: 1px solid var(--ap-border);
+  --rawblock-edit-panel-bd: color-mix(
+    in srgb,
+    var(--ap-muted) 72%,
+    var(--ap-bg)
+  );
+  --monospace: var(--ap-font-mono);
+  --blur-text-color: color-mix(in srgb, var(--ap-fg) 35%, transparent);
+  --search-select-bg-color: color-mix(
+    in srgb,
+    var(--ap-accent) 32%,
+    transparent
+  );
+  --search-select-text-color: var(--ap-fg);
+  --mermaid-theme: dark;
+}

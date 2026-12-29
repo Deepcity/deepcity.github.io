@@ -1,0 +1,530 @@
+/* AstraPage Typora Theme — Code Fences, CodeMirror, Source Mode & Diagrams */
+
+/* ===== Fenced Code Blocks (Live Typora & Export) ===== */
+#write pre.md-fences,
+#write pre.astro-code,
+#write pre.code-block,
+#write pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table) {
+  position: relative;
+  box-sizing: border-box;
+  margin-block: 1.5rem;
+  margin-inline: 0;
+  padding: 0.857143em 1.14286em;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background: var(--ap-code-bg);
+  color: var(--ap-code-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.71429;
+  text-align: left;
+  white-space: pre;
+  tab-size: 4;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Allow Typora's floating language tooltip & autocomplete dropdown to escape when focused */
+.typora-node #write pre.md-fences.md-focus {
+  overflow: visible;
+}
+
+#write pre.md-fences:focus-visible,
+#write pre.astro-code:focus-visible,
+#write pre.code-block:focus-visible,
+#write
+  pre:has(> code):not(.md-meta-block):not(
+    .markdown-alert-ascii-table
+  ):focus-visible {
+  border-color: transparent;
+  outline: 2px dashed var(--ap-accent);
+  outline-offset: 1px;
+}
+
+/* Plain exported <pre><code> blocks (non-CodeMirror) */
+#write pre:not(.md-meta-block):not(.markdown-alert-ascii-table) > code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  font-style: normal;
+  line-height: inherit;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+#write pre:not(.md-meta-block):not(.markdown-alert-ascii-table) > code::before,
+#write pre:not(.md-meta-block):not(.markdown-alert-ascii-table) > code::after {
+  content: none;
+}
+
+/* Clean spacing & typography reset inside blockquotes, alerts, and lists */
+#write blockquote pre.md-fences,
+#write .md-alert pre.md-fences,
+#write .markdown-alert pre.md-fences,
+#write [data-ap-alert] pre.md-fences,
+#write
+  blockquote
+  pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table),
+#write
+  .md-alert
+  pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table),
+#write
+  .markdown-alert
+  pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table),
+#write
+  [data-ap-alert]
+  pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table) {
+  margin-block: 1rem;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--ap-code-fg);
+}
+
+#write li pre.md-fences,
+#write li pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table) {
+  margin-block: 0.75rem;
+}
+
+/* ===== CodeMirror Structure Inside Fenced Blocks ===== */
+.md-fences .CodeMirror {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ap-code-fg);
+  font-family: var(--ap-font-mono);
+  font-size: inherit;
+  font-weight: 400;
+  font-style: normal;
+  line-height: inherit;
+  text-shadow: none;
+}
+
+.md-fences .CodeMirror-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.md-fences .CodeMirror-lines {
+  padding: 0;
+}
+
+.md-fences .CodeMirror-code {
+  font-family: var(--ap-font-mono);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Prevent generic pre rules from bleeding into CodeMirror line & measure elements */
+#write .CodeMirror pre,
+#write .CodeMirror pre.CodeMirror-line,
+#write .CodeMirror pre.CodeMirror-line-like {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  overflow: visible;
+}
+
+#write .md-fences .CodeMirror-wrap pre.CodeMirror-line,
+#write .md-fences .CodeMirror-wrap pre.CodeMirror-line-like {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Gutters & line numbers */
+.md-fences .CodeMirror-gutters {
+  border-right: 1px solid var(--ap-border);
+  background: var(--ap-code-bg);
+  padding-right: 0.5rem;
+}
+
+.md-fences .CodeMirror-linenumber {
+  min-width: 1.75rem;
+  padding: 0 0.5rem 0 0.125rem;
+  color: var(--ap-code-gutter);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+}
+
+.md-fences .CodeMirror-activeline .CodeMirror-linenumber,
+.md-fences .CodeMirror-activeline-gutter .CodeMirror-linenumber {
+  color: var(--ap-code-gutter-active);
+}
+
+#write pre.md-fences.md-fences-with-lineno {
+  padding-left: 0.5rem;
+}
+
+.md-fences.md-fences-with-lineno .CodeMirror-lines {
+  padding-left: 0.75rem;
+}
+
+/* Active line, cursor, selection & bracket matching */
+.md-fences .CodeMirror-activeline-background {
+  background: var(--ap-code-activeline);
+}
+
+.md-fences .CodeMirror-cursor {
+  border-left: 1.5px solid var(--ap-code-cursor);
+}
+
+.md-fences .CodeMirror-selected,
+.md-fences .CodeMirror-focused .CodeMirror-selected {
+  background: var(--ap-code-selection);
+}
+
+.md-fences .CodeMirror-line::selection,
+.md-fences .CodeMirror-line > span::selection,
+.md-fences .CodeMirror-line > span > span::selection {
+  background: var(--ap-code-selection);
+}
+
+.md-fences .CodeMirror-matchingbracket {
+  border-radius: 2px;
+  background: var(--ap-code-bracket-bg);
+  outline: 1px solid var(--ap-code-bracket-border);
+  color: inherit !important;
+}
+
+.md-fences .CodeMirror-nonmatchingbracket {
+  color: var(--ap-diff-remove-fg);
+  text-decoration: underline wavy var(--ap-diff-remove-fg);
+}
+
+.md-fences .CodeMirror-scrollbar-filler,
+.md-fences .CodeMirror-gutter-filler {
+  background: var(--ap-code-bg);
+}
+
+.md-fences .CodeMirror-hscrollbar::-webkit-scrollbar,
+.md-fences .CodeMirror-vscrollbar::-webkit-scrollbar,
+#write pre.md-fences::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.md-fences .CodeMirror-hscrollbar::-webkit-scrollbar-track,
+.md-fences .CodeMirror-vscrollbar::-webkit-scrollbar-track,
+#write pre.md-fences::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.md-fences .CodeMirror-hscrollbar::-webkit-scrollbar-thumb,
+.md-fences .CodeMirror-vscrollbar::-webkit-scrollbar-thumb,
+#write pre.md-fences::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ap-muted) 85%, transparent);
+}
+
+/* Native Shiki diff & highlight line compatibility */
+#write pre .line.diff.add {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  background: var(--ap-diff-add-bg);
+}
+
+#write pre .line.diff.add::before {
+  content: "+";
+  position: absolute;
+  left: -0.75rem;
+  color: var(--ap-diff-add-fg);
+}
+
+#write pre .line.diff.remove {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  background: var(--ap-diff-remove-bg);
+}
+
+#write pre .line.diff.remove::before {
+  content: "-";
+  position: absolute;
+  left: -0.75rem;
+  color: var(--ap-diff-remove-fg);
+}
+
+#write pre .line.highlighted {
+  display: inline-block;
+  width: 100%;
+  background: var(--ap-highlight-line-bg);
+}
+
+#write pre .highlighted-word {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.25rem;
+  padding: 1px 0.125rem;
+}
+
+/* ===== Typora Code Tooltip, Language Input, Autocomplete & Advanced Panel ===== */
+.code-tooltip {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  box-shadow: var(--ap-shadow-sm);
+}
+
+.code-tooltip .md-arrow::after {
+  background: var(--ap-bg);
+  border: 1px solid var(--ap-border);
+}
+
+.md-fences .code-tooltip {
+  z-index: 6;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  padding: 0.15rem 0.45rem;
+  font-family: var(--ap-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  box-shadow: var(--ap-shadow-sm);
+}
+
+.code-tooltip .ty-input,
+.ty-cm-lang-input {
+  min-width: 5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  outline: none;
+}
+
+.code-tooltip .ty-input:focus,
+.ty-cm-lang-input:focus {
+  color: var(--ap-accent);
+}
+
+.auto-suggest-container {
+  z-index: 20;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.5rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  padding: 0.25rem;
+  font-family: var(--ap-font-mono);
+  font-size: 0.75rem;
+  box-shadow: var(--ap-shadow-sm);
+}
+
+.auto-suggest-container .autoComplt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auto-suggest-container .autoComplt-list li {
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--ap-fg);
+  cursor: pointer;
+}
+
+.auto-suggest-container .autoComplt-list li:hover,
+.auto-suggest-container .autoComplt-list li.active {
+  background: color-mix(in srgb, var(--ap-muted) 75%, transparent);
+  color: var(--ap-accent);
+  font-weight: 500;
+}
+
+.md-fences-adv-panel {
+  margin-top: 0.5rem;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  padding: 0.75rem 1rem;
+}
+
+/* ===== Source Code Mode (.cm-s-typora-default) ===== */
+#typora-source {
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+#typora-source .CodeMirror-lines {
+  max-width: var(--ap-content-max-width, 48rem);
+  margin: 0 auto;
+  padding: 2rem 1rem 6rem;
+}
+
+#typora-source .CodeMirror-gutters {
+  border-right: 1px solid var(--ap-border);
+  background: var(--ap-bg);
+}
+
+#typora-source .CodeMirror-linenumber {
+  color: var(--ap-code-gutter);
+  font-variant-numeric: tabular-nums;
+}
+
+#typora-source .CodeMirror-activeline-background {
+  background: var(--ap-code-activeline);
+}
+
+#typora-source .CodeMirror-cursor {
+  border-left: 1.5px solid var(--ap-accent);
+}
+
+#typora-source .CodeMirror-selected,
+#typora-source .CodeMirror-focused .CodeMirror-selected {
+  background: color-mix(in srgb, var(--ap-accent) 22%, transparent);
+}
+
+.cm-s-typora-default .cm-header {
+  color: var(--ap-accent);
+  font-weight: 700;
+}
+
+.cm-s-typora-default .cm-header-1 {
+  font-size: 1.35em;
+}
+
+.cm-s-typora-default .cm-header-2 {
+  font-size: 1.2em;
+}
+
+.cm-s-typora-default .cm-header-3 {
+  font-size: 1.1em;
+  font-style: italic;
+}
+
+.cm-s-typora-default .cm-link {
+  color: var(--ap-accent);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+
+.cm-s-typora-default .cm-url,
+.cm-s-typora-default .cm-string {
+  color: color-mix(in srgb, var(--ap-fg) 68%, transparent);
+}
+
+.cm-s-typora-default .cm-code,
+.cm-s-typora-default .cm-comment {
+  border-radius: 0.2rem;
+  background: color-mix(in srgb, var(--ap-muted) 48%, transparent);
+  padding: 0.05em 0.2em;
+  color: color-mix(in srgb, var(--ap-fg) 80%, transparent);
+}
+
+.cm-s-typora-default .cm-quote {
+  color: color-mix(in srgb, var(--ap-fg) 82%, transparent);
+}
+
+.cm-s-typora-default .cm-strong {
+  color: var(--ap-fg);
+  font-weight: 700;
+}
+
+.cm-s-typora-default .cm-em {
+  font-style: italic;
+}
+
+.cm-s-typora-default .cm-tag,
+.cm-s-typora-default .cm-attribute,
+.cm-s-typora-default .cm-atom,
+.cm-s-typora-default .cm-number {
+  color: var(--ap-accent);
+}
+
+.cm-s-typora-default .cm-hr,
+.cm-s-typora-default .cm-formatting,
+.cm-s-typora-default .cm-meta {
+  color: var(--md-char-color);
+}
+
+.cm-s-typora-default .cm-del {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.cm-s-typora-default .cm-overlay.cm-searching {
+  border-radius: 2px;
+  background: var(--search-select-bg-color);
+  color: var(--search-select-text-color);
+}
+
+/* ===== Mermaid & Diagram Containers ===== */
+.md-diagram-panel {
+  margin-block: 1.5rem;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.5rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  padding: 1rem;
+  text-align: center;
+  overflow-x: auto;
+  box-shadow: var(--ap-shadow-sm);
+}
+
+.md-fences-adv-panel .md-diagram-panel {
+  margin-block: 0;
+  border: 0;
+  padding: 0.5rem 0;
+  box-shadow: none;
+}
+
+.md-diagram-panel-header {
+  padding: 0.25rem 0.5rem;
+  color: color-mix(in srgb, var(--ap-fg) 62%, transparent);
+  font-family: var(--ap-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.md-diagram-panel-preview {
+  padding: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.md-diagram-panel-preview svg {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.md-diagram-panel-error {
+  border: 1px solid color-mix(in srgb, var(--ap-alert-caution) 32%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--ap-alert-caution) 8%, transparent);
+  padding: 0.5rem 0.75rem;
+  color: var(--ap-alert-caution);
+  font-family: var(--ap-font-mono);
+  font-size: 0.8125rem;
+  text-align: left;
+}

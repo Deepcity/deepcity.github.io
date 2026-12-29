@@ -1,0 +1,163 @@
+/* AstraPage Typora Theme — Dark Syntax Palette (Shiki night-owl 1:1 parity) */
+
+.cm-s-inner,
+.cm-s-inner.CodeMirror {
+  background: var(--ap-code-bg, #011627);
+  color: var(--ap-code-fg, #d6deeb);
+}
+
+.cm-s-inner .cm-comment {
+  color: #637777;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-keyword {
+  color: #c792ea;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-operator {
+  color: #7fdbca;
+}
+
+.cm-s-inner .cm-string {
+  color: #ecc48d;
+}
+
+.cm-s-inner .cm-string-2 {
+  color: #5ca7e4;
+}
+
+.cm-s-inner .cm-string.cm-property {
+  color: #7fdbca;
+}
+
+.cm-s-inner .cm-number,
+.cm-s-inner .cm-special {
+  color: #f78c6c;
+}
+
+.cm-s-inner .cm-atom {
+  color: #ff5874;
+}
+
+.cm-s-inner .cm-def,
+.cm-s-inner .cm-callee,
+.cm-s-inner .cm-function {
+  color: #82aaff;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-builtin {
+  color: #82aaff;
+}
+
+/* Keep standard identifiers light blue-white (#d6deeb) to match live Shiki night-owl */
+.cm-s-inner .cm-variable {
+  color: #d6deeb;
+}
+
+.cm-s-inner .cm-variable-2 {
+  color: #7fdbca;
+}
+
+.cm-s-inner .cm-variable-3,
+.cm-s-inner .cm-type {
+  color: #ffcb8b;
+}
+
+.cm-s-inner .cm-property {
+  color: #80cbc4;
+}
+
+.cm-s-inner .cm-meta,
+.cm-s-inner .cm-qualifier {
+  color: #c5e478;
+}
+
+.cm-s-inner .cm-attribute {
+  color: #c5e478;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-tag {
+  color: #caece6;
+}
+
+.cm-s-inner .cm-tag.cm-bracket {
+  color: #7fdbca;
+}
+
+.cm-s-inner .cm-bracket,
+.cm-s-inner .cm-punctuation {
+  color: #d6deeb;
+}
+
+.cm-s-inner .cm-formatting {
+  color: #5f7e97;
+}
+
+/* Markdown tokens inside fenced blocks */
+.cm-s-inner .cm-header {
+  color: #82b1ff;
+  font-weight: 700;
+}
+
+.cm-s-inner .cm-quote {
+  color: #697098;
+  font-style: italic;
+}
+
+.cm-s-inner .cm-strong {
+  color: #c5e478;
+  font-weight: 700;
+}
+
+.cm-s-inner .cm-em {
+  color: #c792ea;
+  font-style: italic;
+}
+
+.cm-s-inner .cm-link,
+.cm-s-inner .cm-url {
+  color: #ff869a;
+  text-decoration: underline;
+}
+
+.cm-s-inner .cm-hr {
+  color: #637777;
+}
+
+.cm-s-inner .cm-strikethrough {
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+
+/* Diff tokens inside ```diff fences */
+.cm-s-inner .cm-rangeinfo {
+  color: #a2bffc;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-positive {
+  background: var(--ap-diff-add-bg, rgba(5, 223, 114, 0.2));
+  color: #c5e478;
+}
+
+.cm-s-inner .cm-negative {
+  background: var(--ap-diff-remove-bg, rgba(251, 44, 54, 0.2));
+  color: #ef5350;
+}
+
+/* Errors & in-block search */
+.cm-s-inner .cm-error,
+.cm-s-inner .cm-invalidchar {
+  border-radius: 2px;
+  background: #ef5350;
+  color: #ffffff;
+}
+
+.cm-s-inner .cm-searching {
+  border-radius: 2px;
+  background: rgba(95, 126, 151, 0.47);
+}

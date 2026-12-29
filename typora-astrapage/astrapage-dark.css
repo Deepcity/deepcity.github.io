@@ -1,0 +1,9 @@
+/* AstraPage Dark Theme for Typora */
+@import "./astrapage/tokens-dark.css";
+@import "./astrapage/typography.css";
+@import "./astrapage/code.css";
+@import "./astrapage/syntax-dark.css";
+@import "./astrapage/tables-math.css";
+@import "./astrapage/chrome.css";
+@import "./astrapage/widgets.css";
+@import "./astrapage/export.css";

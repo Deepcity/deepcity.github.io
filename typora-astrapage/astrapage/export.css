@@ -1,0 +1,260 @@
+/* AstraPage Typora Theme — HTML Export & Print / PDF Rules */
+
+/* ===== HTML Export Layout ===== */
+body.typora-export {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-body);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.typora-export-content {
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+}
+
+body.typora-export #write {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ap-content-max-width, 48rem);
+  margin: 0 auto;
+  padding: 2rem 1rem 5rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+}
+
+body.typora-export pre.md-fences {
+  overflow-x: auto;
+}
+
+body.typora-export pre.md-fences .CodeMirror-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Exported with Typora's built-in outline sidebar */
+body.typora-export .typora-export-sidebar,
+body.typora-export .outline-content {
+  background: var(--side-bar-bg-color);
+  border-right: 1px solid var(--ap-border);
+  color: var(--control-text-color);
+}
+
+/* ===== Print & PDF Export ===== */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body,
+  body.typora-export,
+  .typora-export-content {
+    background: var(--ap-bg) !important;
+    color: var(--ap-fg) !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.typora-export #write,
+  #write {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Clean pagination & orphan/widow control */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  #write h2::after,
+  #write h3::after,
+  #write h4::after,
+  #write h5::after,
+  #write h6::after {
+    display: none !important;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  blockquote,
+  .md-alert,
+  .markdown-alert,
+  [data-ap-alert],
+  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
+    :has(> .ap-table-wrapper)
+  ):not(:has(> .table-wrapper)),
+  img,
+  pre.md-fences,
+  .md-math-block,
+  .md-diagram-panel {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table:where(
+      :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+    )
+    thead {
+    display: table-header-group;
+  }
+
+  table:where(
+      :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+    )
+    tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Prevent clipping on wide code blocks, tables, and math */
+  #write pre.md-fences,
+  #write pre.astro-code,
+  #write pre.code-block,
+  #write pre:has(> code):not(.md-meta-block):not(.markdown-alert-ascii-table) {
+    overflow: visible !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  #write pre.md-fences .CodeMirror-scroll {
+    overflow: visible !important;
+  }
+
+  #write pre.md-fences .CodeMirror-code {
+    white-space: pre-wrap;
+  }
+
+  #write figure.md-table-fig,
+  #write figure.table-figure,
+  #write figure:has(> table:not(.md-grid-board)),
+  #write .table-wrapper,
+  #write .ap-table-wrapper,
+  .ap-table-wrapper,
+  .ap-table-scroll {
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  #write .md-math-block .md-rawblock-container,
+  #write mjx-container[display="true"],
+  #write mjx-container[display="block"],
+  #write .MathJax_Display,
+  #write .MathJax_SVG_Display,
+  #write .katex-display {
+    overflow: visible !important;
+  }
+
+  #write img {
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  /* Force-expand all collapsed code & quote/alert blocks */
+  .ap-code-collapsed,
+  .ap-code-wrapper[data-ap-collapsed="true"],
+  .ap-code-wrapper[data-ap-code-state="collapsed"],
+  .ap-code-wrapper[data-ap-state="collapsed"],
+  .ap-quote-collapsed,
+  .ap-quote-block[data-ap-collapsed="true"],
+  .ap-quote-block[data-ap-quote-state="collapsed"],
+  .ap-quote-block[data-ap-state="collapsed"],
+  [data-ap-collapsed="true"] {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .ap-code-collapsed .CodeMirror,
+  .ap-code-collapsed pre,
+  .ap-code-body,
+  .ap-code-body-inner,
+  .code-collapse-body,
+  .code-collapse-body-inner,
+  .ap-quote-collapsed > :not(.ap-quote-toggle):not(.ap-quote-bar):not(.ap-quote-actions),
+  .ap-quote-body,
+  .ap-quote-body-inner,
+  .ap-quote-body-wrap,
+  .quote-fold-body-wrap,
+  .quote-fold-body-inner {
+    display: block !important;
+    grid-template-rows: 1fr !important;
+    max-height: none !important;
+    height: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+
+  /* Hide all Typora chrome & AstraPage interactive overlays in print */
+  #typora-sidebar,
+  .typora-export-sidebar,
+  #typora-quick-open,
+  #md-searchpanel,
+  header,
+  footer.ty-footer,
+  .megamenu-content,
+  .context-menu,
+  .dropdown-menu,
+  .popover,
+  .code-tooltip,
+  #math-inline-preview,
+  .auto-suggest-container,
+  .md-table-edit,
+  .md-rawblock-tooltip,
+  .ap-progress-bar,
+  #ap-progress-bar,
+  .ap-toc-sidebar,
+  #ap-toc-sidebar,
+  .ap-toc-aside,
+  #ap-image-lightbox,
+  .ap-image-lightbox,
+  .ap-lightbox,
+  .ap-image-zoom-btn,
+  #ap-table-expand-modal,
+  .ap-table-expand-modal,
+  .ap-table-expand-btn,
+  .ap-table-actions,
+  .ap-code-chrome,
+  .ap-code-actions,
+  .ap-code-toolbar,
+  .ap-code-toggle,
+  .ap-code-copy,
+  .ap-code-bar,
+  .ap-code-collapsed-bar,
+  .ap-quote-toggle,
+  .ap-quote-actions,
+  .ap-quote-preview,
+  blockquote > .ap-quote-bar,
+  .code-collapse-chrome,
+  .code-copy-only-wrapper .copy-code,
+  .quote-fold-block > .quote-fold-toggle,
+  .quote-fold-preview,
+  blockquote.quote-fold-block > .quote-fold-bar,
+  .table-expand-btn,
+  #image-lightbox,
+  #table-expand-modal {
+    display: none !important;
+  }
+}

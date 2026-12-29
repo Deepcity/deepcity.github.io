@@ -1,0 +1,9 @@
+/* AstraPage Light Theme for Typora */
+@import "./astrapage/tokens-light.css";
+@import "./astrapage/typography.css";
+@import "./astrapage/code.css";
+@import "./astrapage/syntax-light.css";
+@import "./astrapage/tables-math.css";
+@import "./astrapage/chrome.css";
+@import "./astrapage/widgets.css";
+@import "./astrapage/export.css";

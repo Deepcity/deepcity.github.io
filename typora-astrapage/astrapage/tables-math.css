@@ -1,0 +1,1018 @@
+/* AstraPage Typora Theme — Tables & Math (KaTeX / MathJax Parity) */
+
+/* ===== Tables ===== */
+#write figure.md-table-fig,
+#write figure.table-figure,
+#write figure:has(> table:not(.md-grid-board)),
+#write .table-wrapper,
+#write .ap-table-wrapper {
+  box-sizing: border-box;
+  position: relative;
+  margin-block: 1.5rem;
+  margin-inline: 0;
+  padding: 0;
+  max-width: 100%;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.75rem;
+  background: var(--ap-bg);
+  font-style: normal;
+  font-weight: 400;
+  box-shadow: var(--ap-table-shadow);
+}
+
+#write figure.md-table-fig,
+#write figure.table-figure:not(.ap-table-wrapper),
+#write figure:not(.ap-table-wrapper):has(> table:not(.md-grid-board)),
+#write .table-wrapper:not(.ap-table-wrapper):not(:has(> .table-scroll)) {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+#write .ap-table-wrapper,
+#write .table-wrapper:has(> .table-scroll) {
+  overflow: hidden;
+}
+
+#write .ap-table-scroll {
+  box-sizing: border-box;
+}
+
+/* Neutralize outer figure when enhancer wraps table inside .ap-table-wrapper */
+#write figure.table-figure:has(> .ap-table-wrapper),
+#write figure:has(> .ap-table-wrapper),
+#write figure.table-figure:has(> .table-wrapper),
+#write figure:has(> .table-wrapper) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* Allow Typora's table toolbar & resize popover to escape when focused/open */
+.typora-node #write figure.md-table-fig.md-focus,
+.typora-node #write figure.md-table-fig:has(.md-table-resize-popover) {
+  overflow: visible;
+}
+
+/* Typora floating table edit bar (never clipped, dark-mode safe) */
+#write figure.md-table-fig .md-table-edit {
+  box-sizing: border-box;
+  position: relative;
+  top: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-bottom: 1px solid var(--ap-border);
+  border-top-left-radius: calc(0.75rem - 1px);
+  border-top-right-radius: calc(0.75rem - 1px);
+  background: color-mix(in srgb, var(--ap-muted) 60%, var(--ap-bg));
+  color: var(--ap-fg);
+}
+
+#write figure.md-table-fig .md-table-edit .btn:not(.btn-primary) {
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--ap-fg);
+  padding: 0.125rem 0.375rem;
+}
+
+#write figure.md-table-fig .md-table-edit .btn:not(.btn-primary):hover,
+#write figure.md-table-fig .md-table-edit .btn:not(.btn-primary):focus,
+#write figure.md-table-fig .md-table-edit .btn:not(.btn-primary).active {
+  border: 0;
+  background: color-mix(in srgb, var(--ap-muted) 80%, transparent);
+  color: var(--ap-accent);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ),
+#write table.md-table {
+  box-sizing: border-box;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-block: 1.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ap-fg);
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fallback card styling for bare standalone tables not wrapped in figure/wrapper */
+#write > table:not(.md-grid-board),
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert], li, details)
+  > table:not(.md-grid-board) {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.75rem;
+  background: var(--ap-bg);
+  box-shadow: var(--ap-table-shadow);
+}
+
+#write
+  :is(
+    figure.md-table-fig,
+    figure.table-figure,
+    figure:has(> table:not(.md-grid-board)),
+    .table-wrapper,
+    .ap-table-wrapper
+  )
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ) {
+  margin-block: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Reset Typora base.css tr borders & zebra striping */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tr,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  tr:nth-child(2n) {
+  border: 0;
+  border-top: 0;
+  background: transparent;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead {
+  background: transparent;
+  border-bottom: 0;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  td {
+  box-sizing: border-box;
+  border: 0;
+  padding: 0.68rem 0.92rem;
+  color: var(--ap-fg);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+/* Preserve Markdown / HTML column alignment (:---: / ---:) */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th[align="center"],
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  td[align="center"] {
+  text-align: center;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th[align="right"],
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  td[align="right"] {
+  text-align: right;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th {
+  font-weight: 600;
+  vertical-align: bottom;
+  color: var(--ap-fg);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  th,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  td {
+  background: color-mix(
+    in srgb,
+    var(--ap-muted) var(--ap-table-head-mix, 45%),
+    var(--ap-bg)
+  );
+  border-bottom: 1px solid var(--ap-border);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  th {
+  transition: background-color 120ms ease;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  tr:not(:last-child)
+  > td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  tr:not(:last-child)
+  > th,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:not(:last-child)
+  tr:last-child
+  > td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:not(:last-child)
+  tr:last-child
+  > th {
+  border-bottom: 1px solid color-mix(in srgb, var(--ap-border) 82%, transparent);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:last-child
+  tr:last-child
+  > td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:last-child
+  tr:last-child
+  > th {
+  border-bottom: 0;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tfoot
+  tr
+  > td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tfoot
+  tr
+  > th {
+  border-top: 1px solid var(--ap-border);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  tr:hover
+  > td,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody
+  tr:hover
+  > th {
+  background: color-mix(
+    in srgb,
+    var(--ap-muted) var(--ap-table-hover-mix, 24%),
+    transparent
+  );
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  :is(th, td)
+  + :is(th, td) {
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--ap-border) 58%, transparent);
+}
+
+/* Explicit cell corner radii (stays rounded even under overflow: visible / print) */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  tr:first-child
+  > :first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:first-child
+  tr:first-child
+  > :first-child {
+  border-top-left-radius: calc(0.75rem - 1px);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  tr:first-child
+  > :last-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:first-child
+  tr:first-child
+  > :last-child {
+  border-top-right-radius: calc(0.75rem - 1px);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:last-child
+  tr:last-child
+  > :first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tfoot:last-child
+  tr:last-child
+  > :first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead:last-child
+  tr:last-child
+  > :first-child {
+  border-bottom-left-radius: calc(0.75rem - 1px);
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tbody:last-child
+  tr:last-child
+  > :last-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  tfoot:last-child
+  tr:last-child
+  > :last-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead:last-child
+  tr:last-child
+  > :last-child {
+  border-bottom-right-radius: calc(0.75rem - 1px);
+}
+
+/* Square off top thead corners when Typora's in-card .md-table-edit bar is active */
+#write
+  figure.md-table-fig:has(> .md-table-edit)
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  tr:first-child
+  th,
+#write
+  figure.md-table-fig:has(> .md-table-edit)
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  thead
+  tr:first-child
+  td {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  a {
+  overflow-wrap: anywhere;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  :not(pre)
+  > code {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 0.1rem 0.3rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th
+  > code,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )
+  th
+  :not(pre)
+  > code {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Tables nested inside blockquotes & alerts */
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  :is(
+    figure.md-table-fig,
+    figure.table-figure:not(:has(> .ap-table-wrapper)):not(
+        :has(> .table-wrapper)
+      ),
+    figure:has(> table:not(.md-grid-board)),
+    .table-wrapper,
+    .ap-table-wrapper
+  ),
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  > table:not(.md-grid-board) {
+  margin-block: 1rem;
+  font-weight: 400;
+  font-style: normal;
+}
+
+#write
+  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ) {
+  color: var(--ap-fg);
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Pure-CSS (No-JS) structural table layout fallbacks */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):not(:has(tr > :nth-child(2)))
+  :is(th, td):first-child {
+  width: 100%;
+}
+
+/* 3+ columns without JS: prevent crushed narrow columns & CJK header breaks */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):has(tr > :nth-child(3))
+  th {
+  word-break: keep-all;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):has(tr > :nth-child(3))
+  :is(th, td):first-child {
+  min-width: 6.5rem;
+  font-weight: 500;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):has(tr > :nth-child(3))
+  :is(th, td):not(:first-child) {
+  min-width: 5rem;
+}
+
+/* 2 columns without JS: clean KV readability without crushing long 2-col prose */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):has(tr > :nth-child(2)):not(
+    :has(tr > :nth-child(3))
+  )
+  :is(th, td):first-child {
+  min-width: 6.5rem;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ):not([data-table-kind]):has(tr > :nth-child(2)):not(
+    :has(tr > :nth-child(3))
+  )
+  tbody
+  td:first-child {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ap-fg) 84%, transparent);
+}
+
+/* Enhanced smart table layouts (set by astrapage-enhance.js) */
+/* Single-column tables */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="single"]
+  th:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="single"]
+  td:first-child {
+  width: 100%;
+}
+
+/* Key-value metadata tables (e.g. 论文信息卡: 项目 | 内容) */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  th:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  td:first-child {
+  width: 1%;
+  min-width: 6.5rem;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  tbody
+  td:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  tbody
+  th:first-child {
+  color: color-mix(in srgb, var(--ap-fg) 78%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--ap-muted) var(--ap-kv-bg-mix, 26%),
+    transparent
+  );
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  tbody
+  tr:hover
+  > td:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="kv"]
+  tbody
+  tr:hover
+  > th:first-child {
+  background: color-mix(
+    in srgb,
+    var(--ap-muted) calc(var(--ap-kv-bg-mix, 26%) + 12%),
+    transparent
+  );
+}
+
+/* Two-column tables with longer prose/code in column 1 */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="two-col"]
+  th:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="two-col"]
+  td:first-child {
+  width: 34%;
+  min-width: 10rem;
+}
+
+/* Multi-column comparison and benchmark tables */
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="grid"]
+  th {
+  word-break: keep-all;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="grid"]
+  th:first-child,
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="grid"]
+  td:first-child {
+  min-width: 6.5rem;
+  font-weight: 500;
+}
+
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="grid"]
+  th:not(:first-child),
+#write
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  )[data-table-kind="grid"]
+  td:not(:first-child) {
+  min-width: 5rem;
+}
+
+/* ===== Math (MathJax v3, Legacy MathJax & KaTeX Compatibility) ===== */
+#write .md-math-block {
+  margin-block: 1rem;
+  color: var(--ap-math-fg);
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+}
+
+#write .md-math-block .md-rawblock-container {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2rem;
+  text-align: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep rendered inline & display math wrappers completely borderless & transparent */
+#write .md-inline-math-container,
+#write .md-math-container,
+.ap-table-modal-body .md-inline-math-container,
+.ap-table-modal-body .md-math-container {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Base foreground + italic/bold inheritance reset across #write and expand modal */
+#write .md-inline-math,
+#write .md-math-inline,
+#write mjx-container,
+#write mjx-container[jax="SVG"],
+#write .MathJax_Display,
+#write .MathJax_SVG,
+#write .MathJax_SVG_Display,
+#write .MathJax,
+.ap-table-modal-body .md-inline-math,
+.ap-table-modal-body .md-math-inline,
+.ap-table-modal-body mjx-container,
+.ap-table-modal-body mjx-container[jax="SVG"],
+.ap-table-modal-body .MathJax_Display,
+.ap-table-modal-body .MathJax_SVG,
+.ap-table-modal-body .MathJax_SVG_Display,
+.ap-table-modal-body .MathJax {
+  color: var(--ap-math-fg);
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* Live inline-math LaTeX source editing: high-contrast script + subtle pill */
+#write .md-inline-math.md-expand {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--ap-muted) 55%, var(--ap-bg));
+  padding: 0.05em 0.2em;
+}
+
+#write .md-inline-math .md-meta {
+  color: var(--md-char-color);
+  font-family: var(--ap-font-mono);
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: 400;
+}
+
+#write .md-inline-math script {
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Inline math sizing: harmonize with body sans/CJK without line-height bloat */
+#write mjx-container:where(:not([display="true"]):not([display="block"])),
+#write .md-inline-math .MathJax_SVG,
+#write .md-math-inline .MathJax_SVG,
+#write .md-inline-math .MathJax:not(mjx-container),
+#write .md-math-inline .MathJax:not(mjx-container),
+#write .MathJax_SVG,
+#write .MathJax:not(mjx-container),
+.ap-table-modal-body
+  mjx-container:where(:not([display="true"]):not([display="block"])),
+.ap-table-modal-body .md-inline-math .MathJax_SVG,
+.ap-table-modal-body .md-math-inline .MathJax_SVG,
+.ap-table-modal-body .md-inline-math .MathJax:not(mjx-container),
+.ap-table-modal-body .md-math-inline .MathJax:not(mjx-container),
+.ap-table-modal-body .MathJax_SVG,
+.ap-table-modal-body .MathJax:not(mjx-container) {
+  font-size: 1.02em;
+  line-height: 0;
+  padding-inline: 0.1em;
+}
+
+/* Display math sizing: apply 1.12em ONLY on outer display containers */
+#write mjx-container[display="true"],
+#write mjx-container[display="block"],
+#write .md-math-block mjx-container,
+#write .MathJax_Display,
+#write .MathJax_SVG_Display,
+.ap-table-modal-body mjx-container[display="true"],
+.ap-table-modal-body mjx-container[display="block"],
+.ap-table-modal-body .MathJax_Display,
+.ap-table-modal-body .MathJax_SVG_Display {
+  display: block;
+  max-width: 100%;
+  margin-block: 0.5rem;
+  padding-block: 0.2rem;
+  padding-inline: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 1.12em;
+  line-height: 1.2;
+  text-align: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent 1.12 × 1.12 compounding on nested legacy MathJax display output */
+#write .MathJax_SVG_Display .MathJax_SVG,
+#write .MathJax_Display .MathJax,
+.ap-table-modal-body .MathJax_SVG_Display .MathJax_SVG,
+.ap-table-modal-body .MathJax_Display .MathJax {
+  font-size: 1em;
+  line-height: inherit;
+  padding-inline: 0;
+}
+
+#write .md-math-block mjx-container,
+#write .md-math-block .MathJax_Display,
+#write .md-math-block .MathJax_SVG_Display {
+  margin-block: 0;
+}
+
+/* Keep native MathJax SVG baseline alignment intact (never vertical-align: middle) */
+#write mjx-container[jax="SVG"] > svg,
+#write .MathJax_SVG svg,
+.ap-table-modal-body mjx-container[jax="SVG"] > svg,
+.ap-table-modal-body .MathJax_SVG svg {
+  color: inherit;
+}
+
+#write .md-math-block .md-mathjax-midline {
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+}
+
+/* KaTeX compatibility (for pasted/hybrid HTML exports) */
+#write .katex,
+.ap-table-modal-body .katex {
+  color: var(--ap-math-fg);
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+}
+
+#write :not(.katex-display) > .katex,
+.ap-table-modal-body :not(.katex-display) > .katex {
+  font-size: 1.06em;
+  padding-inline: 0.1em;
+}
+
+#write .katex-display,
+.ap-table-modal-body .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2rem;
+}
+
+#write .katex-display > .katex,
+.ap-table-modal-body .katex-display > .katex {
+  display: inline-block;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+/* Math nested inside blockquotes & alerts */
+#write
+  :where(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
+  :is(.md-math-block, .md-inline-math, .md-math-inline) {
+  color: var(--ap-math-fg);
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Inline math inside links inherits link foreground & hover accent color */
+#write
+  a
+  :is(
+    .md-inline-math,
+    .md-math-inline,
+    .md-inline-math-container,
+    mjx-container,
+    mjx-container[jax="SVG"],
+    mjx-container[jax="SVG"] > svg,
+    .MathJax_SVG,
+    .MathJax_SVG svg,
+    .MathJax,
+    .katex
+  ),
+.ap-table-modal-body
+  a
+  :is(
+    .md-inline-math,
+    .md-math-inline,
+    .md-inline-math-container,
+    mjx-container,
+    mjx-container[jax="SVG"],
+    mjx-container[jax="SVG"] > svg,
+    .MathJax_SVG,
+    .MathJax_SVG svg,
+    .MathJax,
+    .katex
+  ) {
+  color: inherit;
+}
+
+/* Typora live inline-math floating preview tooltip (dark-mode safe) */
+#math-inline-preview,
+#math-inline-preview.code-tooltip {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.5rem;
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  box-shadow: var(--ap-shadow-sm);
+}
+
+#math-inline-preview .md-arrow::after {
+  border: 1px solid var(--ap-border);
+  background: var(--ap-bg);
+  color: var(--ap-fg);
+  box-shadow: var(--ap-shadow-sm);
+}
+
+#math-inline-preview mjx-container,
+#math-inline-preview .MathJax_SVG,
+#math-inline-preview .MathJax,
+#math-inline-preview mjx-container[jax="SVG"] > svg,
+#math-inline-preview .MathJax_SVG svg {
+  color: var(--ap-math-fg);
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* ===== Typora Rawblock Math / HTML Edit Panel (Dark-Mode Safe) ===== */
+#write .md-rawblock-on-edit {
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ap-muted) 25%, var(--ap-bg));
+}
+
+#write .md-rawblock:hover > .md-rawblock-container,
+#write .md-rawblock:hover > .md-rawblock-tooltip {
+  transition: background-color 150ms ease;
+}
+
+#write .md-rawblock-control {
+  background: var(--rawblock-edit-panel-bd);
+  color: var(--ap-fg);
+}
+
+#write .md-rawblock-control:not(.md-rawblock-tooltip) {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background: var(--ap-code-bg);
+  padding: 0.5rem 0.75rem;
+}
+
+#write .md-rawblock-input {
+  background: var(--ap-code-bg);
+  color: var(--ap-code-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+#write .md-rawblock-input .CodeMirror {
+  background: transparent;
+  color: var(--ap-code-fg);
+  font-family: var(--ap-font-mono);
+}
+
+#write .md-rawblock-input .CodeMirror-cursor {
+  border-left-color: var(--ap-code-cursor);
+}
+
+#write .md-rawblock-tooltip {
+  border: 1px solid var(--ap-border);
+  border-bottom: 0;
+  border-radius: 0.375rem 0.375rem 0 0;
+  background: var(--ap-bg);
+  color: color-mix(in srgb, var(--ap-fg) 72%, transparent);
+  padding: 0.15rem 0.5rem;
+  font-family: var(--ap-font-mono);
+  font-size: 0.75rem;
+}
+
+#write .md-rawblock-tooltip-name {
+  color: var(--ap-accent);
+  font-weight: 600;
+}
+
+#write .md-rawblock-tooltip-btn {
+  border-radius: 0.25rem;
+  color: color-mix(in srgb, var(--ap-fg) 72%, transparent);
+}
+
+#write .md-rawblock-tooltip-btn:hover {
+  background: color-mix(in srgb, var(--ap-muted) 65%, transparent);
+  color: var(--ap-accent);
+}

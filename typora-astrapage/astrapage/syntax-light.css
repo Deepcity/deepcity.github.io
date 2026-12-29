@@ -1,0 +1,147 @@
+/* AstraPage Typora Theme — Light Syntax Palette (Shiki min-light 1:1 parity) */
+
+.cm-s-inner,
+.cm-s-inner.CodeMirror {
+  background: var(--ap-code-bg, #ffffff);
+  color: var(--ap-code-fg, #24292e);
+}
+
+.cm-s-inner .cm-comment {
+  color: #c2c3c5;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-keyword {
+  color: #d32f2f;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-operator {
+  color: #d32f2f;
+}
+
+.cm-s-inner .cm-string,
+.cm-s-inner .cm-string-2 {
+  color: #22863a;
+}
+
+.cm-s-inner .cm-string.cm-property {
+  color: #d32f2f;
+}
+
+.cm-s-inner .cm-number,
+.cm-s-inner .cm-atom,
+.cm-s-inner .cm-special {
+  color: #1976d2;
+}
+
+.cm-s-inner .cm-def,
+.cm-s-inner .cm-callee,
+.cm-s-inner .cm-function {
+  color: #6f42c1;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-builtin,
+.cm-s-inner .cm-variable-3,
+.cm-s-inner .cm-type,
+.cm-s-inner .cm-meta,
+.cm-s-inner .cm-qualifier {
+  color: #6f42c1;
+}
+
+.cm-s-inner .cm-attribute {
+  color: #6f42c1;
+  font-style: var(--ap-code-italic, normal);
+}
+
+.cm-s-inner .cm-variable {
+  color: #24292e;
+}
+
+.cm-s-inner .cm-variable-2 {
+  color: #ff9800;
+}
+
+.cm-s-inner .cm-property {
+  color: #1976d2;
+}
+
+.cm-s-inner .cm-tag {
+  color: #22863a;
+}
+
+.cm-s-inner .cm-tag.cm-bracket {
+  color: #24292e;
+}
+
+.cm-s-inner .cm-bracket,
+.cm-s-inner .cm-punctuation {
+  color: #212121;
+}
+
+.cm-s-inner .cm-formatting {
+  color: #c2c3c5;
+}
+
+/* Markdown tokens inside fenced blocks */
+.cm-s-inner .cm-header {
+  color: #6f42c1;
+  font-weight: 700;
+}
+
+.cm-s-inner .cm-quote {
+  color: #2b5581;
+  font-style: italic;
+}
+
+.cm-s-inner .cm-strong {
+  color: #6f42c1;
+  font-weight: 700;
+}
+
+.cm-s-inner .cm-em {
+  color: #24292e;
+  font-style: italic;
+}
+
+.cm-s-inner .cm-link,
+.cm-s-inner .cm-url {
+  color: #1976d2;
+  text-decoration: underline;
+}
+
+.cm-s-inner .cm-hr {
+  color: #c2c3c5;
+}
+
+.cm-s-inner .cm-strikethrough {
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+
+/* Diff tokens inside ```diff fences */
+.cm-s-inner .cm-rangeinfo {
+  color: #6f42c1;
+}
+
+.cm-s-inner .cm-positive {
+  background: var(--ap-diff-add-bg, rgba(5, 223, 114, 0.2));
+  color: #22863a;
+}
+
+.cm-s-inner .cm-negative {
+  background: var(--ap-diff-remove-bg, rgba(251, 44, 54, 0.2));
+  color: #d32f2f;
+}
+
+/* Errors & in-block search */
+.cm-s-inner .cm-error,
+.cm-s-inner .cm-invalidchar {
+  color: #cd3131;
+}
+
+.cm-s-inner .cm-searching {
+  border-radius: 2px;
+  background: rgba(255, 152, 0, 0.28);
+}

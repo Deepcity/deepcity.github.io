@@ -1,0 +1,1014 @@
+/* AstraPage Prose Typography & Writing Canvas */
+
+/* ===== Document Root, Canvas & Scrollbars ===== */
+* {
+  scrollbar-width: auto;
+  scrollbar-color: var(--ap-muted) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--ap-muted);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ap-fg) 32%, var(--ap-muted));
+}
+
+html {
+  font-size: 16px;
+  background-color: var(--ap-bg);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-body);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ap-bg);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+content {
+  background-color: var(--ap-bg);
+}
+
+#write {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ap-content-max-width, 48rem);
+  margin: 0 auto;
+  padding: 2rem 1rem 6rem;
+  color: var(--ap-fg);
+  font-family: var(--ap-font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.typora-node #write {
+  min-height: calc(100vh - 4rem);
+  padding-bottom: 45vh;
+}
+
+#write > :first-child {
+  margin-top: 0;
+}
+
+#write > :last-child {
+  margin-bottom: 0;
+}
+
+:target {
+  scroll-margin-block: 1rem;
+}
+
+::selection {
+  background-color: var(--select-text-bg-color);
+  color: var(--select-text-font-color);
+}
+
+/* Focus-visible accessibility outlines */
+#write a:focus-visible,
+#write button:focus-visible,
+#write summary:focus-visible,
+#write pre:focus-visible {
+  outline: 2px dashed var(--ap-accent);
+  outline-offset: 1px;
+  text-decoration: none;
+}
+
+#write pre:focus-visible {
+  border-color: transparent;
+}
+
+/* ===== Focus Mode & Typewriter Mode ===== */
+.on-focus-mode .md-end-block:not(.md-focus):not(.md-focus-container) {
+  opacity: 0.42;
+  transition: opacity 160ms ease;
+}
+
+.on-focus-mode blockquote:not(.md-focus-container),
+.on-focus-mode .md-alert:not(.md-focus-container),
+.on-focus-mode .markdown-alert:not(.md-focus-container),
+.on-focus-mode [data-ap-alert]:not(.md-focus-container),
+.on-focus-mode figure.md-table-fig:not(.md-focus-container),
+.on-focus-mode pre.md-fences:not(.md-focus),
+.on-focus-mode .md-math-block:not(.md-focus),
+.on-focus-mode hr {
+  opacity: 0.42;
+  transition: opacity 160ms ease;
+}
+
+.on-focus-mode blockquote:not(.md-focus-container) .md-end-block,
+.on-focus-mode .md-alert:not(.md-focus-container) .md-end-block,
+.on-focus-mode .markdown-alert:not(.md-focus-container) .md-end-block,
+.on-focus-mode [data-ap-alert]:not(.md-focus-container) .md-end-block {
+  opacity: 1;
+}
+
+.on-focus-mode .md-focus,
+.on-focus-mode .md-focus-container,
+.on-focus-mode .md-focus .md-end-block {
+  opacity: 1;
+}
+
+/* ===== Typora Inline Syntax Markers ===== */
+#write .md-meta,
+#write .md-before,
+#write .md-after {
+  color: var(--md-char-color);
+}
+
+#write .md-url {
+  color: var(--meta-content-color);
+}
+
+#write .md-comment,
+#write .md-tag {
+  color: var(--md-char-color);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875em;
+}
+
+/* ===== YAML Frontmatter ===== */
+#write pre.md-meta-block {
+  box-sizing: border-box;
+  margin: 0 0 2rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--ap-muted) 35%, var(--ap-bg));
+  color: color-mix(in srgb, var(--ap-fg) 72%, transparent);
+  font-family: var(--ap-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#write pre.md-meta-block:empty::before {
+  content: "YAML Frontmatter";
+  color: var(--md-char-color);
+  font-style: italic;
+}
+
+/* ===== Headings (H1–H6) ===== */
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
+  position: relative;
+  color: var(--ap-fg);
+  font-family: var(--ap-font-body);
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+#write .md-heading .md-meta {
+  color: var(--md-char-color);
+  font-weight: 400;
+  font-style: normal;
+}
+
+#write a.md-header-anchor {
+  border: 0;
+  text-decoration: none;
+}
+
+/* Body H1 (legacy mid-document H1) */
+#write h1 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 2.25em;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1.1111111;
+}
+
+/* Document / Post Title H1 */
+#write > h1:first-child,
+#write > pre.md-meta-block + h1 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  color: var(--ap-accent);
+  font-size: 1.875rem;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.2;
+}
+
+@media (max-width: 639px) {
+  #write > h1:first-child,
+  #write > pre.md-meta-block + h1 {
+    font-size: 1.5rem;
+    line-height: 1.3333333;
+  }
+}
+
+#write h2 {
+  margin-top: 2em;
+  margin-bottom: 0.75rem;
+  font-size: 1.5em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.3333333;
+}
+
+#write h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.75rem;
+  font-size: 1.25em;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+#write h4 {
+  margin-top: 1.5em;
+  margin-bottom: 0.75rem;
+  font-size: 1em;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+#write h5 {
+  margin-top: 1.25em;
+  margin-bottom: 0.5rem;
+  font-size: 1em;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.75;
+}
+
+#write h6 {
+  margin-top: 1.25em;
+  margin-bottom: 0.5rem;
+  color: color-mix(in srgb, var(--ap-fg) 80%, transparent);
+  font-size: 1em;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.75;
+}
+
+/* Heading strong & inline code weight/scale adjustments */
+#write h1 strong {
+  color: inherit;
+  font-weight: 900;
+}
+
+#write > h1:first-child strong,
+#write > pre.md-meta-block + h1 strong {
+  color: inherit;
+  font-weight: 800;
+}
+
+#write h2 strong {
+  color: inherit;
+  font-weight: 800;
+}
+
+#write h3 strong,
+#write h4 strong {
+  color: inherit;
+  font-weight: 700;
+}
+
+#write h2 :not(pre) > code {
+  font-size: 0.875em;
+}
+
+#write h3 :not(pre) > code {
+  font-size: 0.9em;
+}
+
+/* Non-focus hover anchor indicator */
+#write :is(h2, h3, h4, h5, h6):not(.md-focus):hover::after {
+  content: " #";
+  opacity: 0.75;
+  color: var(--ap-fg);
+  font-style: normal;
+  font-weight: 400;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ===== Paragraphs, Links, Inline Semantics & HR ===== */
+#write p {
+  margin-block: 1.25em;
+  color: var(--ap-fg);
+  line-height: 1.75;
+}
+
+#write a {
+  color: var(--ap-fg);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: currentColor;
+  text-underline-offset: 4px;
+  overflow-wrap: break-word;
+  transition: color 150ms ease;
+}
+
+#write a:hover {
+  color: var(--ap-accent);
+}
+
+#write strong,
+#write b {
+  color: var(--ap-fg);
+  font-weight: 600;
+}
+
+#write em,
+#write i {
+  font-style: italic;
+}
+
+#write del,
+#write s {
+  opacity: 0.7;
+  text-decoration-line: line-through;
+  text-decoration-color: color-mix(in srgb, var(--ap-fg) 50%, transparent);
+}
+
+#write mark {
+  padding: 0.05em 0.25em;
+  border-radius: 0.2rem;
+  background-color: color-mix(in srgb, var(--ap-accent) 22%, transparent);
+  color: var(--ap-fg);
+}
+
+#write kbd {
+  padding: 0.1875em 0.375em;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.3125rem;
+  background-color: color-mix(in srgb, var(--ap-muted) 45%, var(--ap-bg));
+  box-shadow: 0 2px 0 var(--ap-border);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+#write sub,
+#write sup {
+  position: relative;
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+#write sup {
+  top: -0.45em;
+}
+
+#write sub {
+  bottom: -0.25em;
+}
+
+#write abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* Inline code (low-specificity wrapper so table code overrides cleanly) */
+:where(#write) :not(pre) > code {
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  background-color: color-mix(in srgb, var(--ap-muted) 75%, transparent);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875em;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+:where(#write) :not(pre) > code::before,
+:where(#write) :not(pre) > code::after {
+  content: none;
+}
+
+#write a > code {
+  color: inherit;
+}
+
+#write hr {
+  height: 0;
+  margin-block: 3em;
+  border: 0;
+  border-top: 1px solid var(--ap-border);
+}
+
+/* ===== Lists & Task Lists ===== */
+#write ul,
+#write ol {
+  margin-block: 1.25em;
+  padding-inline-start: 1.625em;
+  color: var(--ap-fg);
+}
+
+#write ul {
+  list-style-type: disc;
+  overflow-x: clip;
+}
+
+#write ol {
+  list-style-type: decimal;
+}
+
+#write ul ul,
+#write ol ol,
+#write ul ol,
+#write ol ul {
+  margin-block: 0.75em;
+}
+
+#write ul ul {
+  list-style-type: circle;
+}
+
+#write ul ul ul {
+  list-style-type: square;
+}
+
+#write li {
+  margin-block: 0.5em;
+  padding-inline-start: 0.375em;
+}
+
+#write li::marker {
+  color: var(--ap-accent);
+}
+
+#write li > p {
+  margin-block: 0.75em;
+}
+
+#write li > p:first-child {
+  margin-top: 0;
+}
+
+#write li > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Task list items */
+#write .md-task-list-item,
+#write .task-list-item {
+  position: relative;
+  list-style-type: none;
+  padding-inline-start: 0.25em;
+}
+
+#write .md-task-list-item > input[type="checkbox"],
+#write .task-list-item > input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  left: -1.45em;
+  top: 0.375em;
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--ap-fg) 32%, var(--ap-border));
+  border-radius: 0.25rem;
+  background-color: var(--ap-bg);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+#write .md-task-list-item > input[type="checkbox"]:hover,
+#write .task-list-item > input[type="checkbox"]:hover {
+  border-color: var(--ap-accent);
+}
+
+#write .md-task-list-item > input[type="checkbox"]:focus-visible,
+#write .task-list-item > input[type="checkbox"]:focus-visible {
+  outline: 2px dashed var(--ap-accent);
+  outline-offset: 2px;
+}
+
+#write .md-task-list-item > input[type="checkbox"]:checked,
+#write .task-list-item > input[type="checkbox"]:checked {
+  border-color: var(--ap-accent);
+  background-color: var(--ap-accent);
+  background-image: var(--ap-checkbox-checkmark);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.78em 0.78em;
+}
+
+#write .md-task-list-item.task-list-done > p,
+#write .task-list-item.task-list-done > p {
+  color: color-mix(in srgb, var(--ap-fg) 58%, transparent);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--ap-fg) 38%, transparent);
+}
+
+/* ===== Blockquotes & Nested Blockquotes ===== */
+#write blockquote {
+  box-sizing: border-box;
+  margin-block: 1.6em;
+  margin-inline: 0;
+  padding-block: 0;
+  padding-inline: 1em 0;
+  border: 0;
+  border-inline-start: 0.25rem solid
+    color-mix(in srgb, var(--ap-accent) 80%, transparent);
+  color: color-mix(in srgb, var(--ap-fg) 88%, transparent);
+  font-style: normal;
+  font-weight: 500;
+  opacity: 1;
+  overflow-wrap: break-word;
+}
+
+#write blockquote p,
+#write blockquote ol,
+#write blockquote ul {
+  color: inherit;
+}
+
+#write blockquote > :first-child {
+  margin-top: 0;
+}
+
+#write blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+#write blockquote p::before,
+#write blockquote p::after {
+  content: none;
+}
+
+#write blockquote strong {
+  color: var(--ap-fg);
+}
+
+#write blockquote pre,
+#write
+  blockquote
+  table:where(
+    :not(.md-grid-board):not(.popover table):not(.md-table-edit table)
+  ),
+#write blockquote .md-math-block,
+#write blockquote .md-image {
+  font-weight: 400;
+}
+
+#write blockquote blockquote {
+  margin-block: 0.9rem;
+  border-inline-start-width: 2px;
+  border-inline-start-color: color-mix(
+    in srgb,
+    var(--ap-accent) 42%,
+    var(--ap-border)
+  );
+  padding-inline-start: 1rem;
+  color: color-mix(in srgb, var(--ap-fg) 84%, transparent);
+}
+
+/* Adjacent sibling top-margin collapse after headings and rules */
+#write :is(h2, h3, h4, hr) + :is(h2, h3, h4, h5, h6, p, ul, ol, blockquote) {
+  margin-top: 0;
+}
+
+/* ===== Native Typora GitHub Alerts & Compat Selectors ===== */
+#write .md-alert,
+#write .markdown-alert,
+#write [data-ap-alert] {
+  --alert-color: var(--ap-accent);
+  box-sizing: border-box;
+  margin-block: 1.5rem;
+  margin-inline: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--alert-color) 28%, transparent);
+  border-left-width: 0.25rem;
+  border-left-style: solid;
+  border-left-color: var(--alert-color);
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, var(--alert-color) 8%, transparent);
+  color: var(--ap-fg);
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+}
+
+#write .md-alert.md-alert-note,
+#write .markdown-alert.markdown-alert-note,
+#write [data-ap-alert="note"] {
+  --alert-color: var(--ap-alert-note);
+}
+
+#write .md-alert.md-alert-tip,
+#write .markdown-alert.markdown-alert-tip,
+#write [data-ap-alert="tip"] {
+  --alert-color: var(--ap-alert-tip);
+}
+
+#write .md-alert.md-alert-important,
+#write .markdown-alert.markdown-alert-important,
+#write [data-ap-alert="important"] {
+  --alert-color: var(--ap-alert-important);
+}
+
+#write .md-alert.md-alert-warning,
+#write .markdown-alert.markdown-alert-warning,
+#write [data-ap-alert="warning"] {
+  --alert-color: var(--ap-alert-warning);
+}
+
+#write .md-alert.md-alert-caution,
+#write .markdown-alert.markdown-alert-caution,
+#write [data-ap-alert="caution"] {
+  --alert-color: var(--ap-alert-caution);
+}
+
+#write .md-alert-text,
+#write .markdown-alert-title,
+#write .ap-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  color: var(--alert-color);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+#write .md-alert-text-icon,
+#write .md-alert-text svg {
+  display: var(--ap-alert-icon-display, none);
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: currentColor;
+}
+
+#write .md-alert-text-container {
+  color: inherit;
+  font-weight: inherit;
+}
+
+#write :is(.md-alert, .markdown-alert, [data-ap-alert]) > :last-child {
+  margin-bottom: 0;
+}
+
+#write
+  :is(.md-alert, .markdown-alert, [data-ap-alert])
+  p:not(.md-alert-text):not(.markdown-alert-title):not(.ap-alert-title) {
+  color: var(--ap-fg);
+  font-weight: 400;
+}
+
+#write :is(.md-alert, .markdown-alert, [data-ap-alert]) > .md-alert-text + p,
+#write
+  :is(.md-alert, .markdown-alert, [data-ap-alert])
+  > .markdown-alert-title
+  + p,
+#write :is(.md-alert, .markdown-alert, [data-ap-alert]) > .ap-alert-title + p {
+  margin-top: 0;
+}
+
+/* Box-drawing ASCII tables inside alerts */
+#write .markdown-alert-ascii-table {
+  box-sizing: border-box;
+  margin-block: 1rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--alert-color) 24%, transparent);
+  border-radius: 0.375rem;
+  padding: 0.75rem 0.875rem;
+  background-color: color-mix(in srgb, var(--alert-color) 6%, transparent);
+  color: var(--ap-fg);
+  font-family: var(--ap-font-mono);
+  font-size: 0.9em;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+#write .markdown-alert-ascii-table code {
+  display: block;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  white-space: inherit;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* ===== Images & Figures ===== */
+#write p > .md-image:only-child {
+  display: block;
+  text-align: center;
+}
+
+#write .md-image > .md-meta {
+  color: var(--meta-content-color);
+  font-family: var(--ap-font-mono);
+  font-size: 0.875em;
+}
+
+#write img {
+  box-sizing: border-box;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 2em;
+  margin-inline: auto;
+  border: 1px solid var(--ap-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--ap-shadow-sm);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+#write img:not([data-no-zoom]):not([src$="#no-zoom"]) {
+  cursor: zoom-in;
+}
+
+#write img:not([data-no-zoom]):not([src$="#no-zoom"]):hover {
+  transform: translateY(-1px);
+  border-color: var(--ap-img-hover-border);
+  box-shadow: var(--ap-img-hover-shadow);
+}
+
+#write img:not([data-no-zoom]):not([src$="#no-zoom"]):focus-visible {
+  outline: 2px dashed var(--ap-accent);
+  outline-offset: 3px;
+}
+
+#write a img,
+#write a img:hover {
+  cursor: pointer;
+  transform: none;
+  border-color: var(--ap-border);
+  box-shadow: var(--ap-shadow-sm);
+}
+
+#write [data-no-zoom] img,
+#write [data-no-zoom] img:hover,
+#write img[data-no-zoom],
+#write img[data-no-zoom]:hover,
+#write img[src$="#no-zoom"],
+#write img[src$="#no-zoom"]:hover {
+  cursor: default;
+  transform: none;
+  border-color: var(--ap-border);
+  box-shadow: var(--ap-shadow-sm);
+}
+
+/* Image URL hash modifiers */
+#write img[src$="#left"] {
+  margin-inline: 0 auto;
+}
+
+#write img[src$="#right"] {
+  margin-inline: auto 0;
+}
+
+#write img[src$="#center"] {
+  margin-inline: auto;
+}
+
+#write img[src$="#no-border"] {
+  border: 0;
+}
+
+#write img[src$="#no-shadow"] {
+  box-shadow: none;
+}
+
+#write
+  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
+    :has(> .ap-table-wrapper)
+  ):not(:has(> .table-wrapper)) {
+  margin-block: 2em;
+  margin-inline: 0;
+}
+
+#write
+  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
+    :has(> .ap-table-wrapper)
+  ):not(:has(> .table-wrapper))
+  > img {
+  margin-block: 0;
+}
+
+#write figcaption {
+  margin-top: 0.8571429em;
+  color: var(--ap-fg);
+  opacity: 0.75;
+  font-size: 0.875em;
+  line-height: 1.4285714;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #write img {
+    transition: none;
+  }
+
+  #write img:not([data-no-zoom]):not([src$="#no-zoom"]):hover {
+    transform: none;
+  }
+}
+
+/* ===== Footnotes ===== */
+#write sup.md-footnote {
+  padding: 0 0.2em;
+  border-radius: 0.25rem;
+  background-color: color-mix(in srgb, var(--ap-accent) 12%, transparent);
+  color: var(--ap-accent);
+  font-size: 0.75em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#write sup.md-footnote a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#write .footnotes-area {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ap-border);
+  color: color-mix(in srgb, var(--ap-fg) 80%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+#write .footnotes-area hr {
+  display: none;
+}
+
+#write .md-def-footnote {
+  margin-block: 0.5rem;
+}
+
+#write .md-def-name {
+  padding-inline: 0.25rem;
+  color: var(--ap-accent);
+  font-weight: 600;
+}
+
+#write .md-def-split {
+  min-width: 0.75rem;
+  color: var(--md-char-color);
+}
+
+#write .md-def-content {
+  color: inherit;
+}
+
+#write .md-reverse-footnote-link {
+  margin-inline-start: 0.25rem;
+  color: var(--ap-accent);
+  text-decoration: none;
+}
+
+#write .md-reverse-footnote-link:hover {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+/* ===== Inline [TOC] ===== */
+#write .md-toc {
+  box-sizing: border-box;
+  margin-block: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ap-border);
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--ap-bg) 65%, var(--ap-muted) 12%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+#write .md-toc-content {
+  margin: 0;
+  padding: 0;
+}
+
+#write .md-toc-tooltip {
+  border: 1px solid var(--ap-border);
+  border-radius: 0.375rem;
+  background-color: var(--ap-bg);
+  color: var(--ap-fg);
+}
+
+#write .md-toc-item {
+  display: block;
+  margin-block: 0.2rem;
+  color: color-mix(in srgb, var(--ap-fg) 50%, transparent);
+  transition: color 150ms ease;
+}
+
+#write .md-toc-item:hover {
+  color: var(--ap-accent);
+}
+
+#write .md-toc-inner {
+  color: inherit;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+#write .md-toc-inner:hover {
+  color: var(--ap-accent);
+  text-decoration: none;
+}
+
+#write .md-toc-h1 {
+  margin-inline-start: 0;
+  color: var(--ap-fg);
+  font-weight: 600;
+}
+
+#write .md-toc-h2 {
+  margin-inline-start: 0;
+}
+
+#write .md-toc-h3 {
+  margin-inline-start: 0.75rem;
+}
+
+#write .md-toc-h4 {
+  margin-inline-start: 1.5rem;
+}
+
+#write .md-toc-h5 {
+  margin-inline-start: 2.25rem;
+}
+
+#write .md-toc-h6 {
+  margin-inline-start: 3rem;
+}
+
+/* ===== Details & Summary ===== */
+#write details {
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 100%;
+  margin-block: 1em;
+  color: var(--ap-fg);
+  cursor: pointer;
+}
+
+#write details[open] {
+  width: 100%;
+}
+
+#write summary {
+  color: var(--ap-fg);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  cursor: pointer;
+  user-select: none;
+}
+
+#write summary::marker {
+  color: var(--ap-accent);
+}
+
+#write details ul {
+  margin-block: 0;
+}
+
+#write details > :not(summary) {
+  cursor: auto;
+}
