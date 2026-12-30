@@ -3606,6 +3606,15 @@ footer.ty-footer {
   flex: 0 0 auto;
 }
 
+/* Render injected UI labels via CSS pseudo-elements so zero Text nodes enter #write */
+[data-ap-label]::after {
+  content: attr(data-ap-label);
+}
+
+[data-ap-label=""]::after {
+  content: none;
+}
+
 /* --------------------------------------------------------------------------
    2. Code Blocks: Copy, Collapse, v2 Filename Badge, Shiki Notations
    -------------------------------------------------------------------------- */
@@ -3641,8 +3650,7 @@ pre.md-fences.ap-code-live {
   left: 0.5rem;
   top: -0.75rem;
   z-index: 3;
-  display: inline-flex;
-  align-items: center;
+  display: block;
   max-width: calc(100% - 9rem);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3933,6 +3941,18 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
   color: color-mix(in srgb, var(--ap-fg) 85%, transparent);
 }
 
+.ap-code-file[hidden] {
+  display: none !important;
+}
+
+.ap-code-file-text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ap-code-file::before {
   content: "";
   display: inline-block;
@@ -3962,6 +3982,10 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
   font-size: 0.78rem;
   line-height: 1.35;
   color: color-mix(in srgb, var(--ap-fg) 58%, transparent);
+}
+
+.ap-code-preview[data-ap-label=""] {
+  display: none;
 }
 
 @media (max-width: 480px) {
@@ -4246,7 +4270,10 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
 
 .ap-quote-block.ap-quote-collapsed
   > .ap-quote-bar
-  .ap-quote-preview:not(:empty) {
+  .ap-quote-preview:not(:empty),
+.ap-quote-block.ap-quote-collapsed
+  > .ap-quote-bar
+  .ap-quote-preview[data-ap-label]:not([data-ap-label=""]) {
   display: block;
 }
 
@@ -4295,7 +4322,7 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
           pre.md-fences.ap-code-live,
           .ap-table-wrapper,
           figure.md-table-fig,
-          .md-image.ap-image-live-host
+          img:not([data-no-zoom]):not([src$="#no-zoom"])
         ):hover
       )
     )
@@ -4309,7 +4336,7 @@ pre.md-fences.ap-code-live.ap-code-collapsed .ap-code-bar {
           pre.md-fences.ap-code-live,
           .ap-table-wrapper,
           figure.md-table-fig,
-          .md-image.ap-image-live-host
+          img:not([data-no-zoom]):not([src$="#no-zoom"])
         ):focus-within
       )
     )
@@ -4481,166 +4508,29 @@ body.typora-export #write [data-no-zoom] img {
   cursor: pointer;
 }
 
-/* Live-Typora Hover Zoom Pill (avoids fighting native image syntax editing) */
-#write
-  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ),
-#write
-  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ) {
-  position: relative;
-  display: block;
-  width: auto;
-  max-width: 100%;
-  margin-block: 2em;
-  line-height: 0;
-  text-align: center;
-}
-
-#write
-  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
-  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ),
-#write
-  :is(blockquote, .md-alert, .markdown-alert, [data-ap-alert])
-  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ) {
-  margin-block: 1.25em;
-}
-
-#write
-  :is(
-    blockquote,
-    .md-alert,
-    .markdown-alert,
-    [data-ap-alert],
-    .ap-quote-body-inner
-  )
-  > p:last-child
-  > .md-image.ap-image-live-host:last-child:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ),
-#write
-  :is(
-    blockquote,
-    .md-alert,
-    .markdown-alert,
-    [data-ap-alert],
-    .ap-quote-body-inner
-  )
-  > p:last-child
-  > .md-image:has(> .ap-image-zoom-btn):last-child:not(.md-expand):not(
-    .md-focus
-  ):not(.md-img-error) {
-  margin-bottom: 0;
-}
-
-#write
-  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
-    :has(> .ap-table-wrapper)
-  ):not(:has(> .table-wrapper))
-  > .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ),
-#write
-  figure:not(.md-table-fig):not(.table-figure):not(:has(> table)):not(
-    :has(> .ap-table-wrapper)
-  ):not(:has(> .table-wrapper))
-  > .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  ) {
-  margin-block: 0;
-}
-
-#write
-  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
-  img,
-#write
-  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  img {
-  margin-block: 0;
-  margin-inline: auto;
-}
-
-#write
-  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
-  img[src$="#left"],
-#write
-  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  img[src$="#left"] {
-  margin-inline: 0 auto;
-}
-
-#write
-  .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(.md-img-error)
-  img[src$="#right"],
-#write
-  .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  img[src$="#right"] {
-  margin-inline: auto 0;
-}
-
-#write .md-image > .ap-image-zoom-btn {
-  position: absolute;
-  top: var(--ap-img-zoom-top, 0.5rem);
-  inset-inline-end: var(--ap-img-zoom-end, 0.5rem);
-  z-index: 4;
+/* Live-Typora Hover Zoom Pill (mounted on document.body outside #write so
+   zero DOM nodes or text ever enter Typora's contenteditable paragraph tree) */
+.ap-image-zoom-btn.ap-image-zoom-live-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9000;
   opacity: 0;
   pointer-events: none;
+  transform: translate3d(
+    var(--ap-img-zoom-x, 0px),
+    var(--ap-img-zoom-y, 0px),
+    0
+  );
 }
 
-#write
-  .md-image.ap-image-live-host:hover:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  > .ap-image-zoom-btn,
-#write
-  .md-image.ap-image-live-host:focus-within:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  > .ap-image-zoom-btn,
-#write
-  .md-image:has(> .ap-image-zoom-btn):hover:not(.md-expand):not(.md-focus):not(
-    .md-img-error
-  )
-  > .ap-image-zoom-btn,
-#write
-  .md-image:has(> .ap-image-zoom-btn):focus-within:not(.md-expand):not(
-    .md-focus
-  ):not(.md-img-error)
-  > .ap-image-zoom-btn {
+.ap-image-zoom-btn.ap-image-zoom-live-overlay[hidden] {
+  display: none !important;
+}
+
+.ap-image-zoom-btn.ap-image-zoom-live-overlay[data-ap-visible="true"] {
   opacity: 1;
   pointer-events: auto;
-}
-
-@media (hover: none) {
-  #write
-    .md-image.ap-image-live-host:not(.md-expand):not(.md-focus):not(
-      .md-img-error
-    )
-    > .ap-image-zoom-btn,
-  #write
-    .md-image:has(> .ap-image-zoom-btn):not(.md-expand):not(.md-focus):not(
-      .md-img-error
-    )
-    > .ap-image-zoom-btn {
-    opacity: 0.88;
-    pointer-events: auto;
-  }
-}
-
-#write .md-image:is(.md-expand, .md-focus, .md-img-error) > .ap-image-zoom-btn {
-  display: none !important;
 }
 
 #ap-image-lightbox[hidden] {

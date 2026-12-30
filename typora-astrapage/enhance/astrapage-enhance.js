@@ -247,6 +247,7 @@
     : null;
 
   let lightboxApi = null;
+  let liveImageZoomApi = null;
   let tableModalApi = null;
   let progressContainerEl = null;
   let tocSidebarEl = null;
@@ -572,6 +573,22 @@
     el.setAttribute("contenteditable", "false");
     el.setAttribute("data-ap-ui", "true");
     return el;
+  }
+
+  function setUiLabel(el, text) {
+    const val = text ? String(text) : "";
+    if (el.getAttribute("data-ap-label") !== val) {
+      el.setAttribute("data-ap-label", val);
+    }
+    if (el.textContent) {
+      el.textContent = "";
+    }
+    return el;
+  }
+
+  function getUiLabel(el) {
+    if (!(el instanceof Element)) return "";
+    return el.getAttribute("data-ap-label") || el.textContent || "";
   }
 
   async function copyPlainText(text) {
@@ -1054,7 +1071,7 @@
     btn.className = "ap-code-copy";
     btn.setAttribute("data-ap-code-copy", "");
     btn.setAttribute("aria-label", t().copyCodeAria);
-    btn.textContent = t().copyCode;
+    setUiLabel(btn, t().copyCode);
     return markNonEditable(btn);
   }
 
@@ -1062,7 +1079,7 @@
     const badge = document.createElement("span");
     badge.className = "ap-code-file-badge";
     badge.setAttribute("data-ap-file-badge", "");
-    badge.textContent = fileName;
+    setUiLabel(badge, fileName);
     return markNonEditable(badge);
   }
 
@@ -1121,7 +1138,7 @@
         getCodeToggleAria(lang, lineCount, collapsed)
       );
       if (labelEl) {
-        labelEl.textContent = collapsed ? t().expand : t().collapse;
+        setUiLabel(labelEl, collapsed ? t().expand : t().collapse);
       }
 
       if (body instanceof HTMLElement) {
@@ -1173,27 +1190,27 @@
 
     const langEl = document.createElement("span");
     langEl.className = "ap-code-lang";
-    langEl.textContent = lang;
+    setUiLabel(langEl, lang);
     bar.appendChild(langEl);
 
-    if (fileName) {
-      const fileEl = document.createElement("span");
-      fileEl.className = "ap-code-file";
-      fileEl.textContent = fileName;
-      bar.appendChild(fileEl);
-    }
+    const fileEl = document.createElement("span");
+    fileEl.className = "ap-code-file";
+    fileEl.hidden = !fileName;
+    const fileTextEl = document.createElement("span");
+    fileTextEl.className = "ap-code-file-text";
+    setUiLabel(fileTextEl, fileName);
+    fileEl.appendChild(fileTextEl);
+    bar.appendChild(fileEl);
 
     const linesEl = document.createElement("span");
     linesEl.className = "ap-code-lines";
-    linesEl.textContent = t().linesCount(lineCount);
+    setUiLabel(linesEl, t().linesCount(lineCount));
     bar.appendChild(linesEl);
 
-    if (previewText) {
-      const previewEl = document.createElement("span");
-      previewEl.className = "ap-code-preview";
-      previewEl.textContent = previewText;
-      bar.appendChild(previewEl);
-    }
+    const previewEl = document.createElement("span");
+    previewEl.className = "ap-code-preview";
+    setUiLabel(previewEl, previewText);
+    bar.appendChild(previewEl);
 
     const actions = markNonEditable(document.createElement("div"));
     actions.className = "ap-code-actions";
@@ -1213,7 +1230,7 @@
 
     const labelSpan = document.createElement("span");
     labelSpan.setAttribute("data-ap-code-label", "");
-    labelSpan.textContent = t().collapse;
+    setUiLabel(labelSpan, t().collapse);
 
     toggleBtn.appendChild(createChevronSvg("ap-code-chevron"));
     toggleBtn.appendChild(labelSpan);
@@ -1268,8 +1285,8 @@
     if (meta.fileName) {
       pre.dataset.apCodeHasFile = "true";
       if (existingBadge) {
-        if (existingBadge.textContent !== meta.fileName) {
-          existingBadge.textContent = meta.fileName;
+        if (getUiLabel(existingBadge) !== meta.fileName) {
+          setUiLabel(existingBadge, meta.fileName);
         }
       } else {
         pre.appendChild(createFileBadge(meta.fileName));
@@ -1299,11 +1316,17 @@
         );
       } else {
         const langEl = existingChrome.querySelector(".ap-code-lang");
+        const fileEl = existingChrome.querySelector(".ap-code-file");
+        const fileTextEl = existingChrome.querySelector(".ap-code-file-text");
         const linesEl = existingChrome.querySelector(".ap-code-lines");
         const previewEl = existingChrome.querySelector(".ap-code-preview");
-        if (langEl) langEl.textContent = meta.baseLang;
-        if (linesEl) linesEl.textContent = t().linesCount(lineCount);
-        if (previewEl) previewEl.textContent = previewText;
+        if (langEl) setUiLabel(langEl, meta.baseLang);
+        if (fileEl instanceof HTMLElement) {
+          fileEl.hidden = !meta.fileName;
+        }
+        if (fileTextEl) setUiLabel(fileTextEl, meta.fileName);
+        if (linesEl) setUiLabel(linesEl, t().linesCount(lineCount));
+        if (previewEl) setUiLabel(previewEl, previewText);
       }
 
       // Auto-expand only on a genuine unfocused -> focused transition
@@ -1410,10 +1433,10 @@
       window.clearTimeout(prevTimer.labelId);
     }
     host.dataset.apCodeCopied = "true";
-    button.textContent = t().copiedCode;
+    setUiLabel(button, t().copiedCode);
 
     const labelId = window.setTimeout(() => {
-      button.textContent = t().copyCode;
+      setUiLabel(button, t().copyCode);
     }, COPY_FEEDBACK_MS);
 
     const holdId = window.setTimeout(() => {
@@ -1490,11 +1513,11 @@
           bq.dataset.apAlert = kind;
           bq.classList.add("markdown-alert", `markdown-alert-${kind}`);
           if (existingTitle) {
-            existingTitle.textContent = title;
+            setUiLabel(existingTitle, title);
           } else {
             const titleEl = markNonEditable(document.createElement("p"));
             titleEl.className = "markdown-alert-title ap-alert-live-title";
-            titleEl.textContent = title;
+            setUiLabel(titleEl, title);
             bq.insertBefore(titleEl, bq.firstChild);
           }
         } else if (bq.dataset.apAlert) {
@@ -1783,7 +1806,7 @@
       toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
       toggleBtn.setAttribute("aria-label", getQuoteAriaLabel(block, collapsed));
       if (labelEl) {
-        labelEl.textContent = collapsed ? t().expand : t().collapse;
+        setUiLabel(labelEl, collapsed ? t().expand : t().collapse);
       }
 
       if (bodyWrap instanceof HTMLElement) {
@@ -1869,7 +1892,7 @@
     if (!shouldEnhanceQuoteBlock(block, bodyNodes, isAlert)) return;
 
     const alertTitleText = titleEl
-      ? (titleEl.textContent || "").trim()
+      ? getUiLabel(titleEl).trim()
       : isAlert && block.dataset.apAlert
         ? ALERT_TITLES[block.dataset.apAlert] || "Note"
         : "";
@@ -1885,20 +1908,20 @@
     } else if (isAlert) {
       const alertTitleSpan = document.createElement("span");
       alertTitleSpan.className = "ap-quote-alert-title";
-      alertTitleSpan.textContent = alertTitleText || t().alertFallbackTitle;
+      setUiLabel(alertTitleSpan, alertTitleText || t().alertFallbackTitle);
       bar.appendChild(alertTitleSpan);
     } else {
       const tag = document.createElement("span");
       tag.className = "ap-quote-tag";
       tag.setAttribute("aria-hidden", "true");
-      tag.textContent = t().quoteTag;
+      setUiLabel(tag, t().quoteTag);
       bar.appendChild(tag);
     }
 
     const preview = document.createElement("span");
     preview.className = "ap-quote-preview";
     preview.setAttribute("aria-hidden", "true");
-    preview.textContent = previewText;
+    setUiLabel(preview, previewText);
     bar.appendChild(preview);
 
     const toggleBtn = markNonEditable(document.createElement("button"));
@@ -1914,7 +1937,7 @@
 
     const labelSpan = document.createElement("span");
     labelSpan.setAttribute("data-ap-quote-label", "");
-    labelSpan.textContent = t().collapse;
+    setUiLabel(labelSpan, t().collapse);
 
     toggleBtn.appendChild(createChevronSvg("ap-quote-chevron"));
     toggleBtn.appendChild(labelSpan);
@@ -2631,111 +2654,381 @@
     };
   }
 
-  function syncImageZoomButtonPosition(mdImage) {
-    if (
-      !(mdImage instanceof HTMLElement) ||
-      !mdImage.isConnected ||
-      mdImage.classList.contains("md-expand") ||
-      mdImage.classList.contains("md-focus") ||
-      mdImage.classList.contains("md-img-error")
-    ) {
-      return;
-    }
-    const btn = mdImage.querySelector(":scope > .ap-image-zoom-btn");
-    const img = mdImage.querySelector("img");
-    if (!(btn instanceof HTMLElement) || !(img instanceof HTMLImageElement)) {
-      return;
-    }
-    const hostRect = mdImage.getBoundingClientRect();
-    const imgRect = img.getBoundingClientRect();
-    if (hostRect.width <= 0 || imgRect.width <= 0 || imgRect.height <= 0) {
-      return;
-    }
-    const inset = 8;
-    const btnWidth = btn.offsetWidth || 64;
-    const rawEnd = Math.max(0, hostRect.right - imgRect.right) + inset;
-    const maxSafeEnd = Math.max(inset, hostRect.width - btnWidth - inset);
-    const endPx = Math.round(clamp(rawEnd, inset, maxSafeEnd));
-    const topPx = Math.round(Math.max(0, imgRect.top - hostRect.top) + inset);
-    btn.style.setProperty("--ap-img-zoom-end", `${endPx}px`);
-    btn.style.setProperty("--ap-img-zoom-top", `${topPx}px`);
-  }
+  function createLiveImageZoomOverlay(root, signal) {
+    document
+      .querySelectorAll(".ap-image-zoom-live-overlay")
+      .forEach(el => el.remove());
 
-  function syncAllImageZoomPositions() {
-    if (!rootEl || mode !== "live") return;
-    rootEl
-      .querySelectorAll(".md-image.ap-image-live-host")
-      .forEach(mdImage => syncImageZoomButtonPosition(mdImage));
+    const btn = markNonEditable(document.createElement("button"));
+    btn.type = "button";
+    btn.className = "ap-image-zoom-btn ap-image-zoom-live-overlay";
+    btn.setAttribute("data-ap-image-zoom", "");
+    btn.setAttribute("aria-label", t().imageZoomBtnAria);
+    btn.dataset.apVisible = "false";
+    btn.hidden = true;
+    btn.appendChild(
+      createSvg("0 0 24 24", [
+        { tag: "circle", attrs: { cx: "11", cy: "11", r: "7" } },
+        "m20 20-3.5-3.5",
+        "M11 8v6",
+        "M8 11h6",
+      ])
+    );
+    const labelSpan = document.createElement("span");
+    setUiLabel(labelSpan, t().imageZoomBtnLabel);
+    btn.appendChild(labelSpan);
+    document.body.appendChild(btn);
+
+    const boundLoadImages = new WeakSet();
+    let activeImg = null;
+    let pointerOverImg = false;
+    let pointerOverBtn = false;
+    let hideTimerId = 0;
+    let syncRafId = 0;
+
+    function clearHideTimer() {
+      if (hideTimerId) {
+        window.clearTimeout(hideTimerId);
+        hideTimerId = 0;
+      }
+    }
+
+    function clearSyncRaf() {
+      if (syncRafId && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(syncRafId);
+        syncRafId = 0;
+      }
+    }
+
+    function isEligibleLiveImage(img) {
+      if (!isZoomableImage(img)) return false;
+      const mdImage = img.closest(".md-image");
+      if (
+        mdImage &&
+        (mdImage.classList.contains("md-expand") ||
+          mdImage.classList.contains("md-focus") ||
+          mdImage.classList.contains("md-img-error"))
+      ) {
+        return false;
+      }
+      if (
+        img.closest('.ap-quote-collapsed, [data-ap-quote-state="collapsed"]')
+      ) {
+        return false;
+      }
+      const lb = document.getElementById("ap-image-lightbox");
+      if (lb && !lb.hidden) return false;
+      const tm = document.getElementById("ap-table-expand-modal");
+      if (tm && !tm.hidden) return false;
+      return true;
+    }
+
+    function getVisibleViewportClip() {
+      let top = 0;
+      let left = 0;
+      let right =
+        window.innerWidth || document.documentElement.clientWidth || 0;
+      let bottom =
+        window.innerHeight || document.documentElement.clientHeight || 0;
+
+      if (typeof window.getComputedStyle === "function") {
+        let anc = root.parentElement;
+        while (
+          anc &&
+          anc !== document.body &&
+          anc !== document.documentElement
+        ) {
+          const cs = window.getComputedStyle(anc);
+          if (
+            /(auto|scroll|hidden|clip)/.test(
+              `${cs.overflow}${cs.overflowX}${cs.overflowY}`
+            )
+          ) {
+            const rect = anc.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              top = Math.max(top, rect.top);
+              left = Math.max(left, rect.left);
+              right = Math.min(right, rect.right);
+              bottom = Math.min(bottom, rect.bottom);
+            }
+          }
+          anc = anc.parentElement;
+        }
+      }
+
+      return { top, left, right, bottom };
+    }
+
+    function hideImmediate() {
+      clearHideTimer();
+      clearSyncRaf();
+      activeImg = null;
+      pointerOverImg = false;
+      pointerOverBtn = false;
+      btn.dataset.apVisible = "false";
+      btn.hidden = true;
+    }
+
+    function syncPosition() {
+      syncRafId = 0;
+      if (
+        !(activeImg instanceof HTMLImageElement) ||
+        !activeImg.isConnected ||
+        !isEligibleLiveImage(activeImg)
+      ) {
+        hideImmediate();
+        return;
+      }
+
+      const imgRect = activeImg.getBoundingClientRect();
+      if (imgRect.width < 24 || imgRect.height < 24) {
+        btn.dataset.apVisible = "false";
+        return;
+      }
+
+      if (btn.hidden) {
+        btn.hidden = false;
+      }
+
+      const inset = 8;
+      const btnW = btn.offsetWidth || 64;
+      const btnH = btn.offsetHeight || 26;
+      const x = Math.round(
+        Math.max(imgRect.left + inset, imgRect.right - btnW - inset)
+      );
+      const y = Math.round(imgRect.top + inset);
+
+      const clip = getVisibleViewportClip();
+      if (
+        clip.right > clip.left &&
+        clip.bottom > clip.top &&
+        (y < clip.top ||
+          y + btnH > clip.bottom ||
+          x < clip.left ||
+          x + btnW > clip.right)
+      ) {
+        btn.dataset.apVisible = "false";
+        return;
+      }
+
+      btn.style.setProperty("--ap-img-zoom-x", `${x}px`);
+      btn.style.setProperty("--ap-img-zoom-y", `${y}px`);
+      btn.dataset.apVisible = "true";
+    }
+
+    function scheduleSync() {
+      if (!activeImg) return;
+      if (typeof window.requestAnimationFrame === "function") {
+        if (syncRafId) return;
+        syncRafId = window.requestAnimationFrame(syncPosition);
+      } else {
+        syncPosition();
+      }
+    }
+
+    function scheduleHide() {
+      clearHideTimer();
+      hideTimerId = window.setTimeout(() => {
+        hideTimerId = 0;
+        if (
+          !pointerOverImg &&
+          !pointerOverBtn &&
+          document.activeElement !== btn
+        ) {
+          hideImmediate();
+        }
+      }, 45);
+    }
+
+    function showForImage(img) {
+      clearHideTimer();
+      activeImg = img;
+      if (!img.complete && !boundLoadImages.has(img)) {
+        boundLoadImages.add(img);
+        img.addEventListener("load", scheduleSync, { once: true, signal });
+      }
+      syncPosition();
+    }
+
+    root.addEventListener(
+      "pointerover",
+      event => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const img = target.closest("img");
+        if (!(img instanceof HTMLImageElement) || !isEligibleLiveImage(img)) {
+          return;
+        }
+        pointerOverImg = true;
+        showForImage(img);
+      },
+      { passive: true, signal }
+    );
+
+    root.addEventListener(
+      "pointerout",
+      event => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const fromImg = target.closest("img");
+        if (!fromImg || fromImg !== activeImg) return;
+        const rel = event.relatedTarget;
+        if (
+          rel instanceof Node &&
+          (btn.contains(rel) || activeImg.contains(rel))
+        ) {
+          return;
+        }
+        pointerOverImg = false;
+        scheduleHide();
+      },
+      { passive: true, signal }
+    );
+
+    btn.addEventListener(
+      "pointerenter",
+      () => {
+        pointerOverBtn = true;
+        clearHideTimer();
+        syncPosition();
+      },
+      { passive: true, signal }
+    );
+
+    btn.addEventListener(
+      "pointerleave",
+      event => {
+        pointerOverBtn = false;
+        const rel = event.relatedTarget;
+        if (rel instanceof Node && activeImg && activeImg.contains(rel)) {
+          return;
+        }
+        scheduleHide();
+      },
+      { passive: true, signal }
+    );
+
+    btn.addEventListener(
+      "focus",
+      () => {
+        clearHideTimer();
+        syncPosition();
+      },
+      { signal }
+    );
+
+    btn.addEventListener(
+      "blur",
+      () => {
+        if (!pointerOverImg && !pointerOverBtn) {
+          scheduleHide();
+        }
+      },
+      { signal }
+    );
+
+    function guardOverlayPress(event) {
+      if (event.type === "mousedown" && event.button !== 0) return;
+      if (
+        event.type === "pointerdown" &&
+        event.pointerType === "mouse" &&
+        event.button !== 0
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    btn.addEventListener("pointerdown", guardOverlayPress, {
+      capture: true,
+      signal,
+    });
+    btn.addEventListener("mousedown", guardOverlayPress, {
+      capture: true,
+      signal,
+    });
+
+    btn.addEventListener(
+      "click",
+      event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const targetImg = activeImg;
+        hideImmediate();
+        if (targetImg && lightboxApi && isZoomableImage(targetImg)) {
+          lightboxApi.open(targetImg);
+        }
+      },
+      { signal }
+    );
+
+    window.addEventListener("scroll", scheduleSync, {
+      capture: true,
+      passive: true,
+      signal,
+    });
+    window.addEventListener("resize", scheduleSync, {
+      passive: true,
+      signal,
+    });
+    document.addEventListener(
+      "selectionchange",
+      () => {
+        if (activeImg) scheduleSync();
+      },
+      { signal }
+    );
+    root.addEventListener(
+      "keydown",
+      () => {
+        if (activeImg) scheduleSync();
+      },
+      { passive: true, signal }
+    );
+
+    return {
+      refresh() {
+        if (activeImg) {
+          syncPosition();
+        }
+      },
+      syncLocale() {
+        btn.setAttribute("aria-label", t().imageZoomBtnAria);
+        setUiLabel(labelSpan, t().imageZoomBtnLabel);
+        if (activeImg) {
+          syncPosition();
+        }
+      },
+      destroy() {
+        hideImmediate();
+        btn.remove();
+      },
+    };
   }
 
   function enhanceAllImages(root) {
     if (mode === "live") {
-      for (const btn of Array.from(
-        root.querySelectorAll(".ap-image-zoom-btn")
-      )) {
-        const host = btn.parentElement;
-        const hostImg = host ? host.querySelector("img") : null;
-        if (
-          !(host instanceof HTMLElement) ||
-          !host.classList.contains("md-image") ||
-          !hostImg ||
-          !isZoomableImage(hostImg)
-        ) {
-          if (host instanceof HTMLElement) {
-            host.classList.remove("ap-image-live-host");
-          }
-          btn.remove();
-        }
+      // Never inject DOM elements or text nodes inside #write/.md-image in live mode:
+      // Typora's inline paragraph serializer parses child nodes of <p>/.md-image into Markdown text.
+      root
+        .querySelectorAll(".ap-image-zoom-btn")
+        .forEach(legacyBtn => legacyBtn.remove());
+      root
+        .querySelectorAll(".ap-image-live-host")
+        .forEach(host => host.classList.remove("ap-image-live-host"));
+      if (liveImageZoomApi) {
+        liveImageZoomApi.refresh();
       }
+      return;
     }
 
     const images = Array.from(root.querySelectorAll("img"));
     for (const img of images) {
       if (!isZoomableImage(img)) continue;
-      if (mode === "export") {
-        if (!img.hasAttribute("tabindex")) {
-          img.setAttribute("tabindex", "0");
-          img.dataset.apTabindex = "true";
-        }
-      } else {
-        const mdImage = img.closest(".md-image");
-        if (mdImage instanceof HTMLElement) {
-          if (!mdImage.classList.contains("ap-image-live-host")) {
-            mdImage.classList.add("ap-image-live-host");
-          }
-          if (!mdImage.querySelector(":scope > .ap-image-zoom-btn")) {
-            const btn = markNonEditable(document.createElement("button"));
-            btn.type = "button";
-            btn.className = "ap-image-zoom-btn";
-            btn.setAttribute("data-ap-image-zoom", "");
-            btn.setAttribute("aria-label", t().imageZoomBtnAria);
-            btn.appendChild(
-              createSvg("0 0 24 24", [
-                { tag: "circle", attrs: { cx: "11", cy: "11", r: "7" } },
-                "m20 20-3.5-3.5",
-                "M11 8v6",
-                "M8 11h6",
-              ])
-            );
-            const span = document.createElement("span");
-            span.textContent = t().imageZoomBtnLabel;
-            btn.appendChild(span);
-            mdImage.appendChild(btn);
-          }
-          if (
-            controller &&
-            img.dataset.apImgLoadBound !== "true" &&
-            !img.complete
-          ) {
-            img.dataset.apImgLoadBound = "true";
-            img.addEventListener(
-              "load",
-              () => syncImageZoomButtonPosition(mdImage),
-              { once: true, signal: controller.signal }
-            );
-          }
-          syncImageZoomButtonPosition(mdImage);
-        }
+      if (!img.hasAttribute("tabindex")) {
+        img.setAttribute("tabindex", "0");
+        img.dataset.apTabindex = "true";
       }
     }
   }
@@ -2748,7 +3041,12 @@
     if (!(fig instanceof HTMLElement) || !fig.isConnected) return;
     const maxScroll = Math.max(0, fig.scrollWidth - fig.clientWidth);
     const scrollX = clamp(fig.scrollLeft, 0, maxScroll);
-    fig.style.setProperty("--ap-table-scroll-x", `${scrollX}px`);
+    const nextVal = `${scrollX}px`;
+    const prevVal = fig.style.getPropertyValue("--ap-table-scroll-x");
+    if (scrollX === 0 && !prevVal) return;
+    if (prevVal !== nextVal) {
+      fig.style.setProperty("--ap-table-scroll-x", nextVal);
+    }
   }
 
   function syncAllTableScrollOffsets() {
@@ -2824,7 +3122,7 @@
       ])
     );
     const label = document.createElement("span");
-    label.textContent = t().tableExpandBtnLabel;
+    setUiLabel(label, t().tableExpandBtnLabel);
     btn.appendChild(label);
     return btn;
   }
@@ -3565,25 +3863,6 @@
       signal,
     });
 
-    if (mode === "live") {
-      function syncHoveredImageHost(event) {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const mdImage = target.closest(".md-image.ap-image-live-host");
-        if (mdImage instanceof HTMLElement && root.contains(mdImage)) {
-          syncImageZoomButtonPosition(mdImage);
-        }
-      }
-      root.addEventListener("pointerover", syncHoveredImageHost, {
-        passive: true,
-        signal,
-      });
-      root.addEventListener("focusin", syncHoveredImageHost, {
-        passive: true,
-        signal,
-      });
-    }
-
     root.addEventListener(
       "click",
       event => {
@@ -3697,23 +3976,7 @@
           return;
         }
 
-        // 7. Live-Typora hover image zoom button
-        const imgZoomBtn = target.closest("[data-ap-image-zoom]");
-        if (
-          imgZoomBtn instanceof HTMLButtonElement &&
-          root.contains(imgZoomBtn)
-        ) {
-          event.preventDefault();
-          event.stopPropagation();
-          const mdImage = imgZoomBtn.closest(".md-image");
-          const img = mdImage ? mdImage.querySelector("img") : null;
-          if (img && lightboxApi && isZoomableImage(img)) {
-            lightboxApi.open(img);
-          }
-          return;
-        }
-
-        // 8. Image click (plain click in Export; Alt+Click in Live Typora)
+        // 7. Image click (plain click in Export; Alt+Click in Live Typora)
         if (target instanceof HTMLImageElement && isZoomableImage(target)) {
           if (mode === "export" || event.altKey) {
             event.preventDefault();
@@ -3844,7 +4107,7 @@
         !(host instanceof HTMLElement) ||
         host.dataset.apCodeCopied !== "true"
       ) {
-        btn.textContent = t().copyCode;
+        setUiLabel(btn, t().copyCode);
       }
     });
 
@@ -3874,10 +4137,10 @@
           );
         }
         if (labelEl) {
-          labelEl.textContent = collapsed ? t().expand : t().collapse;
+          setUiLabel(labelEl, collapsed ? t().expand : t().collapse);
         }
         if (linesEl && lineCount) {
-          linesEl.textContent = t().linesCount(Number(lineCount));
+          setUiLabel(linesEl, t().linesCount(Number(lineCount)));
         }
         if (barEl) {
           barEl.setAttribute(
@@ -3904,25 +4167,20 @@
         );
       }
       if (labelEl) {
-        labelEl.textContent = collapsed ? t().expand : t().collapse;
+        setUiLabel(labelEl, collapsed ? t().expand : t().collapse);
       }
       if (tagEl) {
-        tagEl.textContent = t().quoteTag;
+        setUiLabel(tagEl, t().quoteTag);
       }
     });
 
     root.querySelectorAll("[data-ap-table-expand]").forEach(btn => {
       btn.setAttribute("aria-label", t().tableExpandBtnAria);
       const span = btn.querySelector("span");
-      if (span) span.textContent = t().tableExpandBtnLabel;
+      if (span) setUiLabel(span, t().tableExpandBtnLabel);
     });
 
-    root.querySelectorAll("[data-ap-image-zoom]").forEach(btn => {
-      btn.setAttribute("aria-label", t().imageZoomBtnAria);
-      const span = btn.querySelector("span");
-      if (span) span.textContent = t().imageZoomBtnLabel;
-    });
-
+    if (liveImageZoomApi) liveImageZoomApi.syncLocale();
     if (lightboxApi) lightboxApi.syncLocale();
     if (tableModalApi) tableModalApi.syncLocale();
   }
@@ -4207,6 +4465,9 @@
     const { signal } = controller;
 
     lightboxApi = createLightbox(signal);
+    if (mode === "live") {
+      liveImageZoomApi = createLiveImageZoomOverlay(rootEl, signal);
+    }
     tableModalApi = createTableExpandModal(signal);
 
     bindRootEvents(rootEl, signal);
@@ -4217,7 +4478,6 @@
       "resize",
       () => {
         syncAllTableScrollOffsets();
-        syncAllImageZoomPositions();
       },
       {
         passive: true,
@@ -4289,6 +4549,11 @@
       controller = null;
     }
 
+    if (liveImageZoomApi) {
+      liveImageZoomApi.destroy();
+      liveImageZoomApi = null;
+    }
+
     if (lightboxApi) {
       lightboxApi.destroy();
       lightboxApi = null;
@@ -4326,7 +4591,7 @@
     } else if (
       initialized ||
       document.querySelector(
-        "[data-ap-ui], [data-ap-quote-bound], [data-ap-code-bound], [data-ap-table-bound], .ap-image-live-host, #ap-image-lightbox, #ap-table-expand-modal, .ap-progress-container, .ap-toc-sidebar"
+        "[data-ap-ui], [data-ap-quote-bound], [data-ap-code-bound], [data-ap-table-bound], .ap-image-live-host, .ap-image-zoom-live-overlay, #ap-image-lightbox, #ap-table-expand-modal, .ap-progress-container, .ap-toc-sidebar"
       )
     ) {
       teardownEnhancements();

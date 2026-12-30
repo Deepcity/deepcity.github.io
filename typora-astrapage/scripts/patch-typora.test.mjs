@@ -1461,3 +1461,424 @@ describe("self-contained release ZIP resource resolution and isolated execution"
     }
   });
 });
+
+describe("live Typora #write zero-text-node & external image zoom overlay invariants", () => {
+  it("never injects .ap-image-zoom-btn into .md-image and renders all [data-ap-ui] labels via [data-ap-label]::after without DOM Text nodes", () => {
+    const enhanceSrc = fs.readFileSync(REPO_ENHANCE_PATH, "utf8");
+    const widgetsCss = fs.readFileSync(
+      path.resolve(__dirname, "..", "astrapage", "widgets.css"),
+      "utf8"
+    );
+
+    // 1. Live image zoom button is mounted as a body-level overlay outside #write, never appended to mdImage
+    assert.equal(
+      /mdImage\.appendChild\(/.test(enhanceSrc),
+      false,
+      "enhance script must never append child elements inside Typora .md-image spans"
+    );
+    assert.match(
+      enhanceSrc,
+      /ap-image-zoom-live-overlay/,
+      "enhance script must create body-mounted .ap-image-zoom-live-overlay for live mode"
+    );
+
+    // 2. CSS pseudo-element rule renders [data-ap-label] so zero Text nodes enter #write
+    assert.match(
+      widgetsCss,
+      /\[data-ap-label\]::after\s*\{\s*content:\s*attr\(data-ap-label\);/,
+      "widgets.css must render [data-ap-label] via ::after content: attr(data-ap-label)"
+    );
+    assert.match(
+      widgetsCss,
+      /\.ap-image-zoom-btn\.ap-image-zoom-live-overlay\s*\{/,
+      "widgets.css must define fixed overlay positioning for .ap-image-zoom-live-overlay"
+    );
+
+    // 3. Execute enhance script in a minimal live-Typora VM DOM and verify zero text leaks into #write paragraphs
+    class MockNode {
+      constructor(nodeType) {
+        this.nodeType = nodeType;
+        this.parentNode = null;
+        this.childNodes = [];
+      }
+      get parentElement() {
+        return this.parentNode && this.parentNode.nodeType === 1
+          ? this.parentNode
+          : null;
+      }
+      get firstChild() {
+        return this.childNodes[0] || null;
+      }
+      appendChild(child) {
+        if (child.parentNode) {
+          const idx = child.parentNode.childNodes.indexOf(child);
+          if (idx !== -1) child.parentNode.childNodes.splice(idx, 1);
+        }
+        child.parentNode = this;
+        this.childNodes.push(child);
+        return child;
+      }
+      insertBefore(child, ref) {
+        if (!ref) return this.appendChild(child);
+        if (child.parentNode) {
+          const idx = child.parentNode.childNodes.indexOf(child);
+          if (idx !== -1) child.parentNode.childNodes.splice(idx, 1);
+        }
+        const refIdx = this.childNodes.indexOf(ref);
+        child.parentNode = this;
+        if (refIdx === -1) {
+          this.childNodes.push(child);
+        } else {
+          this.childNodes.splice(refIdx, 0, child);
+        }
+        return child;
+      }
+      remove() {
+        if (!this.parentNode) return;
+        const idx = this.parentNode.childNodes.indexOf(this);
+        if (idx !== -1) this.parentNode.childNodes.splice(idx, 1);
+        this.parentNode = null;
+      }
+      contains(other) {
+        let cur = other;
+        while (cur) {
+          if (cur === this) return true;
+          cur = cur.parentNode;
+        }
+        return false;
+      }
+    }
+
+    class MockText extends MockNode {
+      constructor(text) {
+        super(3);
+        this.nodeValue = String(text);
+      }
+      get textContent() {
+        return this.nodeValue;
+      }
+      set textContent(v) {
+        this.nodeValue = String(v);
+      }
+    }
+
+    class MockElement extends MockNode {
+      constructor(tagName) {
+        super(1);
+        this.tagName = String(tagName).toUpperCase();
+        this.attributes = new Map();
+        this.dataset = {};
+        this.style = {
+          props: new Map(),
+          setProperty(k, v) {
+            this.props.set(k, String(v));
+          },
+          getPropertyValue(k) {
+            return this.props.get(k) || "";
+          },
+          removeProperty(k) {
+            this.props.delete(k);
+          },
+          overflow: "",
+        };
+        this.hidden = false;
+        this.disabled = false;
+        this.isConnected = true;
+        const classSet = new Set();
+        this.classSet = classSet;
+        this.classList = {
+          add(...tokens) {
+            tokens.forEach(t => classSet.add(t));
+          },
+          remove(...tokens) {
+            tokens.forEach(t => classSet.delete(t));
+          },
+          contains(t) {
+            return classSet.has(t);
+          },
+          toggle(t, force) {
+            const next =
+              force === undefined ? !classSet.has(t) : Boolean(force);
+            if (next) classSet.add(t);
+            else classSet.delete(t);
+            return next;
+          },
+          get length() {
+            return classSet.size;
+          },
+          [Symbol.iterator]() {
+            return classSet[Symbol.iterator]();
+          },
+        };
+      }
+      get className() {
+        return Array.from(this.classSet).join(" ");
+      }
+      set className(v) {
+        this.classSet = new Set(String(v).split(/\s+/).filter(Boolean));
+      }
+      get id() {
+        return this.attributes.get("id") || "";
+      }
+      set id(v) {
+        if (v) this.attributes.set("id", String(v));
+        else this.attributes.delete("id");
+      }
+      setAttribute(name, val) {
+        this.attributes.set(name, String(val));
+      }
+      getAttribute(name) {
+        return this.attributes.has(name) ? this.attributes.get(name) : null;
+      }
+      hasAttribute(name) {
+        return this.attributes.has(name);
+      }
+      removeAttribute(name) {
+        this.attributes.delete(name);
+      }
+      get children() {
+        return this.childNodes.filter(n => n.nodeType === 1);
+      }
+      get textContent() {
+        return this.childNodes.map(c => c.textContent).join("");
+      }
+      set textContent(v) {
+        this.childNodes = [];
+        if (v) this.appendChild(new MockText(v));
+      }
+      addEventListener() {}
+      removeEventListener() {}
+      focus() {}
+      blur() {}
+      getBoundingClientRect() {
+        return { top: 40, left: 40, right: 540, bottom: 280, width: 500, height: 240 };
+      }
+      matches(sel) {
+        return sel
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean)
+          .some(part => {
+            if (part === "*") return true;
+            if (part.startsWith("#")) return this.id === part.slice(1);
+            if (part.startsWith(".")) {
+              return part
+                .slice(1)
+                .split(".")
+                .every(c => this.classSet.has(c));
+            }
+            if (part.startsWith("[") && part.endsWith("]")) {
+              const inner = part.slice(1, -1);
+              const eq = inner.indexOf("=");
+              if (eq === -1) return this.hasAttribute(inner);
+              const k = inner.slice(0, eq);
+              const v = inner.slice(eq + 1).replace(/^["']|["']$/g, "");
+              return this.getAttribute(k) === v;
+            }
+            return this.tagName.toLowerCase() === part.toLowerCase();
+          });
+      }
+      closest(sel) {
+        if (this.matches(sel)) return this;
+        let cur = this.parentElement;
+        while (cur && cur.nodeType === 1) {
+          if (cur.matches(sel)) return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+      querySelectorAll(sel) {
+        const cleanSel = sel.replace(/^:scope\s*>\s*/, "");
+        const directOnly = /^:scope\s*>/.test(sel);
+        const results = [];
+        const visit = node => {
+          for (const child of node.children) {
+            if (child.matches(cleanSel)) results.push(child);
+            if (!directOnly) visit(child);
+          }
+        };
+        visit(this);
+        return results;
+      }
+      querySelector(sel) {
+        return this.querySelectorAll(sel)[0] || null;
+      }
+    }
+
+    class MockHTMLImageElement extends MockElement {
+      constructor() {
+        super("img");
+        this.complete = true;
+        this.naturalWidth = 800;
+      }
+      get src() {
+        return this.getAttribute("src") || "";
+      }
+      set src(v) {
+        this.setAttribute("src", v);
+      }
+    }
+
+    class MockHTMLButtonElement extends MockElement {
+      constructor() {
+        super("button");
+      }
+    }
+
+    const htmlEl = new MockElement("html");
+    htmlEl.setAttribute("lang", "zh-CN");
+    const headEl = new MockElement("head");
+    const bodyEl = new MockElement("body");
+    htmlEl.appendChild(headEl);
+    htmlEl.appendChild(bodyEl);
+
+    const sidebar = new MockElement("div");
+    sidebar.id = "typora-sidebar";
+    bodyEl.appendChild(sidebar);
+
+    const writeEl = new MockElement("div");
+    writeEl.id = "write";
+    writeEl.setAttribute("contenteditable", "true");
+    bodyEl.appendChild(writeEl);
+
+    function buildImageParagraph(alt, src) {
+      const p = new MockElement("p");
+      const mdImg = new MockElement("span");
+      mdImg.className = "md-image";
+      const meta = new MockElement("span");
+      meta.className = "md-meta";
+      meta.textContent = `![${alt}](${src})`;
+      const img = new MockHTMLImageElement();
+      img.setAttribute("src", src);
+      img.setAttribute("alt", alt);
+      mdImg.appendChild(meta);
+      mdImg.appendChild(img);
+      p.appendChild(mdImg);
+      return p;
+    }
+
+    const pIntro = new MockElement("p");
+    pIntro.textContent = "故障信息中台架构设计中文验证段落内容说明测试文本";
+    const pImg1 = buildImageParagraph("图一", "fig1.png");
+    const pImg2 = buildImageParagraph("图二", "fig2.png");
+    writeEl.appendChild(pIntro);
+    writeEl.appendChild(pImg1);
+    writeEl.appendChild(pImg2);
+
+    const doc = {
+      readyState: "complete",
+      documentElement: htmlEl,
+      head: headEl,
+      body: bodyEl,
+      activeElement: null,
+      createElement(tag) {
+        if (tag.toLowerCase() === "img") return new MockHTMLImageElement();
+        if (tag.toLowerCase() === "button") return new MockHTMLButtonElement();
+        return new MockElement(tag);
+      },
+      createElementNS(_ns, tag) {
+        return new MockElement(tag);
+      },
+      createTextNode(t) {
+        return new MockText(t);
+      },
+      createTreeWalker(root) {
+        const texts = [];
+        const walk = n => {
+          for (const c of n.childNodes) {
+            if (c.nodeType === 3) texts.push(c);
+            else if (c.nodeType === 1) walk(c);
+          }
+        };
+        walk(root);
+        let idx = -1;
+        return {
+          nextNode() {
+            idx += 1;
+            return texts[idx] || null;
+          },
+        };
+      },
+      getElementById(id) {
+        if (htmlEl.id === id) return htmlEl;
+        return htmlEl.querySelector(`#${id}`);
+      },
+      querySelector(sel) {
+        return htmlEl.querySelector(sel);
+      },
+      querySelectorAll(sel) {
+        return htmlEl.querySelectorAll(sel);
+      },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+
+    const win = {
+      document: doc,
+      Element: MockElement,
+      HTMLElement: MockElement,
+      HTMLImageElement: MockHTMLImageElement,
+      HTMLButtonElement: MockHTMLButtonElement,
+      HTMLAnchorElement: MockElement,
+      Node: Object.assign(MockNode, {
+        ELEMENT_NODE: 1,
+        TEXT_NODE: 3,
+      }),
+      NodeFilter: { SHOW_TEXT: 4 },
+      AbortController,
+      MutationObserver: class {
+        observe() {}
+        disconnect() {}
+      },
+      getComputedStyle() {
+        return {
+          getPropertyValue(prop) {
+            if (prop === "--ap-theme-active") return "1";
+            if (prop === "--ap-theme-mode") return "light";
+            return "";
+          },
+          overflow: "visible",
+          overflowX: "visible",
+          overflowY: "visible",
+          lineHeight: "26px",
+          fontSize: "16px",
+        };
+      },
+      matchMedia() {
+        return { matches: false, addEventListener() {}, removeEventListener() {} };
+      },
+      requestAnimationFrame(cb) {
+        cb();
+        return 1;
+      },
+      cancelAnimationFrame() {},
+      setTimeout,
+      clearTimeout,
+      performance: { now: () => 1000 },
+      location: { hash: "" },
+      innerWidth: 1280,
+      innerHeight: 900,
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    win.window = win;
+
+    vm.runInNewContext(enhanceSrc, win, { filename: "astrapage-enhance.js" });
+
+    // Paragraphs containing images must preserve exact Markdown source text without "放大"
+    assert.equal(pImg1.textContent, "![图一](fig1.png)");
+    assert.equal(pImg2.textContent, "![图二](fig2.png)");
+    assert.equal(writeEl.querySelectorAll(".ap-image-zoom-btn").length, 0);
+
+    // Body-level live overlay button exists outside #write with data-ap-label="放大" and zero textContent
+    const overlayBtn = bodyEl.querySelector(".ap-image-zoom-live-overlay");
+    assert.ok(overlayBtn, "live image zoom overlay button mounted on body");
+    assert.equal(writeEl.contains(overlayBtn), false);
+    assert.equal(overlayBtn.textContent, "");
+    const overlayLabelSpan = overlayBtn.querySelector("span");
+    assert.equal(overlayLabelSpan.getAttribute("data-ap-label"), "放大");
+
+    win.__astraPageEnhance.destroy({ permanent: true });
+    assert.equal(bodyEl.querySelector(".ap-image-zoom-live-overlay"), null);
+  });
+});
