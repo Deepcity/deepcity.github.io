@@ -96,7 +96,8 @@ html[data-theme="dark"] {
     scrollbar-color: var(--color-muted) transparent;
   }
   html {
-    @apply overflow-y-scroll scroll-smooth;
+    @apply scroll-smooth bg-background;
+    scrollbar-gutter: stable;
     scroll-padding-top: 5.25rem;
   }
   body {
