@@ -2,9 +2,10 @@
 import {
   LOCALE_META,
   PREFERRED_LANG_STORAGE_KEY,
-  getOtherLocale,
+  SUPPORTED_LOCALES,
   type Locale,
 } from "@/i18n/config";
+import { useTranslations } from "@/i18n/translations";
 import {
   getAlternateLocalePath,
   getLocaleFromPathname,
@@ -20,27 +21,18 @@ interface Props {
 
 const {
   locale = getLocaleFromPathname(Astro.url.pathname),
-  alternateHref,
   class: className = "",
 } = Astro.props;
 
-const targetLocale = getOtherLocale(locale);
+const t = useTranslations(locale);
 const strippedPath = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, "");
 const isNotFoundPage = strippedPath === "/404" || strippedPath === "/404.html";
-
-const fallbackTargetHref = isNotFoundPage
-  ? getLocalePath(targetLocale, "/")
-  : getAlternateLocalePath(Astro.url.pathname, targetLocale);
-const targetHref = alternateHref ?? fallbackTargetHref;
 
 const currentHref = isNotFoundPage
   ? getLocalePath(locale, "/")
   : getLocalePath(locale, Astro.url.pathname);
 
-const zhHref = locale === "zh" ? currentHref : targetHref;
-const enHref = locale === "en" ? currentHref : targetHref;
-
-const menuLabel = locale === "zh" ? "切换语言" : "Language";
+const menuLabel = t.nav.languageMenuLabel;
 
 const languageOptions: Array<{
   code: Locale;
@@ -48,24 +40,23 @@ const languageOptions: Array<{
   href: string;
   htmlLang: string;
   isActive: boolean;
-}> = [
-  {
-    code: "zh",
-    label: "简体中文",
-    href: zhHref,
-    htmlLang: LOCALE_META.zh.htmlLang,
-    isActive: locale === "zh",
-  },
-  {
-    code: "en",
-    label: "English",
-    href: enHref,
-    htmlLang: LOCALE_META.en.htmlLang,
-    isActive: locale === "en",
-  },
-];
+}> = SUPPORTED_LOCALES.map(code => {
+  const meta = LOCALE_META[code];
+  const href =
+    code === locale
+      ? currentHref
+      : isNotFoundPage
+        ? getLocalePath(code, "/")
+        : getAlternateLocalePath(Astro.url.pathname, code);
 
-const menuId = "language-switcher-menu";
+  return {
+    code,
+    label: meta.label,
+    href,
+    htmlLang: meta.htmlLang,
+    isActive: code === locale,
+  };
+});
 ---
 
 <div
@@ -77,27 +68,26 @@ const menuId = "language-switcher-menu";
   data-open="false"
   data-lang-storage-key={PREFERRED_LANG_STORAGE_KEY}
 >
-  <!-- Desktop: borderless icon trigger + floating dropdown menu -->
+  <!-- Desktop: compact bordered trigger + floating dropdown menu -->
   <div class="relative hidden sm:inline-flex sm:items-center">
     <button
       type="button"
       data-lang-trigger
       aria-haspopup="menu"
       aria-expanded="false"
-      aria-controls={menuId}
       aria-label={menuLabel}
       title={menuLabel}
-      class="focus-outline inline-flex h-8 items-center justify-center gap-1 rounded-md px-1.5 text-foreground transition-colors hover:bg-muted/50 hover:text-accent"
+      class="focus-outline inline-flex h-8 items-center justify-center gap-1 rounded-[6px] border border-border px-2 text-foreground/85 transition-colors hover:border-accent/55 hover:bg-muted/70 hover:text-accent"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.9"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class="size-5 shrink-0"
+        class="size-[1.05rem] shrink-0"
         aria-hidden="true"
       >
         <circle cx="12" cy="12" r="9"></circle>
@@ -106,6 +96,12 @@ const menuId = "language-switcher-menu";
         <path d="M11.5 3a17 17 0 0 0 0 18"></path>
         <path d="M12.5 3a17 17 0 0 1 0 18"></path>
       </svg>
+      <span
+        lang={LOCALE_META[locale].htmlLang}
+        class="text-[0.75rem] leading-none font-medium"
+      >
+        {LOCALE_META[locale].shortLabel}
+      </span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -114,7 +110,7 @@ const menuId = "language-switcher-menu";
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class="size-3.5 shrink-0 opacity-65 transition-transform duration-150 group-data-[open=true]/lang:rotate-180 motion-reduce:transition-none"
+        class="size-3 shrink-0 opacity-65 transition-transform duration-150 group-data-[open=true]/lang:rotate-180 motion-reduce:transition-none"
         aria-hidden="true"
       >
         <path d="M6 9l6 6l6 -6"></path>
@@ -122,13 +118,12 @@ const menuId = "language-switcher-menu";
     </button>
 
     <div
-      id={menuId}
       role="menu"
       aria-label={menuLabel}
       aria-hidden="true"
       inert
       data-lang-menu
-      class="pointer-events-none invisible absolute end-0 top-full z-50 mt-2 min-w-[9.5rem] translate-y-1 rounded-xl border border-border bg-background/95 p-1.5 opacity-0 shadow-lg backdrop-blur-md transition-all duration-150 ease-out group-data-[open=true]/lang:pointer-events-auto group-data-[open=true]/lang:visible group-data-[open=true]/lang:translate-y-0 group-data-[open=true]/lang:opacity-100 motion-reduce:transition-none"
+      class="pointer-events-none invisible absolute end-0 top-full z-50 mt-2 min-w-[10rem] translate-y-1 rounded-xl border border-border bg-background/98 p-1.5 opacity-0 shadow-lg backdrop-blur-md transition-all duration-150 ease-out group-data-[open=true]/lang:pointer-events-auto group-data-[open=true]/lang:visible group-data-[open=true]/lang:translate-y-0 group-data-[open=true]/lang:opacity-100 motion-reduce:transition-none"
     >
       <ul class="space-y-0.5" role="none">
         {
@@ -137,6 +132,7 @@ const menuId = "language-switcher-menu";
               <a
                 href={option.href}
                 hreflang={option.htmlLang}
+                lang={option.htmlLang}
                 role="menuitemradio"
                 aria-checked={option.isActive ? "true" : "false"}
                 aria-current={option.isActive ? "page" : undefined}
@@ -145,8 +141,8 @@ const menuId = "language-switcher-menu";
                 class:list={[
                   "flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors",
                   option.isActive
-                    ? "bg-accent/10 font-medium text-accent"
-                    : "text-foreground/85 hover:bg-muted/70 hover:text-foreground",
+                    ? "bg-accent/12 font-semibold text-accent"
+                    : "text-foreground/85 hover:bg-muted/80 hover:text-strong",
                 ]}
               >
                 <span>{option.label}</span>
@@ -173,9 +169,9 @@ const menuId = "language-switcher-menu";
     </div>
   </div>
 
-  <!-- Mobile: clean segmented control inside mobile menu drawer -->
+  <!-- Mobile: 2x2 segmented control inside mobile menu drawer -->
   <div
-    class="grid w-full grid-cols-2 gap-1 rounded-lg border border-border/80 bg-muted/40 p-1 sm:hidden"
+    class="grid w-full grid-cols-2 gap-1 rounded-lg border border-border bg-muted/50 p-1 sm:hidden"
     role="group"
     aria-label={menuLabel}
   >
@@ -184,6 +180,7 @@ const menuId = "language-switcher-menu";
         <a
           href={option.href}
           hreflang={option.htmlLang}
+          lang={option.htmlLang}
           aria-current={option.isActive ? "page" : undefined}
           data-lang-switch={option.code}
           data-lang-active={option.isActive ? "true" : "false"}
@@ -191,7 +188,7 @@ const menuId = "language-switcher-menu";
             "flex items-center justify-center rounded-md px-2 py-1.5 text-xs whitespace-nowrap transition-colors",
             option.isActive
               ? "bg-background font-semibold text-accent shadow-xs"
-              : "font-medium text-foreground/75 hover:text-foreground",
+              : "font-medium text-muted-fg hover:text-strong",
           ]}
         >
           {option.label}
@@ -202,7 +199,7 @@ const menuId = "language-switcher-menu";
 </div>
 
 <script>
-  import { PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+  import { isLocale, PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
 
   const CLEANUP_KEY = "__languageSwitcherCleanup";
 
@@ -211,7 +208,7 @@ const menuId = "language-switcher-menu";
   };
 
   function persistLocale(targetLocale: string | undefined) {
-    if (targetLocale === "zh" || targetLocale === "en") {
+    if (isLocale(targetLocale)) {
       try {
         localStorage.setItem(PREFERRED_LANG_STORAGE_KEY, targetLocale);
       } catch {
@@ -229,8 +226,6 @@ const menuId = "language-switcher-menu";
     const controller = new AbortController();
     const { signal } = controller;
 
-    // Persist preferred locale for any [data-lang-switch] link on the page
-    // (header dropdown, mobile segmented toggle, and post translation links).
     document.addEventListener(
       "click",
       event => {

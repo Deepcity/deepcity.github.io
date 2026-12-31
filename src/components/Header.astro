@@ -17,18 +17,14 @@ import {
 } from "@/i18n/utils";
 
 interface Props {
-  layoutWidth?: "default" | "wide";
+  layoutWidth?: "default" | "wide" | "full";
   locale?: Locale;
   alternateHref?: string;
 }
 
-const {
-  layoutWidth = "default",
-  locale = getLocaleFromPathname(Astro.url.pathname),
-  alternateHref,
-} = Astro.props;
+const { locale = getLocaleFromPathname(Astro.url.pathname), alternateHref } =
+  Astro.props;
 const { pathname } = Astro.url;
-const layoutClass = layoutWidth === "wide" ? "app-layout-wide" : "app-layout";
 const t = useTranslations(locale);
 const localeMeta = LOCALE_META[locale];
 
@@ -50,142 +46,149 @@ const isActive = (path: string) => {
 <a
   id="skip-to-content"
   href="#main-content"
-  class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4"
+  class="absolute start-6 -top-full z-50 rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-accent shadow-sm transition-all focus:top-3"
 >
   {t.nav.skipToContent}
 </a>
 
 <header
-  class:list={[
-    layoutClass,
-    "flex flex-col items-center justify-between sm:flex-row",
-  ]}
+  class="sticky top-0 z-30 w-full border-b border-border bg-background/95 backdrop-blur-md"
 >
   <div
     id="top-nav-wrap"
-    class:list={[
-      "py-4 sm:py-6",
-      "border-b border-border",
-      "relative w-full bg-background",
-      "flex items-baseline justify-between sm:items-center",
-    ]}
+    class="w-full px-5 py-3.5 sm:flex sm:min-h-[4.25rem] sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-3 lg:px-12"
   >
-    <a
-      href={getLocalePath(locale, "/")}
-      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
-    >
-      {localeMeta.siteTitle}
-    </a>
-    <nav
-      id="nav-menu"
-      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
-    >
+    <div class="flex w-full items-center justify-between sm:w-auto">
+      <a
+        href={getLocalePath(locale, "/")}
+        class="font-serif text-[1.2rem] leading-none font-semibold tracking-[-0.015em] whitespace-nowrap text-strong transition-colors hover:text-accent sm:text-[1.35rem]"
+      >
+        {localeMeta.siteTitle}
+      </a>
+
       <button
         id="menu-btn"
-        class="focus-outline self-end p-2 sm:hidden"
+        class="focus-outline inline-flex size-9 items-center justify-center rounded-[6px] border border-border text-foreground transition-colors hover:border-accent/55 hover:text-accent sm:hidden"
         aria-label={t.nav.openMenu}
         data-open-label={t.nav.openMenu}
         data-close-label={t.nav.closeMenu}
         aria-expanded="false"
         aria-controls="menu-items"
       >
-        <IconX id="close-icon" class="hidden" />
-        <IconMenuDeep id="menu-icon" />
+        <IconX id="close-icon" class="hidden size-5" />
+        <IconMenuDeep id="menu-icon" class="size-5" />
       </button>
+    </div>
+
+    <nav
+      id="nav-menu"
+      aria-label="Primary"
+      class="flex w-full flex-col sm:w-auto sm:flex-row sm:items-center sm:justify-end"
+    >
       <ul
         id="menu-items"
         class:list={[
-          "mt-4 grid w-48 grid-cols-2 place-content-center gap-2",
+          "mt-3.5 grid w-full grid-cols-3 gap-1.5 border-t border-border/75 pt-3.5",
           "hidden",
-          "sm:mt-0 sm:flex sm:w-auto sm:items-center sm:gap-x-3 sm:gap-y-0 md:gap-x-4",
+          "sm:mt-0 sm:flex sm:w-auto sm:items-center sm:gap-x-5 sm:gap-y-0 sm:border-0 sm:pt-0",
         ]}
       >
-        <li class="col-span-2">
+        <li class="col-span-1">
           <a
             href={getLocalePath(locale, "/posts/")}
             class:list={[
-              "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
+              "block rounded-md px-2.5 py-2 text-center text-[0.9rem] font-medium whitespace-nowrap text-muted-fg transition-colors hover:text-strong sm:rounded-none sm:px-1 sm:py-1",
               { "active-nav": isActive("/posts") },
             ]}
           >
             {t.nav.posts}
           </a>
         </li>
-        <li class="col-span-2">
+        <li class="col-span-1">
           <a
             href={getLocalePath(locale, "/tags/")}
             class:list={[
-              "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
+              "block rounded-md px-2.5 py-2 text-center text-[0.9rem] font-medium whitespace-nowrap text-muted-fg transition-colors hover:text-strong sm:rounded-none sm:px-1 sm:py-1",
               { "active-nav": isActive("/tags") },
             ]}
           >
             {t.nav.tags}
           </a>
         </li>
-        <li class="col-span-2">
+        <li class="col-span-1">
           <a
             href={getLocalePath(locale, "/about/")}
             class:list={[
-              "block px-4 py-3 text-center font-medium hover:text-accent sm:px-2 sm:py-1",
+              "block rounded-md px-2.5 py-2 text-center text-[0.9rem] font-medium whitespace-nowrap text-muted-fg transition-colors hover:text-strong sm:rounded-none sm:px-1 sm:py-1",
               { "active-nav": isActive("/about") },
             ]}
           >
             {t.nav.about}
           </a>
         </li>
-        {
-          SITE.showArchives && (
-            <li class="col-span-2 sm:flex sm:items-center sm:justify-center">
+
+        <li aria-hidden="true" class="hidden h-4 w-px bg-border sm:block"></li>
+
+        <li
+          class="col-span-3 flex items-center justify-center gap-2 pt-1 sm:col-span-1 sm:gap-2 sm:pt-0"
+        >
+          {
+            SITE.showArchives && (
               <LinkButton
                 href={getLocalePath(locale, "/archives/")}
                 class:list={[
-                  "focus-outline flex w-full items-center justify-center px-4 py-3 font-medium transition-colors sm:size-8 sm:rounded-md sm:p-0 sm:hover:bg-muted/50",
+                  "focus-outline inline-flex size-9 items-center justify-center rounded-[6px] border border-border text-foreground/85 transition-colors hover:border-accent/55 hover:bg-muted/70 hover:text-accent sm:size-8",
                   {
-                    "active-nav [&>svg]:stroke-accent": isActive("/archives"),
+                    "border-accent/60 bg-accent/10 text-accent [&>svg]:stroke-accent":
+                      isActive("/archives"),
                   },
                 ]}
                 title={t.nav.archives}
                 aria-label={t.nav.archives}
               >
-                <IconArchive class="hidden sm:inline-block" />
-                <span class="sm:sr-only">{t.nav.archives}</span>
+                <IconArchive class="size-[1.1rem]" />
+                <span class="sr-only">{t.nav.archives}</span>
               </LinkButton>
-            </li>
-          )
-        }
-        <li class="col-span-1 flex items-center justify-center">
+            )
+          }
+
           <LinkButton
             href={getLocalePath(locale, "/search/")}
             class:list={[
-              "focus-outline flex size-12 items-center justify-center p-3 transition-colors sm:size-8 sm:rounded-md sm:p-0 sm:hover:bg-muted/50",
-              { "[&>svg]:stroke-accent": isActive("/search") },
+              "focus-outline inline-flex size-9 items-center justify-center rounded-[6px] border border-border text-foreground/85 transition-colors hover:border-accent/55 hover:bg-muted/70 hover:text-accent sm:size-8",
+              {
+                "border-accent/60 bg-accent/10 text-accent [&>svg]:stroke-accent":
+                  isActive("/search"),
+              },
             ]}
             title={t.nav.search}
             aria-label={t.nav.search}
           >
-            <IconSearch />
+            <IconSearch class="size-[1.1rem]" />
             <span class="sr-only">{t.nav.search}</span>
           </LinkButton>
-        </li>
-        {
-          SITE.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
+
+          {
+            SITE.lightAndDarkMode && (
               <button
                 id="theme-btn"
-                class="focus-outline relative flex size-12 items-center justify-center p-4 transition-colors sm:size-8 sm:rounded-md sm:p-0 sm:hover:bg-muted/50 hover:[&>svg]:stroke-accent"
+                class="focus-outline relative inline-flex size-9 items-center justify-center rounded-[6px] border border-border text-foreground/85 transition-colors hover:border-accent/55 hover:bg-muted/70 hover:text-accent sm:size-8"
                 title={t.nav.toggleTheme}
                 aria-label="auto"
                 aria-live="polite"
               >
-                <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                <IconMoon class="absolute top-[50%] left-[50%] size-[1.1rem] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                <IconSunHigh class="absolute top-[50%] left-[50%] size-[1.1rem] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
               </button>
-            </li>
-          )
-        }
-        <li
-          class="col-span-2 flex items-center justify-center pt-1.5 sm:col-span-1 sm:pt-0"
-        >
+            )
+          }
+
+          <div class="hidden sm:inline-flex">
+            <LanguageSwitcher locale={locale} alternateHref={alternateHref} />
+          </div>
+        </li>
+
+        <li class="col-span-3 pt-1.5 sm:hidden">
           <LanguageSwitcher locale={locale} alternateHref={alternateHref} />
         </li>
       </ul>

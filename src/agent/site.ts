@@ -10,6 +10,8 @@ import {
 } from "./shared/pathing.js";
 import type {
   HomeSidecar,
+  LocalizedHomeGuide,
+  LocalizedPostCompanion,
   PostSidecar,
   RelatedPost,
   SidecarLocale,
@@ -23,13 +25,34 @@ export type {
   SidecarLocale,
 } from "./types.js";
 
-const BLOG_EN_ROOT = path.join(REPO_ROOT, "src", "data", "blog-en");
+const TRANSLATED_BLOG_ROOTS = [
+  path.join(REPO_ROOT, "src", "data", "blog-en"),
+  path.join(REPO_ROOT, "src", "data", "blog-ja"),
+  path.join(REPO_ROOT, "src", "data", "blog-ko"),
+];
 
-const EN_RELATION_LABELS: Record<string, string> = {
-  前置阅读: "Prerequisite",
-  后续阅读: "Follow-up",
-  相邻主题: "Related Topic",
-  相关阅读: "Related",
+const LOCALIZED_RELATION_LABELS: Record<
+  Exclude<SidecarLocale, "zh">,
+  Record<string, string>
+> = {
+  en: {
+    前置阅读: "Prerequisite",
+    后续阅读: "Follow-up",
+    相邻主题: "Related Topic",
+    相关阅读: "Related",
+  },
+  ja: {
+    前置阅读: "前提知識",
+    后续阅读: "発展記事",
+    相邻主题: "関連トピック",
+    相关阅读: "関連記事",
+  },
+  ko: {
+    前置阅读: "선행 읽기",
+    后续阅读: "후속 읽기",
+    相邻主题: "인접 주제",
+    相关阅读: "관련 글",
+  },
 };
 
 function canonicalizePostHref<T>(value: T): T {
@@ -51,7 +74,7 @@ function canonicalizePostHref<T>(value: T): T {
 }
 
 function stripExistingLocalePrefix(value: string): string {
-  const stripped = value.replace(/^\/(?:zh|en)(?=\/|$)/u, "");
+  const stripped = value.replace(/^\/(?:zh|en|ja|ko)(?=\/|$)/u, "");
   return stripped === "" ? "/" : stripped;
 }
 
@@ -98,11 +121,31 @@ function translateRelationLabel(
   relation: string | undefined,
   locale?: SidecarLocale
 ): string | undefined {
-  if (locale !== "en" || typeof relation !== "string") {
+  if (!locale || locale === "zh" || typeof relation !== "string") {
     return relation;
   }
 
-  return EN_RELATION_LABELS[relation] ?? relation;
+  return LOCALIZED_RELATION_LABELS[locale]?.[relation] ?? relation;
+}
+
+function pickLocalizedCompanion(
+  i18n: PostSidecar["i18n"],
+  locale?: SidecarLocale
+): LocalizedPostCompanion | undefined {
+  if (!i18n || !locale || locale === "zh") {
+    return undefined;
+  }
+  return i18n[locale] ?? i18n.en;
+}
+
+function pickLocalizedHomeGuide(
+  i18n: HomeSidecar["i18n"],
+  locale?: SidecarLocale
+): LocalizedHomeGuide | undefined {
+  if (!i18n || !locale || locale === "zh") {
+    return undefined;
+  }
+  return i18n[locale] ?? i18n.en;
 }
 
 export function localizePostSidecar(
@@ -114,27 +157,26 @@ export function localizePostSidecar(
   }
 
   const normalized: PostSidecar = { ...sidecar };
+  const localized = pickLocalizedCompanion(sidecar.i18n, locale);
 
-  if (locale === "en" && sidecar.i18n?.en) {
-    const en = sidecar.i18n.en;
-
-    if (en.key_takeaway?.trim()) {
-      normalized.key_takeaway = en.key_takeaway;
+  if (localized) {
+    if (localized.key_takeaway?.trim()) {
+      normalized.key_takeaway = localized.key_takeaway;
     }
 
-    if (en.research_context?.trim()) {
-      normalized.research_context = en.research_context;
+    if (localized.research_context?.trim()) {
+      normalized.research_context = localized.research_context;
     }
 
     if (
-      Array.isArray(en.discussion_prompts) &&
-      en.discussion_prompts.length > 0
+      Array.isArray(localized.discussion_prompts) &&
+      localized.discussion_prompts.length > 0
     ) {
-      normalized.discussion_prompts = [...en.discussion_prompts];
+      normalized.discussion_prompts = [...localized.discussion_prompts];
     }
 
-    if (en.public_commentary?.trim()) {
-      normalized.public_commentary = en.public_commentary;
+    if (localized.public_commentary?.trim()) {
+      normalized.public_commentary = localized.public_commentary;
     }
   }
 
@@ -171,39 +213,44 @@ export function localizeHomeSidecar(
   }
 
   const normalized: HomeSidecar = { ...sidecar };
+  const localized = pickLocalizedHomeGuide(sidecar.i18n, locale);
 
-  if (locale === "en" && sidecar.i18n?.en) {
-    const en = sidecar.i18n.en;
-
-    if (en.title?.trim()) {
-      normalized.title = en.title;
+  if (localized) {
+    if (localized.title?.trim()) {
+      normalized.title = localized.title;
     }
 
-    if (en.summary?.trim()) {
-      normalized.summary = en.summary;
+    if (localized.summary?.trim()) {
+      normalized.summary = localized.summary;
     }
 
-    if (en.agent_role?.trim()) {
-      normalized.agent_role = en.agent_role;
+    if (localized.agent_role?.trim()) {
+      normalized.agent_role = localized.agent_role;
     }
 
-    if (en.site_overview?.trim()) {
-      normalized.site_overview = en.site_overview;
-    }
-
-    if (Array.isArray(en.focus_topics) && en.focus_topics.length > 0) {
-      normalized.focus_topics = [...en.focus_topics];
-    }
-
-    if (Array.isArray(en.highlights) && en.highlights.length > 0) {
-      normalized.highlights = [...en.highlights];
+    if (localized.site_overview?.trim()) {
+      normalized.site_overview = localized.site_overview;
     }
 
     if (
-      Array.isArray(en.recommended_paths) &&
-      en.recommended_paths.length > 0
+      Array.isArray(localized.focus_topics) &&
+      localized.focus_topics.length > 0
     ) {
-      normalized.recommended_paths = en.recommended_paths.map(item => ({
+      normalized.focus_topics = [...localized.focus_topics];
+    }
+
+    if (
+      Array.isArray(localized.highlights) &&
+      localized.highlights.length > 0
+    ) {
+      normalized.highlights = [...localized.highlights];
+    }
+
+    if (
+      Array.isArray(localized.recommended_paths) &&
+      localized.recommended_paths.length > 0
+    ) {
+      normalized.recommended_paths = localized.recommended_paths.map(item => ({
         ...item,
       }));
     }
@@ -229,18 +276,21 @@ export function localizeHomeSidecar(
   return normalized;
 }
 
-function mapBlogEnToCanonicalBlogPath(absolutePath: string): string | null {
-  const relativePath = path.relative(BLOG_EN_ROOT, absolutePath);
-
-  if (
-    !relativePath ||
-    relativePath.startsWith("..") ||
-    path.isAbsolute(relativePath)
-  ) {
-    return null;
+function mapTranslatedBlogToCanonicalBlogPath(
+  absolutePath: string
+): string | null {
+  for (const root of TRANSLATED_BLOG_ROOTS) {
+    const relativePath = path.relative(root, absolutePath);
+    if (
+      relativePath &&
+      !relativePath.startsWith("..") &&
+      !path.isAbsolute(relativePath)
+    ) {
+      return path.join(BLOG_ROOT, relativePath);
+    }
   }
 
-  return path.join(BLOG_ROOT, relativePath);
+  return null;
 }
 
 export async function loadPostAgentSidecar(
@@ -257,7 +307,7 @@ export async function loadPostAgentSidecar(
   );
 
   if (!rawSidecar) {
-    const canonicalPath = mapBlogEnToCanonicalBlogPath(absolutePath);
+    const canonicalPath = mapTranslatedBlogToCanonicalBlogPath(absolutePath);
 
     if (canonicalPath) {
       rawSidecar = await readJsonIfExists<PostSidecar>(

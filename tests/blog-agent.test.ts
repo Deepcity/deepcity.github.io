@@ -1883,6 +1883,40 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
         ["/en/posts/post-4/", "Related"],
       ]
     );
+
+    // locale="ja" and locale="ko" resolve translated blog paths, translate relation labels,
+    // prefix /ja and /ko with trailing slashes, and fall back to i18n.en companion fields when ja/ko block is absent.
+    const jaLoaded = await loadPostAgentSidecar(
+      `src/data/blog-ja/${postId}.md`,
+      "ja"
+    );
+    assert.equal(jaLoaded.route_path, `/ja/posts/${postId}/`);
+    assert.equal(jaLoaded.key_takeaway, "English key takeaway.");
+    assert.deepEqual(
+      jaLoaded.related_posts.map(item => [item.route_path, item.relation]),
+      [
+        ["/ja/posts/post-1/", "前提知識"],
+        ["/ja/posts/post-2/", "発展記事"],
+        ["/ja/posts/post-3/", "関連トピック"],
+        ["/ja/posts/post-4/", "関連記事"],
+      ]
+    );
+
+    const koLoaded = await loadPostAgentSidecar(
+      `src/data/blog-ko/${postId}.md`,
+      "ko"
+    );
+    assert.equal(koLoaded.route_path, `/ko/posts/${postId}/`);
+    assert.equal(koLoaded.key_takeaway, "English key takeaway.");
+    assert.deepEqual(
+      koLoaded.related_posts.map(item => [item.route_path, item.relation]),
+      [
+        ["/ko/posts/post-1/", "선행 읽기"],
+        ["/ko/posts/post-2/", "후속 읽기"],
+        ["/ko/posts/post-3/", "인접 주제"],
+        ["/ko/posts/post-4/", "관련 글"],
+      ]
+    );
   } finally {
     await fs.rm(sidecarPath, { force: true });
   }
@@ -1980,6 +2014,28 @@ test("site sidecar loaders project i18n.en, translate relations, map blog-en, an
     assert.ok(
       loadedEnHome.recommended_paths.every(
         item => item.href.startsWith("/en/") && item.href.endsWith("/")
+      )
+    );
+  }
+
+  const loadedJaHome = await loadHomeAgentSidecar("ja");
+  if (loadedJaHome) {
+    assert.equal(loadedJaHome.route_path, "/ja/");
+    assert.equal(loadedJaHome.title, "研究ガイド");
+    assert.ok(
+      loadedJaHome.recommended_paths.every(
+        item => item.href.startsWith("/ja/") && item.href.endsWith("/")
+      )
+    );
+  }
+
+  const loadedKoHome = await loadHomeAgentSidecar("ko");
+  if (loadedKoHome) {
+    assert.equal(loadedKoHome.route_path, "/ko/");
+    assert.equal(loadedKoHome.title, "연구 가이드");
+    assert.ok(
+      loadedKoHome.recommended_paths.every(
+        item => item.href.startsWith("/ko/") && item.href.endsWith("/")
       )
     );
   }

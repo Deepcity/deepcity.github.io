@@ -219,6 +219,66 @@ test("verifyDist validates bilingual /zh/ and /en/ builds including localized RS
   }
 });
 
+test("verifyDist validates 4-locale (/zh/, /en/, /ja/, /ko/) builds including Japanese & Korean RSS, OG, and Pagefind indexes", async () => {
+  const tmpDir = await fs.mkdtemp(
+    path.join(os.tmpdir(), "verify-dist-quadlingual-")
+  );
+  try {
+    await createMinimalBilingualDist(tmpDir);
+    const rss = (title, link) =>
+      `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><item><title>Hello</title><link>${link}</link></item></channel></rss>`;
+
+    for (const [locale, htmlLang] of [
+      ["ja", "ja"],
+      ["ko", "ko"],
+    ]) {
+      const extraFiles = {
+        [`${locale}/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Home</title><meta property="og:image" content="https://deepcity.github.io/${locale}/og.png"></head><body><a href="/${locale}/posts/hello-world/">Post</a><a href="/${locale}/about/">About</a><a href="/${locale}/rss.xml">RSS</a></body></html>`,
+        [`${locale}/about/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>About</title></head><body></body></html>`,
+        [`${locale}/posts/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Posts</title></head><body></body></html>`,
+        [`${locale}/posts/hello-world/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Hello World</title></head><body></body></html>`,
+        [`${locale}/tags/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Tags</title></head><body></body></html>`,
+        [`${locale}/archives/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Archives</title></head><body></body></html>`,
+        [`${locale}/search/index.html`]: `<!doctype html><html lang="${htmlLang}"><head><title>Search</title></head><body><script src="/pagefind/pagefind.js"></script></body></html>`,
+        [`${locale}/rss.xml`]: rss(
+          `Blog (${locale})`,
+          `https://deepcity.github.io/${locale}/posts/hello-world/`
+        ),
+        [`${locale}/og.png`]: `fake-${locale}-png`,
+      };
+      for (const [relPath, content] of Object.entries(extraFiles)) {
+        const fullPath = path.join(tmpDir, relPath);
+        await fs.mkdir(path.dirname(fullPath), { recursive: true });
+        await fs.writeFile(fullPath, content, "utf8");
+      }
+    }
+
+    await fs.writeFile(
+      path.join(tmpDir, "pagefind/pagefind-entry.json"),
+      JSON.stringify({
+        version: "1.4.0",
+        languages: {
+          "zh-cn": { page_count: 1 },
+          en: { page_count: 1 },
+          ja: { page_count: 1 },
+          ko: { page_count: 1 },
+        },
+      }),
+      "utf8"
+    );
+
+    const passReport = await verifyDist({
+      distDir: tmpDir,
+      siteUrl: "https://deepcity.github.io",
+    });
+    assert.equal(passReport.ok, true, passReport.errors.join("\n"));
+    assert.equal(passReport.stats.post_pages, 4);
+    assert.equal(passReport.stats.pagefind_pages, 4);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("verifyDist flags broken internal links and rendered KaTeX errors", async () => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "verify-dist-fail-"));
   try {

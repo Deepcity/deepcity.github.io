@@ -10,7 +10,7 @@
     h3,
     h4,
     th {
-      @apply mb-3 text-foreground;
+      @apply mb-3 text-strong;
       overflow-wrap: anywhere;
     }
 
@@ -18,8 +18,12 @@
       @apply italic;
     }
 
+    &:is(:lang(zh), :lang(ja), :lang(ko)) h3,
+    :is(:lang(zh), :lang(ja), :lang(ko)) & h3 {
+      font-style: normal;
+    }
+
     p,
-    strong,
     ol,
     ul,
     figcaption,
@@ -28,8 +32,12 @@
       @apply text-foreground;
     }
 
+    strong {
+      @apply text-strong;
+    }
+
     a {
-      @apply wrap-break-word text-foreground decoration-dashed underline-offset-4 hover:text-accent focus-visible:no-underline;
+      @apply wrap-break-word text-accent decoration-accent/60 underline-offset-4 hover:decoration-accent hover:decoration-2 focus-visible:no-underline;
     }
 
     li {

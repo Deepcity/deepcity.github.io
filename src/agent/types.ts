@@ -300,7 +300,7 @@ export interface KnowledgePosition {
   position_summary: string | null;
 }
 
-export type SidecarLocale = "zh" | "en";
+export type SidecarLocale = "zh" | "en" | "ja" | "ko";
 
 export interface LocalizedPostCompanion {
   key_takeaway: string;
@@ -327,6 +327,8 @@ export interface Review {
   public_commentary: string;
   i18n?: {
     en?: LocalizedPostCompanion;
+    ja?: LocalizedPostCompanion;
+    ko?: LocalizedPostCompanion;
   };
   related_post_ids: string[];
   summary: string;
@@ -376,6 +378,8 @@ export interface PostSidecar {
   public_commentary?: string;
   i18n?: {
     en?: LocalizedPostCompanion;
+    ja?: LocalizedPostCompanion;
+    ko?: LocalizedPostCompanion;
   };
   related_post_ids?: string[];
   related_posts?: RelatedPost[];
@@ -426,6 +430,8 @@ export interface HomeSidecar {
   recommended_paths: RecommendedPath[];
   i18n?: {
     en?: LocalizedHomeGuide;
+    ja?: LocalizedHomeGuide;
+    ko?: LocalizedHomeGuide;
   };
   content_stats: {
     total_posts: number;

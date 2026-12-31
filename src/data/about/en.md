@@ -27,7 +27,3 @@ This site serves as my personal academic homepage and technical exchange space, 
 - Lab: [xmusys.github.io](https://xmusys.github.io/)
 - GitHub: [github.com/Deepcity](https://github.com/Deepcity)
 - Email: [sunga456@126.com](mailto:sunga456@126.com)
-
-## Tech Stack
-
-Built with [Astro](https://astro.build/) 5 and [AstroPaper](https://github.com/satnaing/astro-paper), verified through a containerized Dagger CI pipeline, and automatically deployed to GitHub Pages. Key features include Chinese/English bilingual support, light and dark themes, localized tag indexing, Pagefind full-text search, bilingual RSS feeds, KaTeX math rendering, and build-time static research guides.

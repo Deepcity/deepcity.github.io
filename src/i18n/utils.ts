@@ -92,5 +92,14 @@ export function formatLocalizedDate(
   timezone?: string
 ): string {
   const d = dayjs(date).tz(timezone || LOCALE_META[locale].timezone);
-  return locale === "zh" ? d.format("YYYY年M月D日") : d.format("D MMM, YYYY");
+  switch (locale) {
+    case "zh":
+    case "ja":
+      return d.format("YYYY年M月D日");
+    case "ko":
+      return d.format("YYYY년 M월 D일");
+    case "en":
+    default:
+      return d.format("D MMM, YYYY");
+  }
 }

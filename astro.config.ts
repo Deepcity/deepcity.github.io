@@ -18,13 +18,18 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
+import { SUPPORTED_LOCALES } from "./src/i18n/config";
+
+const LOCALE_ARCHIVE_RE = new RegExp(
+  `^\\/(?:${SUPPORTED_LOCALES.join("|")})\\/archives\\/?$`
+);
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
   trailingSlash: "always",
   i18n: {
-    locales: ["zh", "en"],
+    locales: [...SUPPORTED_LOCALES],
     defaultLocale: "zh",
     routing: {
       prefixDefaultLocale: true,
@@ -35,15 +40,14 @@ export default defineConfig({
     sitemap({
       filter: page => {
         const pathname = new URL(page).pathname;
-        const isLocalized =
-          pathname === "/zh" ||
-          pathname.startsWith("/zh/") ||
-          pathname === "/en" ||
-          pathname.startsWith("/en/");
+        const isLocalized = SUPPORTED_LOCALES.some(
+          locale =>
+            pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
+        );
         if (!isLocalized) {
           return false;
         }
-        if (!SITE.showArchives && /^\/(zh|en)\/archives\/?$/.test(pathname)) {
+        if (!SITE.showArchives && LOCALE_ARCHIVE_RE.test(pathname)) {
           return false;
         }
         return true;

@@ -1,9 +1,12 @@
 import { defineCollection, z, type SchemaContext } from "astro:content";
 import { glob } from "astro/loaders";
 import { SITE } from "@/config";
+import { SUPPORTED_LOCALES } from "@/i18n/config";
 
 export const BLOG_PATH = "src/data/blog";
 export const BLOG_EN_PATH = "src/data/blog-en";
+export const BLOG_JA_PATH = "src/data/blog-ja";
+export const BLOG_KO_PATH = "src/data/blog-ko";
 export const ABOUT_PATH = "src/data/about";
 
 const blogSchema = ({ image }: SchemaContext) =>
@@ -15,7 +18,7 @@ const blogSchema = ({ image }: SchemaContext) =>
     featured: z.boolean().optional(),
     draft: z.boolean().optional(),
     localOnly: z.boolean().optional(),
-    lang: z.enum(["zh", "en"]).optional(),
+    lang: z.enum(SUPPORTED_LOCALES).optional(),
     agentExperiment: z.boolean().optional(),
     agentExperimentNote: z.string().optional(),
     tags: z.array(z.string()).default(["others"]),
@@ -36,6 +39,16 @@ const blogEn = defineCollection({
   schema: blogSchema,
 });
 
+const blogJa = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: `./${BLOG_JA_PATH}` }),
+  schema: blogSchema,
+});
+
+const blogKo = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: `./${BLOG_KO_PATH}` }),
+  schema: blogSchema,
+});
+
 const about = defineCollection({
   loader: glob({ pattern: "**/[^_]*.md", base: `./${ABOUT_PATH}` }),
   schema: z.object({
@@ -44,4 +57,4 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { blog, blogEn, about };
+export const collections = { blog, blogEn, blogJa, blogKo, about };

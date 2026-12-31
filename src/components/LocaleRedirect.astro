@@ -1,6 +1,10 @@
 ---
 import { SITE } from "@/config";
-import { LOCALE_META, PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+import {
+  LOCALE_META,
+  PREFERRED_LANG_STORAGE_KEY,
+  SUPPORTED_LOCALES,
+} from "@/i18n/config";
 import { getLocalePath, stripLocalePrefix } from "@/i18n/utils";
 
 interface Props {
@@ -22,12 +26,20 @@ const normalizedTargetPath =
     ? strippedTargetPath
     : `${strippedTargetPath}/`;
 
-const zhPath = getLocalePath("zh", normalizedTargetPath);
-const enPath = getLocalePath("en", normalizedTargetPath);
-
 const siteBase = Astro.site ?? Astro.url;
-const zhAbsoluteUrl = new URL(zhPath, siteBase).href;
-const enAbsoluteUrl = new URL(enPath, siteBase).href;
+const localeTargets = SUPPORTED_LOCALES.map(code => {
+  const path = getLocalePath(code, normalizedTargetPath);
+  return {
+    code,
+    label: LOCALE_META[code].label,
+    htmlLang: LOCALE_META[code].htmlLang,
+    path,
+    absoluteUrl: new URL(path, siteBase).href,
+  };
+});
+
+const zhTarget = localeTargets[0];
+const enTarget = localeTargets.find(item => item.code === "en") ?? zhTarget;
 ---
 
 <!doctype html>
@@ -38,30 +50,30 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
-    <link rel="canonical" href={zhAbsoluteUrl} />
-    <link
-      rel="alternate"
-      hreflang={LOCALE_META.zh.htmlLang}
-      href={zhAbsoluteUrl}
-    />
-    <link
-      rel="alternate"
-      hreflang={LOCALE_META.en.htmlLang}
-      href={enAbsoluteUrl}
-    />
-    <link rel="alternate" hreflang="x-default" href={enAbsoluteUrl} />
+    <link rel="canonical" href={zhTarget.absoluteUrl} />
+    {
+      localeTargets.map(item => (
+        <link
+          rel="alternate"
+          hreflang={item.htmlLang}
+          href={item.absoluteUrl}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={enTarget.absoluteUrl} />
     <script
       is:inline
       define:vars={{
         normalizedTargetPath,
         storageKey: PREFERRED_LANG_STORAGE_KEY,
+        supportedLocales: [...SUPPORTED_LOCALES],
       }}
     >
       (function () {
         let locale = null;
         try {
           const saved = window.localStorage.getItem(storageKey);
-          if (saved === "zh" || saved === "en") {
+          if (saved && supportedLocales.includes(saved)) {
             locale = saved;
           }
         } catch {
@@ -77,6 +89,14 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
             const lang = String(langs[i] || "").toLowerCase();
             if (lang.startsWith("zh")) {
               locale = "zh";
+              break;
+            }
+            if (lang.startsWith("ja")) {
+              locale = "ja";
+              break;
+            }
+            if (lang.startsWith("ko")) {
+              locale = "ko";
               break;
             }
             if (lang.startsWith("en")) {
@@ -100,7 +120,7 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
       })();
     </script>
     <noscript>
-      <meta http-equiv="refresh" content={`0;url=${zhPath}`} />
+      <meta http-equiv="refresh" content={`0;url=${zhTarget.path}`} />
     </noscript>
     <style>
       :root {
@@ -112,29 +132,38 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
         display: grid;
         place-items: center;
         padding: 1.5rem;
-        background: #fdfdfd;
-        color: #282728;
+        background: #fafaf7;
+        color: #252b29;
         font-family:
-          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         body {
-          background: #18181b;
-          color: #f4f4f5;
+          background: #171b1d;
+          color: #d8ded8;
+        }
+        h1 {
+          color: #f0f2eb;
         }
         a {
-          border-color: #3f3f46;
-          color: #67e8f9;
+          border-color: #323c3a;
+          color: #93c5da;
         }
       }
       main {
-        max-width: 28rem;
+        max-width: 32rem;
         text-align: center;
       }
       h1 {
         margin: 0 0 0.5rem;
-        font-size: 1.25rem;
+        font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+        font-size: 1.35rem;
         font-weight: 600;
+        color: #14211e;
       }
       p {
         margin: 0 0 1.25rem;
@@ -145,17 +174,17 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 0.75rem;
+        gap: 0.65rem;
       }
       a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid #ece9e9;
-        border-radius: 0.5rem;
-        padding: 0.5rem 1rem;
-        color: #006cac;
-        font-size: 0.9rem;
+        border: 1px solid #dce2dc;
+        border-radius: 0.45rem;
+        padding: 0.45rem 0.95rem;
+        color: #225d79;
+        font-size: 0.88rem;
         text-decoration: none;
       }
       a:hover {
@@ -168,10 +197,13 @@ const enAbsoluteUrl = new URL(enPath, siteBase).href;
       <h1>{title}</h1>
       <p>正在跳转 · Redirecting…</p>
       <div class="links">
-        <a href={zhPath} hreflang={LOCALE_META.zh.htmlLang}>进入中文版</a>
-        <a href={enPath} hreflang={LOCALE_META.en.htmlLang}>
-          Continue in English
-        </a>
+        {
+          localeTargets.map(item => (
+            <a href={item.path} hreflang={item.htmlLang} lang={item.htmlLang}>
+              {item.label}
+            </a>
+          ))
+        }
       </div>
     </main>
   </body>

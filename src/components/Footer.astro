@@ -9,31 +9,29 @@ const currentYear = new Date().getFullYear();
 
 type Props = {
   noMarginTop?: boolean;
-  layoutWidth?: "default" | "wide";
+  layoutWidth?: "default" | "wide" | "full";
   locale?: Locale;
 } & HTMLAttributes<"footer">;
 
 const {
   noMarginTop = false,
-  layoutWidth = "default",
   locale = getLocaleFromPathname(Astro.url.pathname),
   class: className,
   ...attrs
 } = Astro.props;
-const layoutClass = layoutWidth === "wide" ? "app-layout-wide" : "app-layout";
 const t = useTranslations(locale);
 ---
 
 <footer
-  class:list={[layoutClass, { "mt-auto": !noMarginTop }, className]}
+  class:list={[
+    "w-full border-t border-border",
+    { "mt-auto": !noMarginTop },
+    className,
+  ]}
   {...attrs}
 >
   <div
-    class:list={[
-      "py-6 sm:py-4",
-      "border-t border-border",
-      "flex flex-col items-center justify-between sm:flex-row-reverse",
-    ]}
+    class="flex flex-col items-center justify-between px-5 py-6 text-sm text-muted-fg sm:flex-row-reverse sm:px-8 sm:py-5 lg:px-12"
   >
     <Socials locale={locale} />
     <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">

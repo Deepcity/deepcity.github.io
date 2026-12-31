@@ -5,39 +5,85 @@
 
 :root,
 html[data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
-  --muted: #e6e6e6;
-  --border: #ece9e9;
-  --math-foreground: #171717;
+  color-scheme: light;
+  --background: #fafaf7;
+  --foreground: #252b29;
+  --strong: #14211e;
+  --muted-fg: #5e6a64;
+  --accent: #225d79;
+  --muted: #eef1ed;
+  --border: #dce2dc;
+  --math-foreground: #14211e;
 }
 
 html[data-theme="dark"] {
-  --background: #18181b;
-  --foreground: #f4f4f5;
-  --accent: #67e8f9;
-  --muted: #27272a;
-  --border: #3f3f46;
-  --math-foreground: #ffffff;
+  color-scheme: dark;
+  --background: #171b1d;
+  --foreground: #d8ded8;
+  --strong: #f0f2eb;
+  --muted-fg: #a0ada7;
+  --accent: #93c5da;
+  --muted: #22282a;
+  --border: #323c3a;
+  --math-foreground: #f0f2eb;
+}
+
+/* Locale-aware sans-serif & editorial serif font stacks */
+:root,
+:lang(en) {
+  --font-sans-active:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif-active:
+    Georgia, "Iowan Old Style", "Source Serif 4", "Noto Serif",
+    "Palatino Linotype", Palatino, "Times New Roman", "Songti SC",
+    "Noto Serif CJK SC", serif;
+}
+
+:lang(zh) {
+  --font-sans-active:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Source Han Sans SC", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif-active:
+    Georgia, "Iowan Old Style", "Source Han Serif SC", "Noto Serif CJK SC",
+    "Songti SC", "STSong", "SimSun", serif;
+}
+
+:lang(ja) {
+  --font-sans-active:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic",
+    "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --font-serif-active:
+    Georgia, "Iowan Old Style", "Hiragino Mincho ProN", "Yu Mincho",
+    "BIZ UDPMincho", "Source Han Serif JP", "Noto Serif JP",
+    "Noto Serif CJK JP", "MS PMincho", serif;
+}
+
+:lang(ko) {
+  --font-sans-active:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR",
+    "Noto Sans CJK KR", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif-active:
+    Georgia, "Iowan Old Style", "AppleMyungjo", "RIDIBatang",
+    "Source Han Serif KR", "Noto Serif KR", "Noto Serif CJK KR",
+    "Nanum Myeongjo", "Batang", serif;
 }
 
 @theme inline {
-  --font-app: var(
-    --font-google-sans-code,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif,
-    "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Segoe UI Symbol",
-    "Noto Color Emoji"
-  );
+  --font-app: var(--font-sans-active);
+  --font-serif: var(--font-serif-active);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-strong: var(--strong);
+  --color-muted-fg: var(--muted-fg);
   --color-accent: var(--accent);
   --color-muted: var(--muted);
   --color-border: var(--border);
@@ -51,13 +97,44 @@ html[data-theme="dark"] {
   }
   html {
     @apply overflow-y-scroll scroll-smooth;
+    scroll-padding-top: 5.25rem;
   }
   body {
-    @apply flex min-h-svh flex-col bg-background font-app text-foreground selection:bg-accent/75 selection:text-background;
+    @apply flex min-h-svh flex-col bg-background font-app text-foreground antialiased selection:bg-accent/75 selection:text-background;
+    line-height: 1.75;
+  }
+  /* Ensure elements carrying an explicit lang="..." switch to that script's font stack */
+  [lang] {
+    font-family: var(--font-sans-active);
+  }
+  .font-serif,
+  .font-serif [lang] {
+    font-family: var(--font-serif-active);
+  }
+  /* Script-specific line breaking, kerning, and spacing optimizations */
+  :lang(zh) {
+    line-break: strict;
+    text-autospace: normal;
+  }
+  :lang(ja) {
+    line-break: strict;
+    font-kerning: normal;
+    line-height: 1.8;
+  }
+  :lang(ja) :is(h1, h2, h3, h4) {
+    font-feature-settings: "palt" 1;
+  }
+  :lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.78;
+  }
+  :lang(ko) :is(pre, code, .katex) {
+    word-break: normal;
   }
   a,
   button {
-    @apply outline-offset-1 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply outline-offset-2 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -89,11 +166,10 @@ html[data-theme="dark"] {
 }
 
 .active-nav {
-  @apply underline decoration-2 underline-offset-8;
+  @apply font-semibold text-strong underline decoration-accent decoration-2 underline-offset-8;
 }
 
-/* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */
 /* Anything that has been anchored to should have extra scroll margin */
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 5.25rem;
 }

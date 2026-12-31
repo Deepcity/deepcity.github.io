@@ -123,19 +123,19 @@ function renderLimitedMarkdown(value: string) {
   id="agent-panel"
   aria-labelledby="agent-panel-title"
   class:list={[
-    "rounded-2xl border border-border bg-muted/30 p-5 min-[1340px]:flex min-[1340px]:flex-col",
+    "rounded-2xl border border-border bg-muted/45 p-5 min-[1340px]:flex min-[1340px]:flex-col",
     className,
   ]}
 >
   <div class="min-[1340px]:flex-none">
     <p
-      class="text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/45 uppercase"
+      class="text-[0.65rem] font-semibold tracking-[0.2em] text-muted-fg uppercase"
     >
       {t.agent.companionEyebrow}
     </p>
     <h2
       id="agent-panel-title"
-      class="mt-1.5 text-base font-semibold text-foreground"
+      class="mt-1.5 text-base font-semibold text-strong"
     >
       {t.agent.companionTitle}
     </h2>
@@ -180,11 +180,11 @@ function renderLimitedMarkdown(value: string) {
           <>
             {keyTakeaway && (
               <div class="space-y-1.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                <p class="text-[0.68rem] font-semibold tracking-[0.14em] text-muted-fg uppercase [:lang(ja)_&]:text-[0.74rem] [:lang(ja)_&]:tracking-[0.06em] [:lang(ko)_&]:text-[0.74rem] [:lang(ko)_&]:tracking-[0.05em] [:lang(zh)_&]:text-[0.74rem] [:lang(zh)_&]:tracking-[0.08em]">
                   {t.agent.keyTakeaway}
                 </p>
                 <p
-                  class="m-0 text-[0.9rem] leading-6 text-foreground/88 [&_code]:text-[0.85em] [&_strong]:text-foreground"
+                  class="m-0 text-[0.9rem] leading-6 text-foreground/90 [&_code]:text-[0.85em] [&_strong]:text-strong"
                   set:html={renderInlineMarkdown(keyTakeaway)}
                 />
               </div>
@@ -192,11 +192,11 @@ function renderLimitedMarkdown(value: string) {
 
             {researchContext && (
               <div class="space-y-1.5 border-t border-border/70 pt-3.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                <p class="text-[0.68rem] font-semibold tracking-[0.14em] text-muted-fg uppercase [:lang(ja)_&]:text-[0.74rem] [:lang(ja)_&]:tracking-[0.06em] [:lang(ko)_&]:text-[0.74rem] [:lang(ko)_&]:tracking-[0.05em] [:lang(zh)_&]:text-[0.74rem] [:lang(zh)_&]:tracking-[0.08em]">
                   {t.agent.researchContext}
                 </p>
                 <p
-                  class="m-0 text-[0.88rem] leading-6 text-foreground/80 [&_code]:text-[0.85em] [&_strong]:text-foreground"
+                  class="m-0 text-[0.88rem] leading-6 text-foreground/85 [&_code]:text-[0.85em] [&_strong]:text-strong"
                   set:html={renderInlineMarkdown(researchContext)}
                 />
               </div>
@@ -204,13 +204,13 @@ function renderLimitedMarkdown(value: string) {
 
             {discussionPrompts.length > 0 && (
               <div class="space-y-2 border-t border-border/70 pt-3.5">
-                <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+                <p class="text-[0.68rem] font-semibold tracking-[0.14em] text-muted-fg uppercase [:lang(ja)_&]:text-[0.74rem] [:lang(ja)_&]:tracking-[0.06em] [:lang(ko)_&]:text-[0.74rem] [:lang(ko)_&]:tracking-[0.05em] [:lang(zh)_&]:text-[0.74rem] [:lang(zh)_&]:tracking-[0.08em]">
                   {t.agent.discussionPrompts}
                 </p>
-                <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/82">
+                <ul class="space-y-2 text-[0.86rem] leading-6 text-foreground/85">
                   {discussionPrompts.map(item => (
                     <li
-                      class="border-s-2 border-accent/40 ps-3 [&_code]:text-[0.85em]"
+                      class="border-s-2 border-accent/45 ps-3 [&_code]:text-[0.85em]"
                       set:html={renderInlineMarkdown(item)}
                     />
                   ))}
@@ -229,19 +229,19 @@ function renderLimitedMarkdown(value: string) {
 
         {relatedPosts.length > 0 && (
           <div class="space-y-2 border-t border-border/70 pt-3.5">
-            <p class="text-[0.68rem] font-semibold tracking-[0.16em] text-foreground/48 uppercase">
+            <p class="text-[0.68rem] font-semibold tracking-[0.14em] text-muted-fg uppercase [:lang(ja)_&]:text-[0.74rem] [:lang(ja)_&]:tracking-[0.06em] [:lang(ko)_&]:text-[0.74rem] [:lang(ko)_&]:tracking-[0.05em] [:lang(zh)_&]:text-[0.74rem] [:lang(zh)_&]:tracking-[0.08em]">
               {t.agent.relatedReading}
             </p>
             <div class="space-y-2">
               {relatedPosts.map(item => (
                 <a
                   href={item.route_path}
-                  class="block rounded-lg border border-border bg-background/65 px-3 py-2 transition hover:border-accent/35 hover:bg-background"
+                  class="block rounded-lg border border-border bg-background/70 px-3 py-2 transition hover:border-accent/45 hover:bg-background"
                 >
-                  <span class="text-[0.68rem] font-semibold tracking-[0.12em] text-foreground/45">
+                  <span class="text-[0.68rem] font-semibold tracking-[0.1em] text-muted-fg">
                     {resolveRelationLabel(item.relation)}
                   </span>
-                  <p class="mt-0.5 text-sm leading-5 font-medium text-foreground">
+                  <p class="mt-0.5 text-sm leading-5 font-medium text-strong">
                     {item.title}
                   </p>
                 </a>

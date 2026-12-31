@@ -41,8 +41,10 @@ const localeMeta = LOCALE_META[locale];
   <Header locale={locale} />
   <Breadcrumb locale={locale} />
   <main id="main-content" class="app-layout">
-    <section id="about" class="app-prose mb-28 max-w-app prose-img:border-0">
-      <h1 class="text-2xl tracking-wider sm:text-3xl">{title}</h1>
+    <section id="about" class="app-prose mb-24 max-w-app prose-img:border-0">
+      <h1 class="text-2xl font-bold tracking-tight text-strong sm:text-3xl">
+        {title}
+      </h1>
       <slot />
     </section>
   </main>

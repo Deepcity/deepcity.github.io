@@ -21,24 +21,20 @@ const REQUIRED_FILES = [
   "pagefind/pagefind-entry.json",
 ];
 
-const BILINGUAL_REQUIRED_FILES = [
-  "zh/index.html",
-  "en/index.html",
-  "zh/about/index.html",
-  "en/about/index.html",
-  "zh/posts/index.html",
-  "en/posts/index.html",
-  "zh/tags/index.html",
-  "en/tags/index.html",
-  "zh/archives/index.html",
-  "en/archives/index.html",
-  "zh/search/index.html",
-  "en/search/index.html",
-  "zh/rss.xml",
-  "en/rss.xml",
-  "zh/og.png",
-  "en/og.png",
-];
+const EXTRA_SUPPORTED_LOCALES = ["ja", "ko"];
+
+function buildLocaleRequiredFiles(locale) {
+  return [
+    `${locale}/index.html`,
+    `${locale}/about/index.html`,
+    `${locale}/posts/index.html`,
+    `${locale}/tags/index.html`,
+    `${locale}/archives/index.html`,
+    `${locale}/search/index.html`,
+    `${locale}/rss.xml`,
+    `${locale}/og.png`,
+  ];
+}
 
 const URI_SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
@@ -433,7 +429,7 @@ function isPostPage(relPath, isBilingual = false) {
 
   let slugPart = null;
   if (isBilingual) {
-    const match = relPath.match(/^(?:zh|en)\/posts\/(.+)\/index\.html$/);
+    const match = relPath.match(/^(?:zh|en|ja|ko)\/posts\/(.+)\/index\.html$/);
     if (!match) return false;
     slugPart = match[1];
   } else {
@@ -522,6 +518,15 @@ export async function verifyDist({
   const fileSet = new Set(allFiles.map(file => file.relPath));
   const isBilingual =
     fileSet.has("zh/index.html") || fileSet.has("en/index.html");
+  const activeLocales = isBilingual
+    ? [
+        "zh",
+        "en",
+        ...EXTRA_SUPPORTED_LOCALES.filter(locale =>
+          fileSet.has(`${locale}/index.html`)
+        ),
+      ]
+    : [];
   const totalBytes = allFiles.reduce((sum, file) => sum + file.size, 0);
   const largestFiles = [...allFiles]
     .sort((a, b) => b.size - a.size)
@@ -529,7 +534,10 @@ export async function verifyDist({
     .map(file => ({ path: file.relPath, bytes: file.size }));
 
   const requiredFiles = isBilingual
-    ? [...REQUIRED_FILES, ...BILINGUAL_REQUIRED_FILES]
+    ? [
+        ...REQUIRED_FILES,
+        ...activeLocales.flatMap(locale => buildLocaleRequiredFiles(locale)),
+      ]
     : REQUIRED_FILES;
 
   for (const requiredRel of requiredFiles) {
@@ -569,7 +577,8 @@ export async function verifyDist({
     trailingSlashErrors += rssCheck.trailingSlashErrors;
   }
   if (isBilingual) {
-    for (const localeRss of ["zh/rss.xml", "en/rss.xml"]) {
+    for (const locale of activeLocales) {
+      const localeRss = `${locale}/rss.xml`;
       if (fileSet.has(localeRss)) {
         const localeRssCheck = await validateRssFile(
           absDistDir,
@@ -648,31 +657,44 @@ export async function verifyDist({
       );
       const entry = JSON.parse(entryRaw);
       const languages = entry?.languages ?? {};
-      let zhPageCount = 0;
-      let enPageCount = 0;
+      const localePageCounts = { zh: 0, en: 0, ja: 0, ko: 0 };
       for (const [langCode, langMeta] of Object.entries(languages)) {
         const count =
           typeof langMeta?.page_count === "number" ? langMeta.page_count : 0;
         pagefindPages += count;
         const normalized = langCode.toLowerCase();
         if (normalized === "zh" || normalized.startsWith("zh-")) {
-          zhPageCount += count;
+          localePageCounts.zh += count;
         } else if (normalized === "en" || normalized.startsWith("en-")) {
-          enPageCount += count;
+          localePageCounts.en += count;
+        } else if (normalized === "ja" || normalized.startsWith("ja-")) {
+          localePageCounts.ja += count;
+        } else if (normalized === "ko" || normalized.startsWith("ko-")) {
+          localePageCounts.ko += count;
         }
       }
       if (pagefindPages === 0) {
         errors.push("Pagefind index reports 0 indexed pages.");
       }
       if (isBilingual) {
-        if (zhPageCount === 0) {
+        if (localePageCounts.zh === 0) {
           errors.push(
             "Pagefind index is missing Chinese (zh/zh-cn) indexed pages in bilingual build."
           );
         }
-        if (enPageCount === 0) {
+        if (localePageCounts.en === 0) {
           errors.push(
             "Pagefind index is missing English (en) indexed pages in bilingual build."
+          );
+        }
+        if (activeLocales.includes("ja") && localePageCounts.ja === 0) {
+          errors.push(
+            "Pagefind index is missing Japanese (ja) indexed pages in multilingual build."
+          );
+        }
+        if (activeLocales.includes("ko") && localePageCounts.ko === 0) {
+          errors.push(
+            "Pagefind index is missing Korean (ko) indexed pages in multilingual build."
           );
         }
       }

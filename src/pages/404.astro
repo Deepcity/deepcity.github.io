@@ -3,24 +3,42 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import LinkButton from "@/components/LinkButton.astro";
-import { LOCALE_META, PREFERRED_LANG_STORAGE_KEY } from "@/i18n/config";
+import {
+  LOCALE_META,
+  PREFERRED_LANG_STORAGE_KEY,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "@/i18n/config";
 import { useTranslations } from "@/i18n/translations";
 import { SITE } from "@/config";
 
-const zhCopy = useTranslations("zh").notFound;
-const enCopy = useTranslations("en").notFound;
-const copyMap = {
-  zh: {
-    title: zhCopy.title,
-    message: zhCopy.message,
-    pageTitle: `404 ${zhCopy.title} | ${LOCALE_META.zh.siteTitle}`,
-  },
-  en: {
-    title: enCopy.title,
-    message: enCopy.message,
-    pageTitle: `404 ${enCopy.title} | ${LOCALE_META.en.siteTitle}`,
-  },
-};
+const copyMap = Object.fromEntries(
+  SUPPORTED_LOCALES.map(code => {
+    const copy = useTranslations(code).notFound;
+    return [
+      code,
+      {
+        title: copy.title,
+        message: copy.message,
+        goHome: copy.goHome,
+        htmlLang: LOCALE_META[code].htmlLang,
+        pageTitle: `404 ${copy.title} | ${LOCALE_META[code].siteTitle}`,
+      },
+    ];
+  })
+) as Record<
+  Locale,
+  {
+    title: string;
+    message: string;
+    goHome: string;
+    htmlLang: string;
+    pageTitle: string;
+  }
+>;
+
+const zhCopy = copyMap.zh;
+const enCopy = copyMap.en;
 ---
 
 <Layout
@@ -28,7 +46,7 @@ const copyMap = {
   locale="zh"
   showBackToTop={false}
 >
-  <Header locale="zh" alternateHref="/en/" />
+  <Header locale="zh" />
 
   <main
     id="main-content"
@@ -38,32 +56,38 @@ const copyMap = {
     class="app-layout flex flex-1 items-center justify-center"
   >
     <div class="mb-14 flex flex-col items-center justify-center text-center">
-      <h1 class="text-9xl font-bold text-accent">404</h1>
-      <span aria-hidden="true">¯\_(ツ)_/¯</span>
-      <p id="not-found-title" class="mt-4 text-2xl sm:text-3xl">
+      <h1 class="text-8xl font-bold text-strong sm:text-9xl">404</h1>
+      <span aria-hidden="true" class="mt-1 text-muted-fg">¯\_(ツ)_/¯</span>
+      <p
+        id="not-found-title"
+        class="mt-4 text-2xl font-semibold text-strong sm:text-3xl"
+      >
         {zhCopy.title} / {enCopy.title}
       </p>
       <p
         id="not-found-message"
-        class="mt-2 max-w-md text-sm text-foreground/75 sm:text-base"
+        class="mt-2 max-w-md text-sm text-muted-fg sm:text-base"
       >
         {zhCopy.message}
       </p>
-      <div class="my-6 flex flex-wrap items-center justify-center gap-4">
-        <LinkButton
-          id="not-found-zh-link"
-          href="/zh/"
-          class="rounded-md border border-accent/40 bg-accent/5 px-4 py-2 text-base font-medium text-accent hover:bg-accent/10"
-        >
-          返回中文首页
-        </LinkButton>
-        <LinkButton
-          id="not-found-en-link"
-          href="/en/"
-          class="rounded-md border border-border px-4 py-2 text-base font-medium hover:border-accent/40 hover:text-accent"
-        >
-          English Home
-        </LinkButton>
+      <div class="my-6 flex flex-wrap items-center justify-center gap-3">
+        {
+          SUPPORTED_LOCALES.map(code => (
+            <LinkButton
+              href={`/${code}/`}
+              data-not-found-link={code}
+              lang={LOCALE_META[code].htmlLang}
+              class:list={[
+                "rounded-md border px-3.5 py-2 text-sm font-medium transition-colors",
+                code === "zh"
+                  ? "border-accent/40 bg-accent/10 text-accent hover:bg-accent/15"
+                  : "border-border text-foreground hover:border-accent/40 hover:text-accent",
+              ]}
+            >
+              {copyMap[code].goHome}
+            </LinkButton>
+          ))
+        }
       </div>
     </div>
   </main>
@@ -72,18 +96,24 @@ const copyMap = {
 </Layout>
 
 <script>
-  function resolveNotFoundLocale(storageKey: string): "zh" | "en" {
+  type SupportedCode = "zh" | "en" | "ja" | "ko";
+  const VALID_CODES: readonly SupportedCode[] = ["zh", "en", "ja", "ko"];
+
+  function isSupportedCode(val: string | null): val is SupportedCode {
+    return Boolean(val && (VALID_CODES as readonly string[]).includes(val));
+  }
+
+  function resolveNotFoundLocale(storageKey: string): SupportedCode {
     const pathname = window.location.pathname.toLowerCase();
-    if (pathname === "/en" || pathname.startsWith("/en/")) {
-      return "en";
-    }
-    if (pathname === "/zh" || pathname.startsWith("/zh/")) {
-      return "zh";
+    for (const code of VALID_CODES) {
+      if (pathname === `/${code}` || pathname.startsWith(`/${code}/`)) {
+        return code;
+      }
     }
 
     try {
       const saved = window.localStorage.getItem(storageKey);
-      if (saved === "zh" || saved === "en") {
+      if (isSupportedCode(saved)) {
         return saved;
       }
     } catch {
@@ -97,6 +127,8 @@ const copyMap = {
     for (const lang of langs) {
       const normalized = String(lang || "").toLowerCase();
       if (normalized.startsWith("zh")) return "zh";
+      if (normalized.startsWith("ja")) return "ja";
+      if (normalized.startsWith("ko")) return "ko";
       if (normalized.startsWith("en")) return "en";
     }
 
@@ -110,10 +142,11 @@ const copyMap = {
     if (!main || !rawCopy) return;
 
     let copyMap: Record<
-      "zh" | "en",
+      SupportedCode,
       {
         title: string;
         message: string;
+        htmlLang: string;
         pageTitle: string;
       }
     >;
@@ -126,7 +159,7 @@ const copyMap = {
     const locale = resolveNotFoundLocale(storageKey);
     const active = copyMap[locale] ?? copyMap.zh;
 
-    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = active.htmlLang;
     document.title = active.pageTitle;
 
     const titleEl = document.querySelector("#not-found-title");
@@ -134,29 +167,26 @@ const copyMap = {
     if (titleEl) titleEl.textContent = active.title;
     if (messageEl) messageEl.textContent = active.message;
 
-    const zhLink =
-      document.querySelector<HTMLAnchorElement>("#not-found-zh-link");
-    const enLink =
-      document.querySelector<HTMLAnchorElement>("#not-found-en-link");
     const primaryClasses = [
       "border-accent/40",
-      "bg-accent/5",
+      "bg-accent/10",
       "text-accent",
-      "hover:bg-accent/10",
+      "hover:bg-accent/15",
     ];
     const secondaryClasses = [
       "border-border",
+      "text-foreground",
       "hover:border-accent/40",
       "hover:text-accent",
     ];
 
-    if (zhLink && enLink) {
-      const primary = locale === "zh" ? zhLink : enLink;
-      const secondary = locale === "zh" ? enLink : zhLink;
-      primary.classList.remove(...secondaryClasses);
-      primary.classList.add(...primaryClasses);
-      secondary.classList.remove(...primaryClasses);
-      secondary.classList.add(...secondaryClasses);
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>("a[data-not-found-link]")
+    );
+    for (const link of links) {
+      const isPrimary = link.dataset.notFoundLink === locale;
+      link.classList.remove(...primaryClasses, ...secondaryClasses);
+      link.classList.add(...(isPrimary ? primaryClasses : secondaryClasses));
     }
   }
 

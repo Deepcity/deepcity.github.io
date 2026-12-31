@@ -42,7 +42,9 @@ const t = useTranslations(lang);
 const meta = LOCALE_META[lang];
 const titlePrefix = t.tags.tagTitlePrefix;
 const fullTagTitle =
-  lang === "zh" ? `${titlePrefix}${tagName}` : `${titlePrefix} ${tagName}`;
+  lang === "zh" || lang === "ja"
+    ? `${titlePrefix}${tagName}`
+    : `${titlePrefix} ${tagName}`;
 const pageDesc = interpolate(t.tags.tagDescTemplate, { tag: tagName });
 ---
 

@@ -3,7 +3,12 @@ import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { SITE } from "@/config";
-import { LOCALE_META, getOtherLocale, type Locale } from "@/i18n/config";
+import {
+  LOCALE_META,
+  SUPPORTED_LOCALES,
+  getAlternateLocales,
+  type Locale,
+} from "@/i18n/config";
 import {
   getAlternateLocalePath,
   getLocaleFromPathname,
@@ -29,8 +34,7 @@ type Props = {
 
 const locale = Astro.props.locale ?? getLocaleFromPathname(Astro.url.pathname);
 const localeMeta = LOCALE_META[locale];
-const otherLocale = getOtherLocale(locale);
-const otherLocaleMeta = LOCALE_META[otherLocale];
+const alternateLocales = getAlternateLocales(locale);
 
 const {
   title = localeMeta.siteTitle,
@@ -51,10 +55,11 @@ const socialImageURL = new URL(ogImage, Astro.url);
 const strippedPath = stripLocalePrefix(Astro.url.pathname).replace(/\/+$/, "");
 const shouldEmitHreflang =
   !omitHreflang && strippedPath !== "/404" && strippedPath !== "/404.html";
-const zhUrl = new URL(
-  getAlternateLocalePath(Astro.url.pathname, "zh"),
-  siteBase
-);
+const alternateUrls = SUPPORTED_LOCALES.map(code => ({
+  code,
+  htmlLang: LOCALE_META[code].htmlLang,
+  url: new URL(getAlternateLocalePath(Astro.url.pathname, code), siteBase),
+}));
 const enUrl = new URL(
   getAlternateLocalePath(Astro.url.pathname, "en"),
   siteBase
@@ -93,16 +98,9 @@ const structuredData = {
     {
       shouldEmitHreflang && (
         <>
-          <link
-            rel="alternate"
-            hreflang={LOCALE_META.zh.htmlLang}
-            href={zhUrl}
-          />
-          <link
-            rel="alternate"
-            hreflang={LOCALE_META.en.htmlLang}
-            href={enUrl}
-          />
+          {alternateUrls.map(item => (
+            <link rel="alternate" hreflang={item.htmlLang} href={item.url} />
+          ))}
           <link rel="alternate" hreflang="x-default" href={enUrl} />
         </>
       )
@@ -122,7 +120,14 @@ const structuredData = {
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={socialImageURL} />
     <meta property="og:locale" content={localeMeta.ogLocale} />
-    <meta property="og:locale:alternate" content={otherLocaleMeta.ogLocale} />
+    {
+      alternateLocales.map(alt => (
+        <meta
+          property="og:locale:alternate"
+          content={LOCALE_META[alt].ogLocale}
+        />
+      ))
+    }
 
     <!-- Article Published/Modified time -->
     {
@@ -157,7 +162,6 @@ const structuredData = {
     />
 
     <!-- Enable RSS feed auto-discovery  -->
-    <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -168,9 +172,6 @@ const structuredData = {
     <meta name="theme-color" content="" />
 
     {
-      // If PUBLIC_GOOGLE_SITE_VERIFICATION is set in the environment variable,
-      // include google-site-verification tag in the heading
-      // Learn more: https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag
       PUBLIC_GOOGLE_SITE_VERIFICATION && (
         <meta
           name="google-site-verification"

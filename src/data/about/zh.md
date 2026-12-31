@@ -27,7 +27,3 @@ description: "关于孙港（Gang Sun）——厦门大学信息学院计算机�
 - Lab：[xmusys.github.io](https://xmusys.github.io/)
 - GitHub：[github.com/Deepcity](https://github.com/Deepcity)
 - Email：[sunga456@126.com](mailto:sunga456@126.com)
-
-## 技术栈
-
-本站基于[Astro](https://astro.build/) 5与[AstroPaper](https://github.com/satnaing/astro-paper)搭建，通过Dagger容器化流水线完成构建校验，并自动部署至GitHub Pages。支持中英文双语切换、暗色/亮色主题、标签索引、Pagefind全文搜索、简易信息聚合（Really Simple Syndication, RSS）订阅、KaTeX数学公式渲染与构建期静态研究导览。

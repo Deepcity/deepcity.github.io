@@ -81,6 +81,84 @@
           "description": "Browse all 15 public paper analyses, simulation studies, and engineering notes chronologically."
         }
       ]
+    },
+    "ja": {
+      "title": "研究ガイド",
+      "summary": "LLMシステムと分散アーキテクチャ、GPU性能シミュレーション、フロンティア推論モデルを中心に、トップ会議論文の精読とシステム機構の実証的考察を収録。研究者やシステムエンジニアに向けて、簡潔かつ実践的な視点を提供します。",
+      "agent_role": "研究者およびシステムエンジニア向けに、Gang Sunの主要研究テーマと代表的な記事への導線を案内するリーディングガイドです。",
+      "site_overview": "LLMシステム・分散アーキテクチャ、マルチモーダル推論・フロンティアモデル、LLM/GPU性能シミュレーション、Agent / MCP / Embeddingエンジニアリングにわたる公開記事15本を整理しています。",
+      "focus_topics": [
+        "LLMシステムと分散アーキテクチャ",
+        "マルチモーダル推論とフロンティアモデル",
+        "LLM・GPU性能シミュレーション",
+        "Agent / MCP / Embedding実装"
+      ],
+      "highlights": [
+        "ハードウェアからクラスタ規模まで一貫した性能シミュレーション系譜：ISCA20のAccel-Sim、EuroSys26のMayaからMLSys26のCharonまで、GPUおよび大規模LLM学習・推論の細粒度モデリングを追跡。",
+        "フロンティアモデルとシステム検証：TypeSafe AIのSystem OneモデルJevとコミュニティ評価の検証に加え、OpenAI Daybreakの推論挙動と境界条件を記録。",
+        "エンジニアリングと並行処理への展開：Agent / MCP / Embedding設計実践とAI協働時代の並行プログラミング再考を収録。"
+      ],
+      "recommended_paths": [
+        {
+          "label": "MLSys26：Charonシミュレータ",
+          "href": "/posts/mlsys26-charon",
+          "description": "大規模LLM学習・推論における演算グラフ抽象化、トポロジ認識型通信、計算・通信オーバーラップを解説。"
+        },
+        {
+          "label": "フロンティアモデル：Jevの検証",
+          "href": "/posts/system-one-model-jev",
+          "description": "TypeSafe AIが公開したSystem OneモデルJevの低遅延主張とコミュニティベンチマークを整理。"
+        },
+        {
+          "label": "Agent / MCP / Embedding設計",
+          "href": "/posts/api-agent-embedding-mcp-skills",
+          "description": "API AgentにおけるEmbedding、MCP、Skillsのアーキテクチャと実装パターンを検討。"
+        },
+        {
+          "label": "すべての公開記事",
+          "href": "/posts/",
+          "description": "15本の論文精読、シミュレーション解析、システム技術ノートを時系列で閲覧。"
+        }
+      ]
+    },
+    "ko": {
+      "title": "연구 가이드",
+      "summary": "LLM 시스템 및 분산 아키텍처, GPU 성능 시뮬레이션, 프런티어 추론 모델을 중심으로 최우수 학회 논문 정독과 시스템 메커니즘 분석을 다룹니다. 연구자와 시스템 엔지니어를 위해 간결하고 실증적인 시스템 관점을 제공합니다.",
+      "agent_role": "연구자 및 시스템 엔지니어를 위해 Gang Sun 학술 홈페이지의 핵심 연구 흐름과 대표 읽을거리 경로를 안내합니다.",
+      "site_overview": "LLM 시스템 및 분산 아키텍처, 멀티모달 추론 및 프런티어 모델, LLM·GPU 성능 시뮬레이션, Agent / MCP / Embedding 엔지니어링 분야의 공개 연구·엔지니어링 글 15편을 색인합니다.",
+      "focus_topics": [
+        "LLM 시스템 및 분산 아키텍처",
+        "멀티모달 추론 및 프런티어 모델",
+        "LLM 및 GPU 성능 시뮬레이션",
+        "Agent / MCP / Embedding 엔지니어링"
+      ],
+      "highlights": [
+        "하드웨어부터 클러스터 규모까지 이어지는 시뮬레이션 계보: ISCA20 Accel-Sim, EuroSys26 Maya에서 MLSys26 Charon까지 세밀한 GPU 및 대규모 LLM 학습·추론 모델링을 추적합니다.",
+        "프런티어 모델과 실증적 분석: TypeSafe AI의 System One 모델 Jev 및 커뮤니티 벤치마크 논란을 정리하고 OpenAI Daybreak의 추론 특성을 기록합니다.",
+        "엔지니어링 및 기초 메커니즘 확장: Agent / MCP / Embedding 통합 아키텍처와 인간-AI 협업 환경에서의 동시성 프로그래밍 재고를 다룹니다."
+      ],
+      "recommended_paths": [
+        {
+          "label": "MLSys26: Charon 시뮬레이터",
+          "href": "/posts/mlsys26-charon",
+          "description": "대규모 LLM 학습·추론을 위한 연산자 그래프 모델링, 토폴로지 인지 통신 및 연산-통신 중첩을 분석합니다."
+        },
+        {
+          "label": "프런티어 모델: System One과 Jev",
+          "href": "/posts/system-one-model-jev",
+          "description": "TypeSafe AI의 Jev 모델 포지셔닝, 저지연 주장 및 커뮤니티 평가를 검토합니다."
+        },
+        {
+          "label": "Agent / MCP / Embedding 엔지니어링",
+          "href": "/posts/api-agent-embedding-mcp-skills",
+          "description": "API Agent 워크플로에서의 Embedding, MCP 및 Skills 아키텍처 패턴을 살펴봅니다."
+        },
+        {
+          "label": "전체 공개 글",
+          "href": "/posts/",
+          "description": "15편의 논문 리뷰, 시뮬레이션 연구 및 시스템 엔지니어링 노트를 시간순으로 둘러봅니다."
+        }
+      ]
     }
   },
   "content_stats": {

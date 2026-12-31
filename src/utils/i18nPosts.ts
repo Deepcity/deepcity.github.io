@@ -1,8 +1,13 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { SHOW_LOCAL_POSTS } from "astro:env/server";
 import { SITE } from "@/config";
-import { BLOG_EN_PATH, BLOG_PATH } from "@/content.config";
-import type { Locale } from "@/i18n/config";
+import {
+  BLOG_EN_PATH,
+  BLOG_JA_PATH,
+  BLOG_KO_PATH,
+  BLOG_PATH,
+} from "@/content.config";
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from "@/i18n/config";
 import {
   getCanonicalTagKey,
   getLocalizedTagName,
@@ -10,7 +15,11 @@ import {
 } from "@/i18n/tags";
 import { slugifyStr } from "./slugify";
 
-export type BlogEntry = CollectionEntry<"blog"> | CollectionEntry<"blogEn">;
+export type BlogEntry =
+  | CollectionEntry<"blog">
+  | CollectionEntry<"blogEn">
+  | CollectionEntry<"blogJa">
+  | CollectionEntry<"blogKo">;
 
 export interface LocalizedPost {
   slug: string;
@@ -18,15 +27,23 @@ export interface LocalizedPost {
   contentLang: Locale;
   isFallback: boolean;
   hasTranslation: boolean;
+  availableLocales: Locale[];
   sidecarFilePath: string | undefined;
 }
+
+const COLLECTION_BASE_PATH: Record<BlogEntry["collection"], string> = {
+  blog: BLOG_PATH,
+  blogEn: BLOG_EN_PATH,
+  blogJa: BLOG_JA_PATH,
+  blogKo: BLOG_KO_PATH,
+};
 
 export function getEntrySlug(entry: BlogEntry): string {
   const normalizedFilePath = entry.filePath?.replace(/\\/g, "/");
   let relativePath: string | undefined;
 
   if (normalizedFilePath) {
-    const basePrefix = entry.collection === "blogEn" ? BLOG_EN_PATH : BLOG_PATH;
+    const basePrefix = COLLECTION_BASE_PATH[entry.collection];
     const marker = `${basePrefix}/`;
     const markerIndex = normalizedFilePath.indexOf(marker);
     if (markerIndex !== -1) {
@@ -98,56 +115,79 @@ export async function getLocalizedPosts(
 ): Promise<LocalizedPost[]> {
   const includeDraftsInDev = options?.includeDraftsInDev ?? false;
 
-  const [zhEntries, enEntries] = await Promise.all([
+  const [zhEntries, enEntries, jaEntries, koEntries] = await Promise.all([
     getCollection("blog"),
     getCollection("blogEn"),
+    getCollection("blogJa"),
+    getCollection("blogKo"),
   ]);
 
-  const zhBySlug = new Map<string, CollectionEntry<"blog">>();
+  const byLocale: Record<Locale, Map<string, BlogEntry>> = {
+    zh: new Map(),
+    en: new Map(),
+    ja: new Map(),
+    ko: new Map(),
+  };
+
   for (const entry of zhEntries) {
     if (!isPostVisible(entry, includeDraftsInDev)) continue;
-    zhBySlug.set(getEntrySlug(entry), entry);
+    byLocale.zh.set(getEntrySlug(entry), entry);
   }
-
-  const enBySlug = new Map<string, CollectionEntry<"blogEn">>();
   for (const entry of enEntries) {
     if (!isPostVisible(entry, includeDraftsInDev)) continue;
-    enBySlug.set(getEntrySlug(entry), entry);
+    byLocale.en.set(getEntrySlug(entry), entry);
+  }
+  for (const entry of jaEntries) {
+    if (!isPostVisible(entry, includeDraftsInDev)) continue;
+    byLocale.ja.set(getEntrySlug(entry), entry);
+  }
+  for (const entry of koEntries) {
+    if (!isPostVisible(entry, includeDraftsInDev)) continue;
+    byLocale.ko.set(getEntrySlug(entry), entry);
   }
 
-  const allSlugs = new Set<string>([...zhBySlug.keys(), ...enBySlug.keys()]);
+  const allSlugs = new Set<string>([
+    ...byLocale.zh.keys(),
+    ...byLocale.en.keys(),
+    ...byLocale.ja.keys(),
+    ...byLocale.ko.keys(),
+  ]);
   const localizedPosts: LocalizedPost[] = [];
 
+  // Fallback priority: requested locale -> en (for non-zh international readers if available) -> zh -> any available
+  const fallbackOrder: Locale[] =
+    locale === "zh"
+      ? ["zh", "en", "ja", "ko"]
+      : [
+          locale,
+          ...(["en", "zh", "ja", "ko"] as const).filter(c => c !== locale),
+        ];
+
   for (const slug of allSlugs) {
-    const zhEntry = zhBySlug.get(slug);
-    const enEntry = enBySlug.get(slug);
-    const hasTranslation = Boolean(zhEntry && enEntry);
+    const availableLocales = SUPPORTED_LOCALES.filter(code =>
+      byLocale[code].has(slug)
+    );
+    const nativeEntry = byLocale[locale].get(slug);
+    let chosenLocale: Locale = locale;
+    let entry: BlogEntry | undefined = nativeEntry;
 
-    let entry: BlogEntry;
-    let contentLang: Locale;
-    let isFallback: boolean;
-
-    if (locale === "zh") {
-      if (zhEntry) {
-        entry = zhEntry;
-        contentLang = zhEntry.data.lang ?? "zh";
-        isFallback = false;
-      } else {
-        entry = enEntry!;
-        contentLang = enEntry!.data.lang ?? "en";
-        isFallback = true;
-      }
-    } else {
-      if (enEntry) {
-        entry = enEntry;
-        contentLang = enEntry.data.lang ?? "en";
-        isFallback = false;
-      } else {
-        entry = zhEntry!;
-        contentLang = zhEntry!.data.lang ?? "zh";
-        isFallback = true;
+    if (!entry) {
+      for (const candidate of fallbackOrder) {
+        const found = byLocale[candidate].get(slug);
+        if (found) {
+          chosenLocale = candidate;
+          entry = found;
+          break;
+        }
       }
     }
+
+    if (!entry) continue;
+
+    const isFallback = !nativeEntry;
+    const contentLang: Locale = entry.data.lang ?? chosenLocale;
+    const hasTranslation = availableLocales.length > 1;
+    const zhEntry = byLocale.zh.get(slug);
 
     localizedPosts.push({
       slug,
@@ -155,6 +195,7 @@ export async function getLocalizedPosts(
       contentLang,
       isFallback,
       hasTranslation,
+      availableLocales,
       sidecarFilePath: zhEntry?.filePath ?? entry.filePath,
     });
   }
@@ -186,7 +227,7 @@ export function getUniqueLocalizedTags(
   }
 
   return [...seen.values()].sort((tagA, tagB) =>
-    tagA.tag.localeCompare(tagB.tag, locale === "zh" ? "zh-CN" : "en")
+    tagA.tag.localeCompare(tagB.tag, LOCALE_META[locale].htmlLang)
   );
 }
 

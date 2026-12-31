@@ -2,11 +2,32 @@ import { readFile } from "node:fs/promises";
 
 const LOCAL_FALLBACK_FONT =
   "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf";
+const LOCAL_CJK_FALLBACK_FONTS = [
+  "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+  "/usr/share/fonts/truetype/baekmuk/gulim.ttf",
+  "/usr/share/fonts/truetype/arphic-gbsn00lp/gbsn00lp.ttf",
+];
+
+const HAS_NON_ASCII_RE = /[^\x00-\x7F]/u;
 
 function toArrayBuffer(buffer: ArrayBufferView) {
   const copy = new Uint8Array(buffer.byteLength);
   copy.set(new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength));
   return copy.buffer;
+}
+
+async function readFirstAvailableFont(
+  paths: readonly string[]
+): Promise<ArrayBuffer | null> {
+  for (const candidate of paths) {
+    try {
+      const buf = await readFile(candidate);
+      return toArrayBuffer(buf);
+    } catch {
+      // Try next fallback font path.
+    }
+  }
+  return null;
 }
 
 async function loadGoogleFont(
@@ -60,6 +81,11 @@ async function loadGoogleFonts(
     },
   ];
 
+  const needsCjkFallback = HAS_NON_ASCII_RE.test(text);
+  const localCjkData = needsCjkFallback
+    ? await readFirstAvailableFont(LOCAL_CJK_FALLBACK_FONTS)
+    : null;
+
   try {
     const fonts = await Promise.all(
       fontsConfig.map(async ({ name, font, weight, style }) => {
@@ -68,17 +94,53 @@ async function loadGoogleFonts(
       })
     );
 
+    if (localCjkData) {
+      fonts.push(
+        {
+          name: "CJK Fallback",
+          data: localCjkData,
+          weight: 400,
+          style: "normal",
+        },
+        {
+          name: "CJK Fallback",
+          data: localCjkData,
+          weight: 700,
+          style: "bold",
+        }
+      );
+    }
+
     return fonts;
   } catch {
     // OG generation should still succeed in offline CI or restricted sandboxes.
     const localFont = await readFile(LOCAL_FALLBACK_FONT);
     const data = toArrayBuffer(localFont);
-    return fontsConfig.map(({ name, weight, style }) => ({
+    const fallbackFonts = fontsConfig.map(({ name, weight, style }) => ({
       name,
       data,
       weight,
       style,
     }));
+
+    if (localCjkData) {
+      fallbackFonts.push(
+        {
+          name: "CJK Fallback",
+          data: localCjkData,
+          weight: 400,
+          style: "normal",
+        },
+        {
+          name: "CJK Fallback",
+          data: localCjkData,
+          weight: 700,
+          style: "bold",
+        }
+      );
+    }
+
+    return fallbackFonts;
   }
 }
 

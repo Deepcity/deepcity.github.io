@@ -21,20 +21,28 @@ const backUrl = SITE.showBackButton
 ---
 
 <Breadcrumb locale={locale} />
-<main data-backUrl={backUrl} id="main-content" class="app-layout pb-4">
+<main data-backUrl={backUrl} id="main-content" class="app-layout pb-6">
   {
     "titleTransition" in props ? (
-      <h1 class="text-2xl font-semibold sm:text-3xl">
+      <h1 class="text-2xl font-bold tracking-tight text-strong sm:text-3xl">
         {props.pageTitle[0]}
         <span transition:name={props.titleTransition}>
           {props.pageTitle[1]}
         </span>
       </h1>
     ) : (
-      <h1 class="text-2xl font-semibold sm:text-3xl">{props.pageTitle}</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-strong sm:text-3xl">
+        {props.pageTitle}
+      </h1>
     )
   }
-  <p class="mt-2 mb-6 italic">{props.pageDesc}</p>
+  {
+    props.pageDesc && (
+      <p class="mt-2.5 mb-8 text-[0.96rem] leading-relaxed text-muted-fg">
+        {props.pageDesc}
+      </p>
+    )
+  }
   <slot />
 </main>
 

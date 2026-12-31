@@ -4,7 +4,7 @@ import { LOCALE_META } from "@/i18n/config";
 import loadGoogleFonts from "../loadGoogleFont";
 
 /**
- * @param {"zh" | "en"} [locale]
+ * @param {import("@/i18n/config").Locale} [locale]
  */
 export default async (locale = "zh") => {
   const meta = LOCALE_META[locale] ?? LOCALE_META.zh;
